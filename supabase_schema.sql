@@ -13,14 +13,17 @@ CREATE TABLE IF NOT EXISTS public.site_config (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Administradores autorizados (login Google)
+-- Administradores autorizados (e-mail e senha)
 CREATE TABLE IF NOT EXISTS public.admins (
   email TEXT PRIMARY KEY,
   name TEXT NOT NULL DEFAULT 'Responsável Autorizado',
   is_primary BOOLEAN NOT NULL DEFAULT false,
+  active BOOLEAN NOT NULL DEFAULT true,
   permissions TEXT[] NOT NULL DEFAULT ARRAY['nucleos','eventos','graduacao','vitrine','pedidos'],
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.admins ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT true;
 
 -- Professores dos núcleos
 CREATE TABLE IF NOT EXISTS public.teachers (
@@ -124,6 +127,7 @@ AS $$
     SELECT 1
     FROM public.admins a
     WHERE lower(a.email) = public.current_user_email()
+      AND (a.is_primary = true OR a.active = true)
   );
 $$;
 
@@ -138,11 +142,12 @@ AS $$
     SELECT 1
     FROM public.admins a
     WHERE lower(a.email) = public.current_user_email()
+      AND (a.is_primary = true OR a.active = true)
       AND (a.is_primary = true OR req_perm = ANY(a.permissions))
   );
 $$;
 
--- Validação pública pré-cadastro (impede estranhos de criar senha ou solicitar link mágico)
+-- Validação pública pré-cadastro (impede estranhos ou inativos)
 CREATE OR REPLACE FUNCTION public.is_email_authorized_admin(p_email TEXT)
 RETURNS BOOLEAN
 LANGUAGE SQL
@@ -154,10 +159,42 @@ AS $$
     SELECT 1
     FROM public.admins a
     WHERE lower(a.email) = lower(trim(coalesce(p_email, '')))
+      AND (a.is_primary = true OR a.active = true)
   );
 $$;
 
 GRANT EXECUTE ON FUNCTION public.is_email_authorized_admin(TEXT) TO anon, authenticated;
+
+-- Exclui definitivamente um administrador não-principal da tabela admins e do auth.users
+CREATE OR REPLACE FUNCTION public.admin_delete_user(target_email TEXT)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth
+AS $$
+DECLARE
+  clean_email TEXT := lower(trim(coalesce(target_email, '')));
+  target_primary BOOLEAN;
+BEGIN
+  IF NOT public.is_admin_with_perm('admins') THEN
+    RAISE EXCEPTION 'Sem permissão para excluir administradores.';
+  END IF;
+
+  SELECT is_primary INTO target_primary
+  FROM public.admins
+  WHERE lower(email) = clean_email;
+
+  IF target_primary IS TRUE THEN
+    RAISE EXCEPTION 'Não é possível excluir o Administrador Principal.';
+  END IF;
+
+  DELETE FROM public.admins WHERE lower(email) = clean_email AND is_primary = false;
+  DELETE FROM auth.users WHERE lower(email) = clean_email;
+  RETURN true;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.admin_delete_user(TEXT) TO authenticated;
 
 -- Permite ao Administrador com permissão 'admins' redefinir a senha de qualquer responsável cadastrado
 CREATE OR REPLACE FUNCTION public.admin_reset_user_password(target_email TEXT, new_password TEXT)
