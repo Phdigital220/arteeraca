@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Associação de Capoeira Arte e Raça — Curitiba | Mestre Emílio</title>
   <link rel="icon" type="image/jpeg" href="images/logo.jpg" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    // Aplica o tema salvo (ou preferência do sistema) antes de renderizar, evitando piscar
+    (function () {
+      try {
+        var t = localStorage.getItem('arte_raca_theme');
+        if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (t === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -26,7 +37,76 @@
     @media (max-width: 640px) {
       input, select, textarea { font-size: 16px !important; }
     }
-  </style>
+  
+    /* ===== TEMA ESCURO (html.dark) ===== */
+    html.dark { color-scheme: dark; }
+    .theme-sun, .theme-moon { display: none; }
+    html.dark .theme-sun { display: inline-block; }
+    html:not(.dark) .theme-moon { display: inline-block; }
+    html.dark body { background-color: #0b1120; color: #e2e8f0; }
+    html.dark .bg-white { background-color: #131c31; }
+    html.dark .bg-white\/95, html.dark .bg-white\/90 { background-color: rgba(15, 23, 42, 0.95); }
+    html.dark .bg-slate-50 { background-color: #0f172a; }
+    html.dark .bg-slate-50\/70, html.dark .bg-slate-50\/50 { background-color: rgba(15, 23, 42, 0.7); }
+    html.dark .bg-slate-100 { background-color: #1e293b; }
+    html.dark .bg-slate-200 { background-color: #334155; }
+    html.dark .bg-slate-900 { background-color: #060b18; }
+    html.dark .text-slate-900 { color: #f1f5f9; }
+    html.dark .text-slate-800 { color: #e2e8f0; }
+    html.dark .text-slate-700 { color: #cbd5e1; }
+    html.dark .text-slate-600 { color: #aab6c8; }
+    html.dark .text-slate-500 { color: #94a3b8; }
+    html.dark .text-slate-400 { color: #8190a5; }
+    html.dark .border-slate-100 { border-color: #1e293b; }
+    html.dark .border-slate-200, html.dark .border-slate-200\/80 { border-color: #2a3750; }
+    html.dark .border-slate-300 { border-color: #3b4a66; }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b; }
+    html.dark .hover\:bg-slate-50:hover { background-color: #1a2540; }
+    html.dark .hover\:bg-slate-100:hover { background-color: #25324d; }
+    html.dark .hover\:bg-slate-200:hover { background-color: #334155; }
+    html.dark .hover\:text-slate-900:hover { color: #f8fafc; }
+    /* Cores de destaque em tons claros viram translucidas no escuro */
+    html.dark .bg-red-50 { background-color: rgba(220, 38, 38, 0.16); }
+    html.dark .bg-red-100 { background-color: rgba(220, 38, 38, 0.24); }
+    html.dark .hover\:bg-red-50:hover, html.dark .hover\:bg-red-50\/30:hover, html.dark .hover\:bg-red-50\/40:hover { background-color: rgba(220, 38, 38, 0.18); }
+    html.dark .bg-red-50\/40, html.dark .bg-red-50\/30 { background-color: rgba(220, 38, 38, 0.12); }
+    html.dark .text-red-700, html.dark .text-red-800 { color: #fca5a5; }
+    html.dark .text-red-600 { color: #f87171; }
+    html.dark .border-red-200, html.dark .border-red-300 { border-color: rgba(248, 113, 113, 0.45); }
+    html.dark .bg-emerald-50, html.dark .bg-emerald-50\/50 { background-color: rgba(16, 185, 129, 0.14); }
+    html.dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.22); }
+    html.dark .text-emerald-900, html.dark .text-emerald-800, html.dark .text-emerald-700 { color: #6ee7b7; }
+    html.dark .border-emerald-200, html.dark .border-emerald-200\/80, html.dark .border-emerald-200\/70 { border-color: rgba(52, 211, 153, 0.35); }
+    html.dark .bg-blue-50 { background-color: rgba(59, 130, 246, 0.15); }
+    html.dark .bg-blue-100 { background-color: rgba(59, 130, 246, 0.22); }
+    html.dark .text-blue-700, html.dark .text-blue-800 { color: #93c5fd; }
+    html.dark .border-blue-200, html.dark .border-blue-200\/80 { border-color: rgba(96, 165, 250, 0.35); }
+    html.dark .bg-indigo-50 { background-color: rgba(99, 102, 241, 0.16); }
+    html.dark .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.24); }
+    html.dark .text-indigo-700, html.dark .text-indigo-800 { color: #a5b4fc; }
+    html.dark .border-indigo-200, html.dark .border-indigo-200\/80 { border-color: rgba(129, 140, 248, 0.35); }
+    html.dark .bg-purple-50, html.dark .bg-purple-100 { background-color: rgba(168, 85, 247, 0.18); }
+    html.dark .text-purple-700, html.dark .text-purple-800 { color: #d8b4fe; }
+    html.dark .bg-amber-50, html.dark .bg-yellow-50 { background-color: rgba(245, 158, 11, 0.14); }
+    html.dark .bg-amber-100, html.dark .bg-yellow-100 { background-color: rgba(245, 158, 11, 0.22); }
+    html.dark .text-amber-700, html.dark .text-amber-800, html.dark .text-amber-900 { color: #fcd34d; }
+    html.dark .border-amber-200, html.dark .border-yellow-200 { border-color: rgba(251, 191, 36, 0.35); }
+    /* Botoes amarelos mantem texto escuro */
+    html.dark .bg-yellow-400.text-slate-900, html.dark .bg-yellow-300.text-slate-900,
+    html.dark .bg-yellow-400 .text-slate-900 { color: #0f172a; }
+    html.dark .hover\:bg-yellow-300:hover { background-color: #fde047; }
+    /* Campos de formulario */
+    html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html.dark select, html.dark textarea {
+      background-color: #0f172a; color: #f1f5f9; border-color: #3b4a66;
+    }
+    html.dark input::placeholder, html.dark textarea::placeholder { color: #64748b; }
+    html.dark input[type="file"] { color: #aab6c8; }
+    html.dark .file\:bg-red-50::file-selector-button { background-color: rgba(220, 38, 38, 0.18); color: #fca5a5; }
+    html.dark table thead, html.dark thead { background-color: #0f172a; }
+    html.dark .shadow-sm, html.dark .shadow-md, html.dark .shadow-lg { --tw-shadow-color: rgba(0, 0, 0, 0.5); }
+    html.dark ::-webkit-scrollbar-thumb { background-color: #334155; }
+</style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
@@ -555,9 +635,15 @@
         </nav>
 
         <!-- Mobile Menu Button -->
-        <button id="mobile-menu-toggle" type="button" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Abrir menu">
-          <i data-lucide="menu" class="w-6 h-6"></i>
-        </button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="theme-toggle-btn" type="button" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro">
+            <i data-lucide="moon" class="theme-moon w-5 h-5"></i>
+            <i data-lucide="sun" class="theme-sun w-5 h-5 text-yellow-400"></i>
+          </button>
+          <button id="mobile-menu-toggle" type="button" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Abrir menu">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Mobile Nav Dropdown -->
@@ -1534,10 +1620,8 @@
               <span class="text-xs text-slate-400">Sem taxas</span>
             </div>
 
-            <!-- Miniatura do produto selecionado -->
+            <!-- Item selecionado (sem imagem: a foto já aparece na Vitrine) -->
             <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 mb-5">
-              <img id="summary-prod-img" src="" alt="Produto selecionado"
-                   class="w-14 h-14 rounded-lg object-cover bg-slate-700 shrink-0" />
               <div class="min-w-0 flex-1">
                 <span class="block text-[11px] text-slate-400">Item selecionado</span>
                 <span id="pix-item-desc" class="block text-sm font-bold text-white leading-snug break-words">1x Abadá Completo Oficial (Tam. M)</span>
@@ -4070,10 +4154,9 @@
                         ? 'border-red-600 bg-red-50/40 ring-2 ring-red-600/15 shadow-sm'
                         : 'border-slate-200 bg-white hover:border-red-300 hover:bg-slate-50/50 active:scale-[0.99]'
                   }">
-            <div class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-              <img src="${safeUrl(p.img)}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" />
-              ${isSelected ? `<span class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-700 text-white flex items-center justify-center shadow"><i data-lucide="check" class="w-3 h-3"></i></span>` : ''}
-            </div>
+            <span class="w-6 h-6 rounded-full border-2 shrink-0 flex items-center justify-center ${
+              isSelected ? 'bg-red-700 border-red-700 text-white' : 'border-slate-300 text-transparent'
+            }"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-1.5">
                 <p class="text-xs sm:text-sm font-extrabold text-slate-900 leading-tight line-clamp-2">${escapeHtml(p.name)}</p>
@@ -4187,7 +4270,6 @@
       const sizeWrapper = document.getElementById('pedido-tamanho-wrapper');
       const step1Badge = document.getElementById('step1-selected-badge');
       const step1Subtotal = document.getElementById('step1-subtotal');
-      const summaryImg = document.getElementById('summary-prod-img');
 
       const totalTargets = ['pix-total', 'pix-total-mobile-step', 'order-mobile-total'];
       const descTargets = ['pix-item-desc', 'pix-item-desc-mobile-step', 'order-mobile-desc'];
@@ -4196,7 +4278,6 @@
         if (sizeWrapper) sizeWrapper.classList.add('hidden');
         if (step1Badge) step1Badge.textContent = 'Nenhum item';
         if (step1Subtotal) step1Subtotal.textContent = formatBRL(0);
-        if (summaryImg) summaryImg.classList.add('hidden');
         totalTargets.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = formatBRL(0); });
         descTargets.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = 'Nenhum produto disponível nesta categoria'; });
         if (submitBtn) submitBtn.disabled = true;
@@ -4221,10 +4302,6 @@
 
       if (step1Badge) step1Badge.textContent = product.name;
       if (step1Subtotal) step1Subtotal.textContent = formatBRL(total);
-      if (summaryImg) {
-        summaryImg.src = safeUrl(product.img);
-        summaryImg.classList.remove('hidden');
-      }
       totalTargets.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = formatBRL(total); });
       descTargets.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = descText; });
       updateOrderMobileHint();
@@ -6177,6 +6254,13 @@
       });
 
       document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
+
+      // Alternância de tema claro / escuro (salva no aparelho)
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('arte_raca_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        showToast(isDark ? 'Tema escuro ativado.' : 'Tema claro ativado.');
+      });
 
       let pendingOrderDraft = null;
       const closeConfirmOrderModal = () => {
