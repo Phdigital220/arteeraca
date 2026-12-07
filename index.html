@@ -608,6 +608,9 @@
           <button type="button" data-nav="apresentacao" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap">
             Apresentação
           </button>
+          <button type="button" data-nav="sobre" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap">
+            Sobre Nós
+          </button>
           <button type="button" data-nav="nucleos" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap">
             Núcleos
           </button>
@@ -650,6 +653,9 @@
       <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-100 space-y-1">
         <button type="button" data-nav="apresentacao" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold">
           Apresentação do Grupo
+        </button>
+        <button type="button" data-nav="sobre" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold">
+          Sobre Nós • Mestre Emílio
         </button>
         <button type="button" data-nav="nucleos" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold">
           Núcleos e Horários
@@ -731,15 +737,15 @@
       <!-- Faixa de Números em Destaque -->
       <div class="max-w-6xl mx-auto px-3 sm:px-6 -mt-8 sm:-mt-10 relative z-10">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-lg p-4 sm:p-5 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="flex items-center gap-3 p-2 rounded-xl bg-slate-50/70">
+          <button type="button" data-goto="sobre" class="flex items-center gap-3 p-2 rounded-xl bg-slate-50/70 hover:bg-slate-100 text-left transition-colors">
             <div class="w-10 h-10 rounded-xl bg-red-50 text-red-700 flex items-center justify-center shrink-0">
               <i data-lucide="flame" class="w-5 h-5"></i>
             </div>
             <div class="min-w-0">
-              <span class="block text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Desde 2007</span>
-              <span class="block text-[11px] sm:text-xs text-slate-500 truncate">Tradição em Curitiba</span>
+              <span class="block text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Nossa História</span>
+              <span class="block text-[11px] sm:text-xs text-slate-500 truncate">Mestre Emílio</span>
             </div>
-          </div>
+          </button>
           <button type="button" data-goto="nucleos" class="flex items-center gap-3 p-2 rounded-xl bg-slate-50/70 hover:bg-slate-100 text-left transition-colors">
             <div class="w-10 h-10 rounded-xl bg-yellow-50 text-yellow-700 flex items-center justify-center shrink-0">
               <i data-lucide="map-pin" class="w-5 h-5"></i>
@@ -801,55 +807,15 @@
               </h2>
             </div>
             <p class="text-sm text-slate-600 leading-relaxed">
-              Idealizada em 2007 pelo <strong class="text-slate-800">Mestre Emílio</strong> em Curitiba, a Associação de Capoeira Arte e Raça trabalha na preservação da capoeira contemporânea e regional, unindo esporte, musicalidade, respeito às raízes afro-brasileiras e formação cidadã.
-            </p>
-            <p class="text-sm text-slate-600 leading-relaxed">
-              Com sede no <strong class="text-slate-800">Sítio Cercado</strong>, projetos sociais no <strong class="text-slate-800">Pinheirinho (ONG Acepp)</strong> e núcleo em <strong class="text-slate-800">Guaratuba</strong> desde 2016, acolhemos crianças, jovens, adultos e famílias sob o lema <em class="font-semibold text-red-700">"Juntos Somos Mais"</em>.
+              Idealizada em 2007 pelo <strong class="text-slate-800">Mestre Emílio</strong> em Curitiba, a Associação une esporte, musicalidade, respeito às raízes afro-brasileiras e formação cidadã sob o lema <em class="font-semibold text-red-700">"Juntos Somos Mais"</em>.
             </p>
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button type="button" data-goto="graduacao"
+              <button type="button" data-goto="sobre"
                       class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
-                Conhecer Sistema de Cordas
+                Conheça o Mestre Emílio e nossa história
                 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
               </button>
-              <button type="button" data-goto="nucleos"
-                      class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
-                Ver Professores e Horários
-              </button>
             </div>
-          </div>
-        </div>
-
-        <!-- 3 Pilares (História & Valores) -->
-        <div class="grid md:grid-cols-3 gap-4 sm:gap-6">
-          <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="w-11 h-11 rounded-xl bg-red-50 text-red-700 flex items-center justify-center mb-4">
-              <i data-lucide="flame" class="w-5 h-5"></i>
-            </div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-2">Tradição Desde 2007</h2>
-            <p class="text-sm text-slate-600 leading-relaxed">
-              Divulgação da capoeira contemporânea e regional com respeito à musicalidade, aos fundamentos e às raízes afro-brasileiras.
-            </p>
-          </div>
-
-          <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="w-11 h-11 rounded-xl bg-yellow-50 text-yellow-700 flex items-center justify-center mb-4">
-              <i data-lucide="users" class="w-5 h-5"></i>
-            </div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-2">Impacto Social e Formação</h2>
-            <p class="text-sm text-slate-600 leading-relaxed">
-              Projetos comunitários que desenvolvem coordenação motora, autoconfiança, disciplina e formam crianças, jovens e atletas de destaque.
-            </p>
-          </div>
-
-          <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-4">
-              <i data-lucide="shield-check" class="w-5 h-5"></i>
-            </div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-2">Juntos Somos Mais</h2>
-            <p class="text-sm text-slate-600 leading-relaxed">
-              Nosso lema traduz a união da roda: mestres, graduados, alunos e famílias trabalhando juntos pelo esporte, cidadania e respeito mútuo.
-            </p>
           </div>
         </div>
 
@@ -915,7 +881,7 @@
               <p class="text-xs sm:text-sm text-slate-500">Acompanhe nossas rodas, eventos e batizados ou fale diretamente com a associação.</p>
             </div>
             <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5">
-              <a href="https://www.instagram.com/arteeracaoficial/" target="_blank" rel="noopener noreferrer"
+              <a href="https://www.instagram.com/arte_e_raca_oficial/" target="_blank" rel="noopener noreferrer"
                  class="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:opacity-90 text-sm font-semibold transition-opacity shadow-sm">
                 <i data-lucide="instagram" class="w-4 h-4"></i>
                 Instagram Oficial
@@ -928,7 +894,7 @@
             </div>
           </div>
 
-          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div class="grid sm:grid-cols-2 gap-4 sm:gap-6">
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between gap-3">
               <div>
                 <div class="flex items-center gap-2 text-red-700 font-bold text-sm mb-2">
@@ -963,18 +929,131 @@
               </a>
             </div>
 
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between gap-3">
-              <div>
-                <div class="flex items-center gap-2 text-yellow-700 font-bold text-sm mb-2">
-                  <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i>
-                  Agenda do Grupo
-                </div>
-                <p class="text-xs text-slate-600">Confira as próximas rodas, batizados, trocas de cordas e campeonatos.</p>
-              </div>
-              <button type="button" data-goto="eventos" class="text-xs font-bold text-red-700 hover:text-red-800 inline-flex items-center gap-1 w-fit">
-                Ver Próximos Eventos <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-              </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA: SOBRE NÓS ==================== -->
+    <section id="view-sobre" class="hidden fade-in">
+      <!-- Cabeçalho -->
+      <div class="relative bg-slate-900 text-white overflow-hidden">
+        <img src="images/roda-hero.jpg" alt="Roda de capoeira da Associação Arte e Raça"
+             class="absolute inset-0 w-full h-full object-cover opacity-30" />
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-red-950/70"></div>
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 text-xs font-bold uppercase tracking-wider mb-3">
+            <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
+            Sobre Nós
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight max-w-3xl">
+            Capoeira como cultura, disciplina e <span class="text-yellow-400">transformação social</span>
+          </h1>
+          <p class="text-sm sm:text-base text-slate-200 leading-relaxed mt-3 max-w-2xl">
+            Conheça a história da Associação de Capoeira Arte e Raça e a trajetória do seu fundador, o Mestre Emílio.
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-12">
+        <!-- Mestre Emílio -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden grid lg:grid-cols-12">
+          <div class="lg:col-span-4 bg-slate-900 text-white p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-3">
+            <div class="w-28 h-32 sm:w-36 sm:h-40 rounded-2xl bg-white p-2 border-4 border-yellow-400/90 shadow-xl flex items-center justify-center">
+              <img src="images/logo.jpg" alt="Brasão da Associação Arte e Raça" class="w-full h-full object-contain" />
             </div>
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-yellow-400 text-slate-900 text-[11px] font-extrabold uppercase tracking-wide mb-1.5">Fundador</span>
+              <h2 class="text-lg sm:text-xl font-extrabold">Mestre Emílio</h2>
+              <p class="text-xs text-slate-300 mt-0.5">Emílio José Alves Andrade</p>
+              <p class="text-xs text-yellow-300 font-semibold mt-1">Presidente da Associação Arte e Raça</p>
+            </div>
+          </div>
+          <div class="lg:col-span-8 p-5 sm:p-8 space-y-3.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-red-700">Quem é o Mestre Emílio</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Um mestre dedicado ao ensino e à inclusão</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              <strong class="text-slate-800">Mestre Emílio</strong> (Emílio José Alves Andrade) fundou a Associação de Capoeira Arte e Raça em Curitiba, no ano de 2007, e é até hoje a principal liderança do grupo.
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Ao longo da sua trajetória, dedicou-se a ensinar a capoeira como arte, esporte, luta e defesa pessoal, mas também como ferramenta de <strong class="text-slate-800">inclusão social, cidadania e disciplina</strong> para crianças, jovens e adultos.
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Ao lado de mestres e professores graduados da associação, como a <strong class="text-slate-800">Mestra Gaivota</strong>, ele forma novos capoeiristas e mantém viva a tradição da roda sob o lema <em class="font-semibold text-red-700">"Juntos Somos Mais"</em>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Nossa história em linha do tempo -->
+        <div>
+          <div class="mb-5">
+            <span class="text-xs font-bold uppercase tracking-wider text-red-700">Nossa Trajetória</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Como a Arte e Raça cresceu</h2>
+          </div>
+          <div class="grid md:grid-cols-3 gap-4 sm:gap-5">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <span class="inline-flex items-center justify-center px-2.5 h-8 rounded-lg bg-red-50 text-red-700 font-extrabold text-xs mb-3">2007</span>
+              <h3 class="text-base font-bold text-slate-900 mb-1.5">Fundação em Curitiba</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">Mestre Emílio funda a Associação de Capoeira Arte e Raça, com sede no Sítio Cercado, para preservar e divulgar a capoeira.</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <span class="inline-flex items-center justify-center px-2.5 h-8 rounded-lg bg-yellow-50 text-yellow-700 font-extrabold text-xs mb-3">Projetos sociais</span>
+              <h3 class="text-base font-bold text-slate-900 mb-1.5">Capoeira nas comunidades</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">Aulas e projetos em parceria com ONGs e redes de apoio, como no Pinheirinho (ONG Acepp), levando disciplina e cidadania a crianças e jovens.</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <span class="inline-flex items-center justify-center px-2.5 h-8 rounded-lg bg-blue-50 text-blue-700 font-extrabold text-xs mb-3">2016</span>
+              <h3 class="text-base font-bold text-slate-900 mb-1.5">Núcleo em Guaratuba</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">A associação chega ao litoral paranaense, levando a roda e os valores do grupo para novas famílias.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Valores -->
+        <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-8 shadow-lg border border-slate-800">
+          <span class="text-xs font-bold uppercase tracking-wider text-yellow-400">No que acreditamos</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold mt-1 mb-5">Nossos valores</h2>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="p-4 rounded-xl bg-slate-800/80 border border-slate-700/80">
+              <i data-lucide="flame" class="w-5 h-5 text-yellow-400 mb-2"></i>
+              <h3 class="text-sm font-bold mb-1">Tradição</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">Respeito à musicalidade, aos fundamentos e às raízes afro-brasileiras.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-800/80 border border-slate-700/80">
+              <i data-lucide="users" class="w-5 h-5 text-yellow-400 mb-2"></i>
+              <h3 class="text-sm font-bold mb-1">Inclusão social</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">Capoeira aberta a crianças, jovens, adultos e famílias.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-800/80 border border-slate-700/80">
+              <i data-lucide="shield-check" class="w-5 h-5 text-yellow-400 mb-2"></i>
+              <h3 class="text-sm font-bold mb-1">Disciplina</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">Coordenação, autoconfiança e respeito mútuo dentro e fora da roda.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-800/80 border border-slate-700/80">
+              <i data-lucide="award" class="w-5 h-5 text-yellow-400 mb-2"></i>
+              <h3 class="text-sm font-bold mb-1">Formação</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">Incentivo a alunos em eventos, batizados e campeonatos.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Acompanhe e Participe -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Faça parte da roda</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Acompanhe as novidades no Instagram oficial ou encontre o núcleo mais próximo de você.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-2.5">
+            <a href="https://www.instagram.com/arte_e_raca_oficial/" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:opacity-90 text-sm font-semibold transition-opacity shadow-sm">
+              <i data-lucide="instagram" class="w-4 h-4"></i>
+              @arte_e_raca_oficial
+            </a>
+            <button type="button" data-goto="nucleos"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors">
+              <i data-lucide="map-pin" class="w-4 h-4"></i>
+              Onde Treinar
+            </button>
           </div>
         </div>
       </div>
@@ -2125,12 +2204,13 @@
       </div>
       <div class="flex flex-wrap items-center justify-center gap-4">
         <button type="button" data-goto="apresentacao" class="hover:text-white transition-colors">Apresentação</button>
+        <button type="button" data-goto="sobre" class="hover:text-white transition-colors">Sobre Nós</button>
         <button type="button" data-goto="nucleos" class="hover:text-white transition-colors">Núcleos</button>
         <button type="button" data-goto="eventos" class="hover:text-white transition-colors">Eventos</button>
         <button type="button" data-goto="graduacao" class="hover:text-white transition-colors">Graduação</button>
         <button type="button" data-goto="vitrine" class="hover:text-white transition-colors">Uniformes</button>
         <button type="button" data-goto="pedido" class="hover:text-white transition-colors">Pedido</button>
-        <a href="https://www.instagram.com/arteeracaoficial/" target="_blank" rel="noopener noreferrer" class="hover:text-pink-400 transition-colors inline-flex items-center gap-1">
+        <a href="https://www.instagram.com/arte_e_raca_oficial/" target="_blank" rel="noopener noreferrer" class="hover:text-pink-400 transition-colors inline-flex items-center gap-1">
           <i data-lucide="instagram" class="w-3.5 h-3.5"></i> Instagram
         </a>
         <button id="open-admin-modal-btn" type="button" class="inline-flex items-center gap-1 text-slate-500 hover:text-yellow-400 transition-colors">
@@ -2189,7 +2269,7 @@
         address: 'Rua Francisco José Lobo — Sítio Cercado, Curitiba/PR',
         mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Rua+Francisco+Jose+Lobo+Sitio+Cercado+Curitiba+PR',
         schedule: 'Seg a Sex • 18h00 (editar horários)',
-        instagram: 'https://www.instagram.com/arteeracaoficial/',
+        instagram: 'https://www.instagram.com/arte_e_raca_oficial/',
         photos: ['images/roda-hero.jpg']
       },
       {
@@ -2200,7 +2280,7 @@
         address: 'Vila São Carlos do Pinheirinho — Curitiba/PR',
         mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Vila+Sao+Carlos+Pinheirinho+Curitiba+PR',
         schedule: 'Consultar turmas infantis e juvenis',
-        instagram: 'https://www.instagram.com/arteeracaoficial/',
+        instagram: 'https://www.instagram.com/arte_e_raca_oficial/',
         photos: []
       },
       {
@@ -2211,7 +2291,7 @@
         address: 'Guaratuba — Paraná (ativo desde 2016)',
         mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Guaratuba+Parana',
         schedule: 'Consultar dias e horários locais',
-        instagram: 'https://www.instagram.com/arteeracaoficial/',
+        instagram: 'https://www.instagram.com/arte_e_raca_oficial/',
         photos: []
       }
     ];
@@ -3250,7 +3330,7 @@
     // ==================== NAVEGAÇÃO ====================
     function navigateTo(page) {
       state.currentPage = page;
-      const pages = ['apresentacao', 'nucleos', 'eventos', 'graduacao', 'vitrine', 'pedido', 'admin-pedidos', 'configuracoes'];
+      const pages = ['apresentacao', 'sobre', 'nucleos', 'eventos', 'graduacao', 'vitrine', 'pedido', 'admin-pedidos', 'configuracoes'];
       pages.forEach(p => {
         const el = document.getElementById('view-' + p);
         if (el) el.classList.toggle('hidden', p !== page);
@@ -3373,7 +3453,7 @@
                 <p class="text-xs sm:text-sm text-slate-600">Novas rodas e batizados serão publicados em breve. Acompanhe também no nosso Instagram!</p>
               </div>
             </div>
-            <a href="https://www.instagram.com/arteeracaoficial/" target="_blank" rel="noopener noreferrer"
+            <a href="https://www.instagram.com/arte_e_raca_oficial/" target="_blank" rel="noopener noreferrer"
                class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors">
               <i data-lucide="instagram" class="w-4 h-4"></i>
               Seguir no Instagram
