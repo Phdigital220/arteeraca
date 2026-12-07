@@ -280,6 +280,7 @@ CREATE POLICY "site_config_admin_insert"
   WITH CHECK (
     (key = 'pix' AND public.is_admin_with_perm('pedidos'))
     OR (key = 'graduacao' AND public.is_admin_with_perm('graduacao'))
+    OR (key = 'contact' AND public.is_admin_with_perm('admins'))
   );
 
 CREATE POLICY "site_config_admin_update"
@@ -287,10 +288,12 @@ CREATE POLICY "site_config_admin_update"
   USING (
     (key = 'pix' AND public.is_admin_with_perm('pedidos'))
     OR (key = 'graduacao' AND public.is_admin_with_perm('graduacao'))
+    OR (key = 'contact' AND public.is_admin_with_perm('admins'))
   )
   WITH CHECK (
     (key = 'pix' AND public.is_admin_with_perm('pedidos'))
     OR (key = 'graduacao' AND public.is_admin_with_perm('graduacao'))
+    OR (key = 'contact' AND public.is_admin_with_perm('admins'))
   );
 
 -- admins: somente administradores veem a lista; somente ADM 'admins' edita (sem apagar o principal)

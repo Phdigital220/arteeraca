@@ -248,7 +248,7 @@
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="nucleos" class="accent-red-700"> Núcleos e Prof.</label>
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="eventos" class="accent-red-700"> Eventos</label>
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="graduacao" class="accent-red-700"> Graduação</label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="vitrine" class="accent-red-700"> Vitrine / Produtos</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="vitrine" class="accent-red-700"> Loja / Produtos</label>
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="pedidos" class="accent-red-700"> Pedidos & Pix</label>
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="admins" class="accent-red-700"> Gerenciar ADM</label>
           </div>
@@ -621,7 +621,7 @@
             Graduação
           </button>
           <button type="button" data-nav="vitrine" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap">
-            Vitrine
+            Loja
           </button>
           <button type="button" data-nav="configuracoes" class="admin-only hidden nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap flex items-center gap-1.5">
             <i data-lucide="settings" class="w-3.5 h-3.5"></i>
@@ -667,7 +667,7 @@
           Sistema de Graduação (Cordas)
         </button>
         <button type="button" data-nav="vitrine" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold">
-          Vitrine de Uniformes
+          Loja
         </button>
         <button type="button" data-nav="configuracoes" class="admin-only hidden nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold">
           Configurações (ADM)
@@ -719,7 +719,7 @@
               <button type="button" data-goto="vitrine"
                       class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 backdrop-blur-sm font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors">
                 <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-                Vitrine de Uniformes
+                Loja
               </button>
             </div>
           </div>
@@ -867,7 +867,7 @@
                 </p>
               </div>
               <button type="button" data-goto="vitrine" class="text-xs font-bold text-yellow-300 hover:text-yellow-200 inline-flex items-center gap-1 w-fit">
-                Acessar Vitrine de Uniformes <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                Acessar a Loja <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
               </button>
             </div>
           </div>
@@ -894,7 +894,7 @@
             </div>
           </div>
 
-          <div class="grid sm:grid-cols-2 gap-4 sm:gap-6">
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between gap-3">
               <div>
                 <div class="flex items-center gap-2 text-red-700 font-bold text-sm mb-2">
@@ -918,14 +918,29 @@
                   <i data-lucide="mail" class="w-4 h-4 shrink-0"></i>
                   E-mail Oficial
                 </div>
-                <a href="mailto:maliciadabahia@live.com" class="text-sm text-slate-800 hover:text-blue-700 font-semibold break-all underline decoration-slate-300 underline-offset-2">
+                <a id="contact-email-text" href="mailto:maliciadabahia@live.com" class="text-sm text-slate-800 hover:text-blue-700 font-semibold break-all underline decoration-slate-300 underline-offset-2">
                   maliciadabahia@live.com
                 </a>
                 <p class="text-xs text-slate-500 mt-1">Contato para eventos, apresentações e parcerias</p>
               </div>
-              <a href="mailto:maliciadabahia@live.com?subject=Contato%20-%20Associa%C3%A7%C3%A3o%20Arte%20e%20Ra%C3%A7a"
+              <a id="contact-email-btn" href="mailto:maliciadabahia@live.com"
                  class="text-xs font-bold text-blue-700 hover:text-blue-800 inline-flex items-center gap-1 w-fit">
                 Enviar E-mail <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+
+            <div id="contact-whats-card" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 text-emerald-700 font-bold text-sm mb-2">
+                  <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
+                  WhatsApp Oficial
+                </div>
+                <span id="contact-whats-text" class="block text-sm text-slate-800 font-semibold"></span>
+                <p class="text-xs text-slate-500 mt-1">Fale conosco para eventos, apresentações e parcerias</p>
+              </div>
+              <a id="contact-whats-btn" href="#" target="_blank" rel="noopener noreferrer"
+                 class="text-xs font-bold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 w-fit">
+                Chamar no WhatsApp <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
               </a>
             </div>
 
@@ -1338,7 +1353,7 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-red-700">Lojinha do Grupo</span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Vitrine de Uniformes e Produtos</h1>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Loja de Uniformes e Produtos</h1>
           <p class="text-sm text-slate-600 mt-1">
             Escolha seu item e clique em <strong>Comprar Agora</strong> para ir direto ao formulário de pedido via Pix.
           </p>
@@ -1405,7 +1420,7 @@
           </div>
           <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end pt-2">
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold transition-colors">
-              Salvar Produto na Vitrine
+              Salvar Produto na Loja
             </button>
           </div>
         </form>
@@ -1762,7 +1777,7 @@
               <span class="text-xs text-slate-400">Sem taxas</span>
             </div>
 
-            <!-- Item selecionado (sem imagem: a foto já aparece na Vitrine) -->
+            <!-- Item selecionado (sem imagem: a foto já aparece na Loja) -->
             <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 mb-5">
               <div class="min-w-0 flex-1">
                 <span class="block text-[11px] text-slate-400">Item selecionado</span>
@@ -2010,6 +2025,11 @@
           <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
           <span>Financeiro / Pix</span>
         </button>
+        <button type="button" data-cfg-tab="contact" data-admin-perm="admins"
+                class="cfg-tab-btn admin-perm-el px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center sm:justify-start gap-2 transition-colors border">
+          <i data-lucide="contact" class="w-4 h-4 shrink-0"></i>
+          <span>Contatos do Site</span>
+        </button>
         <button type="button" data-cfg-tab="teachers" data-admin-perm="nucleos"
                 class="cfg-tab-btn admin-perm-el px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center sm:justify-start gap-2 transition-colors border">
           <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
@@ -2051,6 +2071,37 @@
             <div class="sm:col-span-2 flex justify-end pt-1">
               <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold text-sm transition-colors">
                 Salvar Dados do Pix
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- CATEGORIA: CONTATOS DO SITE -->
+      <div id="cfg-panel-contact" class="cfg-panel hidden fade-in">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 max-w-3xl">
+          <div class="flex items-center gap-2 text-slate-900 font-bold text-lg mb-2">
+            <i data-lucide="contact" class="w-5 h-5 text-red-700"></i>
+            Dados de Contato
+          </div>
+          <p class="text-xs text-slate-500 mb-5 pb-4 border-b border-slate-100">
+            Estes contatos aparecem na página de Apresentação para quem quiser falar com a associação sobre eventos, apresentações ou parcerias.
+          </p>
+          <form id="contact-config-form" class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="cfg-contact-email" class="block text-xs font-semibold text-slate-700 mb-1">E-mail de Contato *</label>
+              <input id="cfg-contact-email" type="email" required placeholder="contato@exemplo.com"
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+            </div>
+            <div>
+              <label for="cfg-contact-whats" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp de Contato</label>
+              <input id="cfg-contact-whats" type="tel" inputmode="tel" placeholder="(41) 99999-9999"
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+              <p class="text-[11px] text-slate-500 mt-1">Deixe em branco para esconder o botão de WhatsApp.</p>
+            </div>
+            <div class="sm:col-span-2 flex justify-end pt-1">
+              <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold text-sm transition-colors">
+                Salvar Contatos
               </button>
             </div>
           </form>
@@ -2159,7 +2210,7 @@
                   <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="nucleos" checked class="accent-red-700"> Núcleos e Prof.</label>
                   <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="eventos" checked class="accent-red-700"> Eventos</label>
                   <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="graduacao" checked class="accent-red-700"> Graduação</label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="vitrine" checked class="accent-red-700"> Vitrine / Produtos</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="vitrine" checked class="accent-red-700"> Loja / Produtos</label>
                   <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="pedidos" checked class="accent-red-700"> Pedidos & Pix</label>
                   <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="admins" class="accent-red-700"> Gerenciar ADM</label>
                 </div>
@@ -2271,7 +2322,7 @@
         <button type="button" data-goto="nucleos" class="hover:text-white transition-colors">Núcleos</button>
         <button type="button" data-goto="eventos" class="hover:text-white transition-colors">Eventos</button>
         <button type="button" data-goto="graduacao" class="hover:text-white transition-colors">Graduação</button>
-        <button type="button" data-goto="vitrine" class="hover:text-white transition-colors">Uniformes</button>
+        <button type="button" data-goto="vitrine" class="hover:text-white transition-colors">Loja</button>
         <button type="button" data-goto="pedido" class="hover:text-white transition-colors">Pedido</button>
         <a href="https://www.instagram.com/arte_e_raca_oficial/" target="_blank" rel="noopener noreferrer" class="hover:text-pink-400 transition-colors inline-flex items-center gap-1">
           <i data-lucide="instagram" class="w-3.5 h-3.5"></i> Instagram
@@ -2302,7 +2353,7 @@
       nucleos: 'Núcleos',
       eventos: 'Eventos',
       graduacao: 'Graduação',
-      vitrine: 'Vitrine',
+      vitrine: 'Loja',
       pedidos: 'Pedidos/Pix',
       admins: 'ADM'
     };
@@ -2696,6 +2747,13 @@
               receiver: pixRow.value.receiver || 'Associação de Capoeira Arte e Raça'
             };
           }
+          const contactRow = cfgRes.data.find(c => c.key === 'contact');
+          if (contactRow && contactRow.value && typeof contactRow.value === 'object') {
+            state.contactConfig = {
+              email: contactRow.value.email || state.contactConfig.email,
+              whatsapp: contactRow.value.whatsapp || ''
+            };
+          }
           const gradRow = cfgRes.data.find(c => c.key === 'graduacao');
           applyGradImagePreview(gradRow && gradRow.value ? gradRow.value.imageUrl : '');
         }
@@ -2715,6 +2773,7 @@
         }
 
         renderPixConfig();
+        renderContactConfig();
         populateTeacherSelect();
         populateNucleoSelect();
         populateProductSelect();
@@ -2796,6 +2855,20 @@
           updated_at: new Date().toISOString()
         });
         if (error) { showToast('Erro ao salvar Pix no banco: ' + error.message); return false; }
+        return true;
+      },
+
+      async saveContactConfig(cfg) {
+        if (!USE_SUPABASE) {
+          try { localStorage.setItem('arte_raca_contact_v1', JSON.stringify(cfg)); } catch (e) {}
+          return true;
+        }
+        const { error } = await sb.from('site_config').upsert({
+          key: 'contact',
+          value: cfg,
+          updated_at: new Date().toISOString()
+        });
+        if (error) { showToast('Erro ao salvar contatos no banco: ' + error.message); return false; }
         return true;
       },
 
@@ -3068,6 +3141,13 @@
         } catch (e) {}
         return { key: 'maliciadabahia@live.com', receiver: 'Associação de Capoeira Arte e Raça' };
       })(),
+      contactConfig: (() => {
+        try {
+          const saved = localStorage.getItem('arte_raca_contact_v1');
+          if (saved) return JSON.parse(saved);
+        } catch (e) {}
+        return { email: 'maliciadabahia@live.com', whatsapp: '' };
+      })(),
       admins: loadStorage('arte_raca_admins_v1', DEFAULT_ADMINS, false),
       nucleos: loadStorage('arte_raca_nucleos_v2', DEFAULT_NUCLEOS, false),
       events: loadStorage('arte_raca_events_v1', DEFAULT_EVENTS, true),
@@ -3150,6 +3230,8 @@
       populateTeacherSelect();
       document.getElementById('cfg-pix-key').value = state.pixConfig.key;
       document.getElementById('cfg-pix-receiver').value = state.pixConfig.receiver;
+      document.getElementById('cfg-contact-email').value = state.contactConfig.email || '';
+      document.getElementById('cfg-contact-whats').value = state.contactConfig.whatsapp || '';
       syncConfigTabs();
       if (typeof syncOrderFormMode === 'function') syncOrderFormMode();
     }
@@ -3159,6 +3241,7 @@
       if (hasPerm('pedidos')) tabs.push('pix');
       if (hasPerm('nucleos')) tabs.push('teachers');
       if (hasPerm('admins')) tabs.push('admins');
+      if (hasPerm('admins')) tabs.push('contact');
       tabs.push('account');
       return tabs;
     }
@@ -3180,7 +3263,7 @@
         btn.classList.toggle('hover:bg-slate-50', !isActive);
       });
 
-      ['pix', 'teachers', 'admins', 'account'].forEach(key => {
+      ['pix', 'contact', 'teachers', 'admins', 'account'].forEach(key => {
         const panel = document.getElementById('cfg-panel-' + key);
         if (panel) panel.classList.toggle('hidden', key !== targetTab);
       });
@@ -4047,7 +4130,7 @@
           btn.addEventListener('click', () => {
             const id = btn.dataset.delProd;
             if (state.products.length <= 1) {
-              showToast('Mantenha pelo menos um produto na vitrine.');
+              showToast('Mantenha pelo menos um produto na loja.');
               return;
             }
             const prod = state.products.find(p => p.id === id);
@@ -4059,7 +4142,7 @@
               populateProductSelect();
               renderProducts();
               updateOrderSummary();
-              showToast('Produto removido da vitrine.');
+              showToast('Produto removido da loja.');
             });
           });
         });
@@ -4166,6 +4249,37 @@
       const clearBtn = document.getElementById('clear-saved-student-btn');
       if (clearBtn) clearBtn.classList.add('hidden');
       showToast('Dados salvos limpos deste aparelho.');
+    }
+
+    function buildWhatsAppUrl(rawPhone, text) {
+      let digits = String(rawPhone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.length <= 11) digits = '55' + digits;
+      return 'https://wa.me/' + digits + (text ? '?text=' + encodeURIComponent(text) : '');
+    }
+
+    function renderContactConfig() {
+      const cfg = state.contactConfig || {};
+      const email = (cfg.email || '').trim();
+      const whats = (cfg.whatsapp || '').trim();
+
+      const emailText = document.getElementById('contact-email-text');
+      const emailBtn = document.getElementById('contact-email-btn');
+      if (emailText) {
+        emailText.textContent = email || '—';
+        emailText.href = email ? 'mailto:' + email : '#';
+      }
+      if (emailBtn) {
+        emailBtn.href = email ? 'mailto:' + email + '?subject=' + encodeURIComponent('Contato - Associação Arte e Raça') : '#';
+      }
+
+      const whatsCard = document.getElementById('contact-whats-card');
+      const whatsText = document.getElementById('contact-whats-text');
+      const whatsBtn = document.getElementById('contact-whats-btn');
+      const whatsUrl = buildWhatsAppUrl(whats, 'Olá! Gostaria de falar com a Associação Arte e Raça sobre evento, apresentação ou parceria.');
+      if (whatsCard) whatsCard.classList.toggle('hidden', !whatsUrl);
+      if (whatsText) whatsText.textContent = whats;
+      if (whatsBtn && whatsUrl) whatsBtn.href = whatsUrl;
     }
 
     function renderPixConfig() {
@@ -5067,6 +5181,7 @@
     // ==================== INICIALIZAÇÃO ====================
     document.addEventListener('DOMContentLoaded', () => {
       renderPixConfig();
+      renderContactConfig();
       populateProductSelect('uniformes', 'abada-completo');
       populateNucleoSelect();
       renderNucleos();
@@ -5573,7 +5688,7 @@
           updateOrderSummary();
           e.target.reset();
           document.getElementById('product-form-panel').classList.add('hidden');
-          showToast('Produto "' + name + '" adicionado à vitrine!');
+          showToast('Produto "' + name + '" adicionado à loja!');
         };
 
         if (fileInput.files && fileInput.files[0]) {
@@ -5767,6 +5882,23 @@
         state.pixConfig = nextPix;
         renderPixConfig();
         showToast('Chave Pix atualizada!');
+      });
+
+      // Configurações: Contatos do site
+      document.getElementById('cfg-contact-whats').addEventListener('input', (e) => {
+        e.target.value = formatWhatsAppInput(e.target.value);
+      });
+      document.getElementById('contact-config-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nextContact = {
+          email: document.getElementById('cfg-contact-email').value.trim(),
+          whatsapp: document.getElementById('cfg-contact-whats').value.trim()
+        };
+        const ok = await db.saveContactConfig(nextContact);
+        if (!ok) return;
+        state.contactConfig = nextContact;
+        renderContactConfig();
+        showToast('Contatos do site atualizados!');
       });
 
       // Configurações: Add Admin Form (cria admin já com senha inicial sem deslogar o ADM atual)
