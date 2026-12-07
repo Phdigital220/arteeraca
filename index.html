@@ -48,102 +48,82 @@
         </button>
       </div>
       <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-        Entre com seu e-mail autorizado e senha cadastrada para gerenciar o site e acompanhar os pedidos.
+        Entre com o e-mail e a senha fornecidos pelo administrador geral. Após entrar, você pode trocar sua senha a qualquer momento.
       </p>
 
-      <!-- Painel Principal de Login por E-mail e Senha -->
-      <div id="admin-auth-main" class="space-y-4">
-        <!-- Abas -->
-        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 text-xs font-semibold">
-          <button id="auth-tab-password" type="button"
-                  class="py-2 px-2 rounded-lg bg-white text-slate-900 shadow-sm transition-colors">
-            Entrar
-          </button>
-          <button id="auth-tab-first" type="button"
-                  class="py-2 px-2 rounded-lg text-slate-600 hover:text-slate-900 transition-colors">
-            1º Acesso (Criar Senha)
-          </button>
+      <form id="admin-login-form" class="space-y-3">
+        <div>
+          <label for="admin-email-input" class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
+          <input id="admin-email-input" type="email" required autocomplete="email" placeholder="ex.: responsavel@email.com"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
         </div>
-
-        <!-- Formulário 1: Entrar com E-mail e Senha -->
-        <form id="admin-login-form" class="space-y-3">
-          <div>
-            <label for="admin-email-input" class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
-            <input id="admin-email-input" type="email" required autocomplete="email" placeholder="ex.: responsavel@email.com"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+        <div>
+          <label for="admin-password-input" class="block text-xs font-semibold text-slate-700 mb-1">Senha</label>
+          <div class="relative">
+            <input id="admin-password-input" type="password" required autocomplete="current-password" placeholder="Digite sua senha"
+                   class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+            <button id="toggle-admin-pass-btn" type="button" title="Mostrar/ocultar senha"
+                    class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 flex items-center">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
           </div>
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label for="admin-password-input" class="block text-xs font-semibold text-slate-700">Senha</label>
-              <button id="admin-forgot-password-btn" type="button" class="text-[11px] font-semibold text-red-700 hover:underline">
-                Esqueci minha senha
-              </button>
-            </div>
-            <div class="relative">
-              <input id="admin-password-input" type="password" required autocomplete="current-password" placeholder="Digite sua senha"
-                     class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
-              <button id="toggle-admin-pass-btn" type="button" title="Mostrar/ocultar senha"
-                      class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 flex items-center">
-                <i data-lucide="eye" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-          <button id="admin-email-submit-btn" type="submit"
-                  class="w-full py-2.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-sm font-bold transition-colors">
-            Entrar no Painel
-          </button>
-        </form>
-
-        <!-- Formulário 2: Primeiro Acesso (Criar Senha com validação de e-mail autorizado) -->
-        <form id="admin-first-access-form" class="hidden space-y-3">
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600 leading-relaxed">
-            Seu e-mail precisa já estar cadastrado na lista de administradores. Após criar sua senha, você receberá um link de confirmação no e-mail.
-          </div>
-          <div>
-            <label for="admin-first-email" class="block text-xs font-semibold text-slate-700 mb-1">E-mail autorizado *</label>
-            <input id="admin-first-email" type="email" required autocomplete="email" placeholder="ex.: phdigital250@gmail.com"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
-          </div>
-          <div>
-            <label for="admin-first-pass" class="block text-xs font-semibold text-slate-700 mb-1">Criar senha (mínimo 6 caracteres) *</label>
-            <input id="admin-first-pass" type="password" required minlength="6" autocomplete="new-password" placeholder="Crie uma senha forte"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
-          </div>
-          <div>
-            <label for="admin-first-pass-confirm" class="block text-xs font-semibold text-slate-700 mb-1">Confirmar senha *</label>
-            <input id="admin-first-pass-confirm" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a senha"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
-          </div>
-          <button id="admin-signup-btn" type="submit"
-                  class="w-full py-2.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-sm font-bold transition-colors">
-            Cadastrar Senha e Validar E-mail
-          </button>
-        </form>
-
-        <p id="admin-mode-hint" class="text-[11px] text-slate-400 leading-snug text-center">
-          Autenticação protegida por e-mail e senha via Supabase.
-        </p>
-      </div>
-
-      <!-- Painel de Redefinição de Senha (aberto automaticamente ao voltar do link de recuperação) -->
-      <form id="admin-recovery-form" class="hidden space-y-3">
-        <p class="text-xs text-slate-700 font-medium leading-relaxed">
-          Defina sua nova senha de acesso ao painel administrativo:
-        </p>
-        <input id="admin-new-pass" type="password" required minlength="6" placeholder="Nova senha (mín. 6 caracteres)"
-               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
-        <input id="admin-new-pass-confirm" type="password" required minlength="6" placeholder="Confirmar nova senha"
-               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
-        <button id="admin-save-new-pass-btn" type="submit"
-                class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors">
-          Salvar Nova Senha
+        </div>
+        <button id="admin-email-submit-btn" type="submit"
+                class="w-full py-2.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-sm font-bold transition-colors">
+          Entrar no Painel
         </button>
       </form>
 
+      <p id="admin-mode-hint" class="text-[11px] text-slate-400 leading-snug text-center mt-4">
+        Acesso restrito a responsáveis cadastrados pelo administrador geral.
+      </p>
+
       <p id="admin-auth-info" class="hidden text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3 font-medium mt-3 leading-relaxed"></p>
       <p id="admin-pin-error" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-3 font-semibold mt-3 leading-relaxed">
-        Este e-mail não está cadastrado como administrador.
+        E-mail ou senha inválidos.
       </p>
+    </div>
+  </div>
+
+  <!-- Change Own Password Modal (para qualquer responsável logado trocar sua senha) -->
+  <div id="change-password-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2 text-slate-900 font-bold text-lg">
+          <i data-lucide="key-round" class="w-5 h-5 text-red-700"></i>
+          Alterar Minha Senha
+        </div>
+        <button id="close-change-pass-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+        Escolha uma nova senha pessoal (mínimo 6 caracteres). A alteração vale imediatamente, sem precisar confirmar por e-mail.
+      </p>
+
+      <form id="change-password-form" class="space-y-3">
+        <div>
+          <label for="change-pass-new" class="block text-xs font-semibold text-slate-700 mb-1">Nova senha *</label>
+          <input id="change-pass-new" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+        </div>
+        <div>
+          <label for="change-pass-confirm" class="block text-xs font-semibold text-slate-700 mb-1">Confirmar nova senha *</label>
+          <input id="change-pass-confirm" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a nova senha"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+        </div>
+        <p id="change-pass-error" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-2.5 font-semibold"></p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button id="change-pass-submit-btn" type="submit"
+                  class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white text-sm font-bold transition-colors">
+            Salvar Nova Senha
+          </button>
+          <button id="cancel-change-pass-btn" type="button"
+                  class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition-colors">
+            Cancelar
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -341,7 +321,7 @@
         </span>
         <span id="admin-logged-email" class="text-slate-300 font-medium truncate max-w-full"></span>
       </div>
-      <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
         <button id="admin-goto-config-btn" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-yellow-300 font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
           <i data-lucide="settings" class="w-3.5 h-3.5 shrink-0"></i>
           <span class="truncate">Config.</span>
@@ -350,9 +330,13 @@
           <i data-lucide="table" class="w-3.5 h-3.5 shrink-0"></i>
           <span class="truncate">Pedidos</span>
         </button>
+        <button id="admin-change-pass-btn" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="key-round" class="w-3.5 h-3.5 shrink-0"></i>
+          <span class="truncate">Minha Senha</span>
+        </button>
         <button id="admin-logout-btn" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition-colors text-center truncate">
           <span class="sm:hidden">Sair</span>
-          <span class="hidden sm:inline">Sair do Modo Responsável</span>
+          <span class="hidden sm:inline">Sair</span>
         </button>
       </div>
     </div>
@@ -1459,7 +1443,7 @@
             Administradores (E-mail e Senha)
           </div>
           <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-            Cadastre os e-mails autorizados (Gmail, Outlook, Live, iCloud etc.) e defina as permissões de cada responsável. Depois de autorizado, basta criar a senha na aba <strong>1º Acesso</strong>.
+            Cadastre um novo responsável já definindo a <strong>senha inicial</strong> e as permissões. Depois basta passar o login para a pessoa — ela poderá trocar a senha em <strong>Minha Senha</strong> no topo do painel.
           </p>
 
           <form id="add-admin-form" class="space-y-3 mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
@@ -1468,6 +1452,17 @@
                      class="sm:col-span-7 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none" />
               <input id="new-admin-name" type="text" placeholder="Nome / Cargo"
                      class="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none" />
+            </div>
+            <div>
+              <label for="new-admin-password" class="block text-xs font-semibold text-slate-700 mb-1">Senha inicial (mínimo 6 caracteres) *</label>
+              <div class="flex gap-2">
+                <input id="new-admin-password" type="text" required minlength="6" placeholder="Ex.: ArteRaca2026"
+                       class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-mono focus:ring-2 focus:ring-red-600 outline-none" />
+                <button id="generate-admin-pass-btn" type="button"
+                        class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold shrink-0 transition-colors">
+                  Gerar
+                </button>
+              </div>
             </div>
             <div>
               <p class="text-xs font-semibold text-slate-700 mb-2">O que este usuário pode acessar:</p>
@@ -1480,10 +1475,29 @@
                 <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="admins" class="accent-red-700"> Gerenciar ADM</label>
               </div>
             </div>
-            <button type="submit" class="w-full py-2 px-3 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold transition-colors">
-              Adicionar E-mail com Permissões
+            <button id="add-admin-submit-btn" type="submit" class="w-full py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-xs font-bold transition-colors">
+              Criar Administrador com Senha
             </button>
           </form>
+
+          <!-- Box temporário com os dados de acesso criados para copiar e mandar para a pessoa -->
+          <div id="new-admin-created-box" class="hidden mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-2 fade-in">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-emerald-800">Acesso criado! Envie para o responsável:</span>
+              <button id="close-new-admin-box-btn" type="button" class="text-emerald-700 hover:text-emerald-900 p-0.5">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="bg-white rounded-lg border border-emerald-200 p-2.5 font-mono text-[11px] text-slate-800 space-y-1 break-all">
+              <div><strong>E-mail:</strong> <span id="created-adm-email"></span></div>
+              <div><strong>Senha inicial:</strong> <span id="created-adm-pass"></span></div>
+            </div>
+            <button id="copy-new-admin-creds-btn" type="button"
+                    class="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              Copiar Acesso para WhatsApp
+            </button>
+          </div>
 
           <div id="admins-list" class="space-y-2">
             <!-- Populated by JS -->
@@ -3608,22 +3622,6 @@
         document.getElementById('admin-auth-info').classList.add('hidden');
       }
 
-      function setAuthTab(tab) {
-        clearAuthMessages();
-        const isPass = tab === 'password';
-        document.getElementById('admin-login-form').classList.toggle('hidden', !isPass);
-        document.getElementById('admin-first-access-form').classList.toggle('hidden', isPass);
-        document.getElementById('auth-tab-password').className = isPass
-          ? 'py-2 px-2 rounded-lg bg-white text-slate-900 shadow-sm transition-colors'
-          : 'py-2 px-2 rounded-lg text-slate-600 hover:text-slate-900 transition-colors';
-        document.getElementById('auth-tab-first').className = !isPass
-          ? 'py-2 px-2 rounded-lg bg-white text-slate-900 shadow-sm transition-colors'
-          : 'py-2 px-2 rounded-lg text-slate-600 hover:text-slate-900 transition-colors';
-      }
-
-      document.getElementById('auth-tab-password').addEventListener('click', () => setAuthTab('password'));
-      document.getElementById('auth-tab-first').addEventListener('click', () => setAuthTab('first'));
-
       // Mostrar / ocultar senha no campo de login
       const toggleAdminPassBtn = document.getElementById('toggle-admin-pass-btn');
       if (toggleAdminPassBtn) {
@@ -3641,21 +3639,8 @@
       const modeHintEl = document.getElementById('admin-mode-hint');
       if (modeHintEl) {
         modeHintEl.textContent = USE_SUPABASE
-          ? 'Autenticação segura por e-mail e senha via Supabase.'
+          ? 'Acesso restrito a responsáveis cadastrados pelo administrador geral.'
           : 'Modo local de pré-visualização (sem banco configurado).';
-      }
-
-      async function checkEmailAuthorizedOnServer(email) {
-        if (!USE_SUPABASE) {
-          return state.admins.some(a => a.email.toLowerCase() === email);
-        }
-        try {
-          const { data, error } = await sb.rpc('is_email_authorized_admin', { p_email: email });
-          if (error) return true;
-          return Boolean(data);
-        } catch (err) {
-          return true;
-        }
       }
 
       function attemptLocalAdminLogin(email) {
@@ -3716,12 +3701,7 @@
           if (data && data.session) applySupabaseSession(data.session, false);
         });
         sb.auth.onAuthStateChange((event, session) => {
-          if (event === 'PASSWORD_RECOVERY') {
-            clearAuthMessages();
-            document.getElementById('admin-auth-main').classList.add('hidden');
-            document.getElementById('admin-recovery-form').classList.remove('hidden');
-            document.getElementById('admin-modal').classList.remove('hidden');
-          } else if (event === 'SIGNED_IN') {
+          if (event === 'SIGNED_IN') {
             applySupabaseSession(session, true);
           } else if (event === 'SIGNED_OUT') {
             applySupabaseSession(null, false);
@@ -3736,9 +3716,6 @@
           return;
         }
         clearAuthMessages();
-        setAuthTab('password');
-        document.getElementById('admin-auth-main').classList.remove('hidden');
-        document.getElementById('admin-recovery-form').classList.add('hidden');
         document.getElementById('admin-modal').classList.remove('hidden');
       });
 
@@ -3764,7 +3741,7 @@
         }
 
         if (!password) {
-          showAuthError('Digite sua senha (ou use a aba "1º Acesso" para criar sua senha).');
+          showAuthError('Digite sua senha.');
           return;
         }
 
@@ -3774,12 +3751,9 @@
         try {
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
           if (error) {
-            showAuthError(
-              error.message && error.message.toLowerCase().includes('confirm')
-                ? 'Confirme seu e-mail pelo link enviado na caixa de entrada antes de entrar.'
-                : 'E-mail ou senha inválidos. Se for seu 1º acesso, clique na aba "1º Acesso (Criar Senha)".'
-            );
+            showAuthError('E-mail ou senha inválidos. Confira os dados passados pelo administrador.');
           } else if (data && data.session) {
+            e.target.reset();
             await applySupabaseSession(data.session, true);
           }
         } finally {
@@ -3788,117 +3762,60 @@
         }
       });
 
-      // Esqueci minha senha
-      document.getElementById('admin-forgot-password-btn').addEventListener('click', async () => {
-        clearAuthMessages();
-        const email = document.getElementById('admin-email-input').value.trim().toLowerCase();
-        if (!email) {
-          showAuthError('Digite seu e-mail acima primeiro e clique novamente em "Esqueci minha senha".');
-          document.getElementById('admin-email-input').focus();
-          return;
-        }
-        if (!USE_SUPABASE) {
-          showAuthInfo('No Modo Local não há senha. Conecte o Supabase para ativar recuperação por e-mail.');
-          return;
-        }
-        const allowed = await checkEmailAuthorizedOnServer(email);
-        if (!allowed) {
-          showAuthError('Este e-mail não está cadastrado na lista de administradores.');
-          return;
-        }
-        const { error } = await sb.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin + window.location.pathname
-        });
-        if (error) {
-          showAuthError('Erro ao enviar recuperação: ' + error.message);
-        } else {
-          showAuthInfo('Enviamos um link de redefinição de senha para ' + email + '. Verifique sua caixa de entrada e spam.');
-        }
+      // Alterar Minha Senha (para qualquer responsável logado)
+      const closeChangePassModal = () => {
+        document.getElementById('change-password-modal').classList.add('hidden');
+        document.getElementById('change-pass-error').classList.add('hidden');
+        document.getElementById('change-password-form').reset();
+      };
+
+      document.getElementById('admin-change-pass-btn').addEventListener('click', () => {
+        document.getElementById('change-pass-error').classList.add('hidden');
+        document.getElementById('change-password-form').reset();
+        document.getElementById('change-password-modal').classList.remove('hidden');
       });
+      document.getElementById('close-change-pass-modal-btn').addEventListener('click', closeChangePassModal);
+      document.getElementById('cancel-change-pass-btn').addEventListener('click', closeChangePassModal);
 
-      // Primeiro Acesso: Criar Senha com validação de e-mail
-      document.getElementById('admin-first-access-form').addEventListener('submit', async (e) => {
+      document.getElementById('change-password-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        clearAuthMessages();
-        const email = document.getElementById('admin-first-email').value.trim().toLowerCase();
-        const pass = document.getElementById('admin-first-pass').value;
-        const confirm = document.getElementById('admin-first-pass-confirm').value;
+        const errEl = document.getElementById('change-pass-error');
+        errEl.classList.add('hidden');
+        const newPass = document.getElementById('change-pass-new').value;
+        const confirmPass = document.getElementById('change-pass-confirm').value;
 
-        if (!email) {
-          showAuthError('Informe o seu e-mail autorizado.');
-          return;
-        }
-        if (!USE_SUPABASE) {
-          attemptLocalAdminLogin(email);
-          return;
-        }
-        if (!pass || pass.length < 6) {
-          showAuthError('A senha deve ter pelo menos 6 caracteres.');
-          return;
-        }
-        if (pass !== confirm) {
-          showAuthError('As senhas digitadas não conferem.');
-          return;
-        }
-
-        const btn = document.getElementById('admin-signup-btn');
-        btn.disabled = true;
-        try {
-          const allowed = await checkEmailAuthorizedOnServer(email);
-          if (!allowed) {
-            showAuthError('Este e-mail não está cadastrado na lista de administradores. Peça ao administrador principal para autorizá-lo primeiro.');
-            return;
-          }
-          const { data, error } = await sb.auth.signUp({
-            email,
-            password: pass,
-            options: { emailRedirectTo: window.location.origin + window.location.pathname }
-          });
-          if (error) {
-            showAuthError('Não foi possível criar a senha: ' + error.message);
-          } else if (data && data.session) {
-            await applySupabaseSession(data.session, true);
-          } else {
-            showAuthInfo('Senha cadastrada! Enviamos um link de confirmação para ' + email + '. Clique no link do e-mail para validar seu acesso.');
-            e.target.reset();
-          }
-        } finally {
-          btn.disabled = false;
-        }
-      });
-
-      // Salvar Nova Senha (após link de recuperação)
-      document.getElementById('admin-recovery-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        clearAuthMessages();
-        const newPass = document.getElementById('admin-new-pass').value;
-        const confirmPass = document.getElementById('admin-new-pass-confirm').value;
         if (!newPass || newPass.length < 6) {
-          showAuthError('A nova senha deve ter pelo menos 6 caracteres.');
+          errEl.textContent = 'A nova senha deve ter pelo menos 6 caracteres.';
+          errEl.classList.remove('hidden');
           return;
         }
         if (newPass !== confirmPass) {
-          showAuthError('As senhas não conferem.');
+          errEl.textContent = 'As senhas digitadas não conferem.';
+          errEl.classList.remove('hidden');
           return;
         }
-        const btn = document.getElementById('admin-save-new-pass-btn');
+
+        if (!USE_SUPABASE) {
+          closeChangePassModal();
+          showToast('Modo local: senha atualizada (simulação).');
+          return;
+        }
+
+        const btn = document.getElementById('change-pass-submit-btn');
         btn.disabled = true;
+        btn.textContent = 'Salvando...';
         try {
-          const { data, error } = await sb.auth.updateUser({ password: newPass });
+          const { error } = await sb.auth.updateUser({ password: newPass });
           if (error) {
-            showAuthError('Erro ao atualizar senha: ' + error.message);
+            errEl.textContent = 'Erro ao atualizar senha: ' + error.message;
+            errEl.classList.remove('hidden');
             return;
           }
-          document.getElementById('admin-recovery-form').classList.add('hidden');
-          document.getElementById('admin-auth-main').classList.remove('hidden');
-          e.target.reset();
-          showToast('Senha atualizada com sucesso!');
-          const sessRes = await sb.auth.getSession();
-          if (sessRes.data && sessRes.data.session) {
-            await applySupabaseSession(sessRes.data.session, false);
-          }
+          closeChangePassModal();
+          showToast('Sua senha foi alterada com sucesso!');
         } finally {
           btn.disabled = false;
+          btn.textContent = 'Salvar Nova Senha';
         }
       });
 
@@ -3931,6 +3848,7 @@
         if (e.key === 'Escape') {
           document.getElementById('mobile-menu').classList.add('hidden');
           document.getElementById('admin-modal').classList.add('hidden');
+          document.getElementById('change-password-modal').classList.add('hidden');
           document.getElementById('supplier-modal').classList.add('hidden');
           document.getElementById('confirm-order-modal').classList.add('hidden');
           document.getElementById('receipt-modal').classList.add('hidden');
@@ -4251,16 +4169,52 @@
         showToast('Chave Pix atualizada!');
       });
 
-      // Configurações: Add Admin Form
+      // Configurações: Add Admin Form (cria admin já com senha inicial sem deslogar o ADM atual)
+      let lastCreatedAdminCreds = null;
+      document.getElementById('generate-admin-pass-btn').addEventListener('click', () => {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+        let gen = 'AR-';
+        for (let i = 0; i < 6; i++) {
+          gen += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        document.getElementById('new-admin-password').value = gen;
+      });
+
+      document.getElementById('close-new-admin-box-btn').addEventListener('click', () => {
+        document.getElementById('new-admin-created-box').classList.add('hidden');
+      });
+
+      document.getElementById('copy-new-admin-creds-btn').addEventListener('click', () => {
+        if (!lastCreatedAdminCreds) return;
+        const siteUrl = window.location.origin + window.location.pathname;
+        const text = [
+          '*ACESSO AO PAINEL — ARTE E RAÇA CAPOEIRA*',
+          `Site: ${siteUrl}`,
+          '(Clique em "Área do Responsável" no rodapé)',
+          '',
+          `E-mail: ${lastCreatedAdminCreds.email}`,
+          `Senha inicial: ${lastCreatedAdminCreds.password}`,
+          '',
+          'Após entrar, você pode trocar sua senha clicando em "Minha Senha" no topo.'
+        ].join('\n');
+        copyToClipboard(text, 'Dados de acesso copiados para enviar no WhatsApp!', 'Não foi possível copiar os dados.');
+      });
+
       document.getElementById('add-admin-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = document.getElementById('new-admin-email').value.trim().toLowerCase();
         const name = document.getElementById('new-admin-name').value.trim();
+        const password = document.getElementById('new-admin-password').value.trim();
         if (!email) return;
+        if (!password || password.length < 6) {
+          showToast('Defina uma senha inicial com pelo menos 6 caracteres.');
+          return;
+        }
         if (state.admins.some(a => a.email.toLowerCase() === email)) {
           showToast('Este e-mail já está cadastrado como administrador.');
           return;
         }
+
         const selectedPerms = Array.from(document.querySelectorAll('#add-admin-form input[name="perm"]:checked')).map(cb => cb.value);
         const newAdmin = {
           email,
@@ -4268,13 +4222,45 @@
           isPrimary: false,
           permissions: selectedPerms
         };
-        const ok = await db.addAdmin(newAdmin);
-        if (!ok) return;
-        state.admins.push(newAdmin);
-        if (!USE_SUPABASE) saveStorage('arte_raca_admins_v1', state.admins);
-        renderAdminsList();
-        e.target.reset();
-        showToast('E-mail autorizado adicionado com permissões!');
+
+        const submitBtn = document.getElementById('add-admin-submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Criando acesso...';
+        try {
+          const ok = await db.addAdmin(newAdmin);
+          if (!ok) return;
+
+          let authWarning = '';
+          if (USE_SUPABASE) {
+            // Usa cliente temporário sem persistência para criar o usuário SEM deslogar o admin atual
+            const tempSb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+              auth: { persistSession: false, autoRefreshToken: false }
+            });
+            const { error: signUpErr } = await tempSb.auth.signUp({ email, password });
+            if (signUpErr) {
+              if (String(signUpErr.message || '').toLowerCase().includes('already')) {
+                authWarning = 'Este e-mail já possuía conta criada — as permissões foram liberadas.';
+              } else {
+                authWarning = 'E-mail autorizado, mas aviso ao criar senha: ' + signUpErr.message;
+              }
+            }
+          }
+
+          state.admins.push(newAdmin);
+          if (!USE_SUPABASE) saveStorage('arte_raca_admins_v1', state.admins);
+          renderAdminsList();
+          e.target.reset();
+
+          lastCreatedAdminCreds = { email, password };
+          document.getElementById('created-adm-email').textContent = email;
+          document.getElementById('created-adm-pass').textContent = password;
+          document.getElementById('new-admin-created-box').classList.remove('hidden');
+
+          showToast(authWarning || 'Administrador criado com senha inicial!');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Criar Administrador com Senha';
+        }
       });
 
       // Configurações: Teacher Form (Create + Edit)

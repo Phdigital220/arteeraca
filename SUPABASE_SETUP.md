@@ -31,15 +31,16 @@ O script cria automaticamente:
 
 ---
 
-## Passo 3 — Login por E-mail e Senha (já vem pronto!)
-1. No **Supabase**, confira em **Authentication → Providers → Email** se **Enable Email provider** e **Confirm email** estão ativados (já vêm ativados por padrão).
-2. Em **Authentication → URL Configuration**:
-   - **Site URL:** `https://phdigital220.github.io/arteeraca/`
-   - **Redirect URLs:** adicione `https://phdigital220.github.io/arteeraca/**` e `http://127.0.0.1:8080/**`.
-3. Como funciona para os administradores:
-   - O administrador principal (`phdigital250@gmail.com`) já vem autorizado; para novos responsáveis, basta adicionar o e-mail em **Configurações → Administradores**.
-   - No primeiro acesso, o responsável clica em **Área do Responsável → 1º Acesso (Criar Senha)**, define a senha e confirma pelo link enviado no e-mail.
-   - Qualquer e-mail fora da tabela `admins` é bloqueado automaticamente no servidor (`is_email_authorized_admin` + RLS).
+## Passo 3 — Login por E-mail e Senha (sem confirmação por e-mail!)
+1. No **Supabase**, vá em **Authentication → Providers → Email**:
+   - Mantenha **Enable Email provider** ativado.
+   - **Desative** a opção **Confirm email** e clique em **Save** *(assim novos responsáveis criados pelo ADM entram na hora com a senha inicial, sem precisar confirmar e-mail)*.
+2. Crie o seu primeiro acesso (Administrador Principal) direto no Supabase:
+   - Vá em **Authentication → Users → Add user → Create new user**.
+   - Preencha **Email:** `phdigital250@gmail.com`, defina sua **Password**, deixe **Auto Confirm User** marcado e clique em **Create user**.
+3. Pronto! Entre no site em **Área do Responsável** com esse e-mail e senha:
+   - Para cadastrar novos responsáveis, vá em **Configurações → Administradores**, digite o e-mail, o nome, a **senha inicial** (ou clique em **Gerar**) e as permissões — o site já mostra um botão **Copiar Acesso para WhatsApp**.
+   - Depois de entrar, cada responsável pode mudar sua própria senha clicando em **Minha Senha** na barra superior do painel.
 
 ---
 
