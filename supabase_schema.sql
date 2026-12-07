@@ -352,7 +352,7 @@ CREATE POLICY "products_admin_write"
   WITH CHECK (public.is_admin_with_perm('vitrine'));
 
 -- orders: visitante pode APENAS criar pedido novo COM comprovante anexado (não pago, não solicitado, não entregue, não cancelado);
--- leitura/edição/exclusão restritas a ADM 'pedidos'
+-- ADM 'pedidos' pode lançar pedidos manualmente (inclusive já marcados como pagos / sem comprovante obrigatório) e gerir todos os pedidos
 CREATE POLICY "orders_public_insert"
   ON public.orders FOR INSERT
   WITH CHECK (
@@ -362,6 +362,10 @@ CREATE POLICY "orders_public_insert"
     AND cancelled = false
     AND coalesce(receipt_path, '') <> ''
   );
+
+CREATE POLICY "orders_admin_insert"
+  ON public.orders FOR INSERT
+  WITH CHECK (public.is_admin_with_perm('pedidos'));
 
 CREATE POLICY "orders_admin_select"
   ON public.orders FOR SELECT

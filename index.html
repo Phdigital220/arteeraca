@@ -232,6 +232,7 @@
         <div class="flex justify-between gap-2"><span class="text-slate-500">Retirada:</span><span id="conf-nucleo" class="font-medium text-slate-800 text-right break-words"></span></div>
         <div class="flex justify-between gap-2"><span class="text-slate-500">Professor(a):</span><span id="conf-teacher" class="font-medium text-slate-800 text-right break-words"></span></div>
         <div class="flex justify-between gap-2"><span class="text-slate-500">Comprovante Pix:</span><span id="conf-receipt" class="font-medium text-right break-words"></span></div>
+        <div id="conf-status-row" class="hidden flex justify-between gap-2"><span class="text-slate-500">Status inicial:</span><span id="conf-status" class="font-bold text-emerald-700 text-right"></span></div>
         <div id="conf-obs-row" class="hidden flex justify-between gap-2"><span class="text-slate-500">Obs.:</span><span id="conf-obs" class="font-medium text-slate-700 text-right break-words"></span></div>
         <div class="flex justify-between gap-2 pt-2 border-t border-slate-200 text-base">
           <span class="font-bold text-slate-900">Total (Pix):</span>
@@ -296,6 +297,18 @@
                 class="py-3 sm:py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors">
           <i data-lucide="x" class="w-4 h-4"></i>
           Fechar
+        </button>
+      </div>
+      <div data-admin-perm="pedidos" class="admin-only hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2.5 pt-2.5 border-t border-slate-100">
+        <button id="receipt-new-order-btn" type="button"
+                class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          Lançar Outro Pedido
+        </button>
+        <button id="receipt-go-admin-btn" type="button"
+                class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          Ver no Painel ADM
         </button>
       </div>
     </div>
@@ -1175,174 +1188,409 @@
       </div>
     </section>
 
-    <!-- ==================== PÁGINA 6: PEDIDO & PIX ==================== -->
-    <section id="view-pedido" class="hidden fade-in max-w-6xl mx-auto px-3 sm:px-6 py-6 sm:py-12">
-      <div class="mb-6 sm:mb-8">
-        <span class="text-xs font-bold uppercase tracking-wider text-red-700">Pedido Simples • Sem Login</span>
-        <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Finalizar Pedido de Uniforme</h1>
+    <!-- ==================== PÁGINA 6: PEDIDO & PIX (MOBILE-FIRST ALUNO + ADM) ==================== -->
+    <section id="view-pedido" class="hidden fade-in max-w-6xl mx-auto px-3 sm:px-6 pt-5 sm:pt-10 pb-28 lg:pb-12">
+      <!-- Cabeçalho -->
+      <div class="mb-5 sm:mb-7">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="order-page-eyebrow" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-700">
+            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+            Pedido Simples • Sem Login
+          </span>
+          <button id="order-go-admin-panel-btn" type="button" data-admin-perm="pedidos"
+                  class="admin-only hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors">
+            <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+            Painel ADM de Pedidos
+          </button>
+        </div>
+        <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Fazer Pedido de Uniforme</h1>
         <p class="text-xs sm:text-sm text-slate-600 mt-1">
-          Preencha os dados abaixo. Os pedidos são enviados para conferência do Pix e organização da entrega no seu núcleo.
+          Escolha o produto, informe os dados de retirada no núcleo e finalize com o Pix.
         </p>
+
+        <!-- Barra rápida de navegação entre os 3 passos -->
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-2 mt-4">
+          <button type="button" data-scroll-step="order-step-1" class="order-step-jump flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-red-300 text-xs font-bold text-slate-700 shadow-sm transition-colors">
+            <span class="w-5 h-5 rounded-full bg-red-700 text-white text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">1</span>
+            <span class="truncate">Produto</span>
+          </button>
+          <button type="button" data-scroll-step="order-step-2" class="order-step-jump flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-red-300 text-xs font-bold text-slate-700 shadow-sm transition-colors">
+            <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">2</span>
+            <span class="truncate">Dados</span>
+          </button>
+          <button type="button" data-scroll-step="order-step-3" class="order-step-jump flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-red-300 text-xs font-bold text-slate-700 shadow-sm transition-colors">
+            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">3</span>
+            <span class="truncate">Pix & Envio</span>
+          </button>
+        </div>
       </div>
 
-      <div class="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-8 items-stretch lg:items-start">
-        <!-- Order Form (Left 7 cols) -->
-        <form id="order-form" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-8 space-y-5">
-          <div class="grid sm:grid-cols-2 gap-4">
+      <!-- Banner Modo Lançamento ADM (visível apenas para ADM de Pedidos) -->
+      <div id="order-admin-mode-banner" data-admin-perm="pedidos"
+           class="admin-only hidden mb-5 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 text-white p-4 border border-slate-700 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-yellow-400/20 text-yellow-300 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </span>
             <div>
-              <label for="aluno-nome" class="block text-sm font-semibold text-slate-700 mb-1.5">Nome Completo *</label>
-              <input id="aluno-nome" type="text" required placeholder="Ex.: João Silva"
-                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none" />
-            </div>
-            <div>
-              <label for="aluno-apelido" class="block text-sm font-semibold text-slate-700 mb-1.5">Apelido na Capoeira</label>
-              <input id="aluno-apelido" type="text" placeholder="Ex.: Risadinha, Bahia..."
-                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none" />
+              <p class="text-xs sm:text-sm font-extrabold text-yellow-300">Modo Lançamento ADM ativo</p>
+              <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">
+                Você pode registrar pedidos para alunos no treino, marcar como <strong>Já Pago</strong> na hora e enviar sem comprovante obrigatório.
+              </p>
             </div>
           </div>
+          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 cursor-pointer text-xs font-semibold shrink-0 select-none">
+            <input id="adm-keep-context-chk" type="checkbox" checked class="w-4 h-4 rounded accent-yellow-400" />
+            <span>Manter Núcleo e Professor</span>
+          </label>
+        </div>
+      </div>
 
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label for="aluno-whatsapp" class="block text-sm font-semibold text-slate-700 mb-1.5">WhatsApp para Contato *</label>
-              <input id="aluno-whatsapp" type="tel" required placeholder="(41) 99999-9999"
-                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none" />
-            </div>
-            <div>
-              <label for="aluno-nucleo" class="block text-sm font-semibold text-slate-700 mb-1.5">Núcleo / Retirada *</label>
-              <select id="aluno-nucleo" required
-                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none">
-                <!-- Populated dynamically -->
-              </select>
-            </div>
-          </div>
+      <div class="grid lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+        <!-- Coluna Principal: Formulário em 3 Passos (7 colunas no desktop) -->
+        <form id="order-form" novalidate class="lg:col-span-7 space-y-5">
+          <!-- Inputs ocultos sincronizados com os controles visuais -->
+          <input type="hidden" id="pedido-categoria" value="uniformes" />
+          <input type="hidden" id="pedido-produto" value="" />
+          <input type="hidden" id="pedido-tamanho" value="M" />
 
-          <div>
-            <label for="aluno-professor" class="block text-sm font-semibold text-slate-700 mb-1.5">Professor(a) Responsável *</label>
-            <select id="aluno-professor" required
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none">
-              <!-- Populated dynamically from state.teachers -->
-            </select>
-          </div>
-
-          <div class="pt-2 border-t border-slate-100 grid sm:grid-cols-12 gap-4">
-            <div class="sm:col-span-4">
-              <label for="pedido-categoria" class="block text-sm font-semibold text-slate-700 mb-1.5">Tipo de Produto *</label>
-              <select id="pedido-categoria" required
-                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none">
-                <option value="uniformes">Uniformes</option>
-                <option value="camisetas">Camisetas</option>
-                <option value="acessorios">Cordas e Acessórios</option>
-              </select>
-            </div>
-            <div class="sm:col-span-8">
-              <label for="pedido-produto" class="block text-sm font-semibold text-slate-700 mb-1.5">Produto *</label>
-              <select id="pedido-produto" required
-                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none">
-                <!-- Populated by JS -->
-              </select>
-            </div>
-            <div id="pedido-tamanho-wrapper" class="sm:col-span-6">
-              <label for="pedido-tamanho" class="block text-sm font-semibold text-slate-700 mb-1.5">Tamanho *</label>
-              <select id="pedido-tamanho"
-                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none">
-                <option value="Infantil">Infantil</option>
-                <option value="P">P</option>
-                <option value="M" selected>M</option>
-                <option value="G">G</option>
-                <option value="GG">GG</option>
-              </select>
-            </div>
-            <div class="sm:col-span-6">
-              <label for="pedido-qtd" class="block text-sm font-semibold text-slate-700 mb-1.5">Quantidade *</label>
-              <input id="pedido-qtd" type="number" min="1" max="10" value="1" required
-                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none" />
-            </div>
-          </div>
-
-          <div class="pt-2 border-t border-slate-100 space-y-4">
-            <div>
-              <label for="pedido-comprovante" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                Comprovante do Pix (Imagem ou PDF) *
-              </label>
-              <input id="pedido-comprovante" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.pdf,application/pdf" required
-                     class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 cursor-pointer" />
-              <p id="comprovante-status" class="text-xs text-slate-500 mt-1">Obrigatório: faça o Pix e anexe o comprovante (imagem ou PDF até 5 MB).</p>
-            </div>
-
-            <div>
-              <label for="pedido-obs" class="block text-sm font-semibold text-slate-700 mb-1.5">Observações / Código da Transação Pix</label>
-              <textarea id="pedido-obs" rows="2" placeholder="Opcional: informe o ID do Pix ou detalhe sobre a medida..."
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none"></textarea>
-            </div>
-          </div>
-
-          <!-- Resumo rápido mobile antes do botão de envio -->
-          <div class="lg:hidden rounded-xl bg-slate-50 border border-slate-200 p-3.5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <span class="block text-[11px] font-semibold text-slate-500">Total do pedido (Pix)</span>
-              <span id="order-mobile-desc" class="block text-xs text-slate-700 truncate">1x Abadá Completo Oficial (Tam. M)</span>
-            </div>
-            <span id="order-mobile-total" class="text-lg font-extrabold text-red-700 whitespace-nowrap shrink-0">R$ 150,00</span>
-          </div>
-
-          <button id="order-submit-btn" type="submit"
-                  class="w-full py-3.5 px-6 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md shadow-red-700/20 flex items-center justify-center gap-2 transition-colors">
-            <i data-lucide="send" class="w-4 h-4"></i>
-            Enviar Pedido
-          </button>
-        </form>
-
-        <!-- Pix Summary & Admin Guide (Right 5 cols; appears first on mobile so Pix key is easy to copy) -->
-        <div class="order-first lg:order-none lg:col-span-5 space-y-5 sm:space-y-6">
-          <!-- Pix Card -->
-          <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-lg border border-slate-800">
-            <div class="flex items-center justify-between mb-4">
-              <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-yellow-400">
-                <i data-lucide="qr-code" class="w-4 h-4"></i>
-                Pagamento via Pix
+          <!-- PASSO 1: ESCOLHA O PRODUTO -->
+          <div id="order-step-1" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4 scroll-mt-20">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-red-700 text-white text-xs font-extrabold inline-flex items-center justify-center shrink-0">1</span>
+                <div>
+                  <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Escolha o Produto</h2>
+                  <p class="text-[11px] text-slate-500">Toque no item, tamanho e quantidade desejada</p>
+                </div>
+              </div>
+              <span id="step1-selected-badge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-50 text-red-700 text-[11px] font-bold max-w-[200px] truncate">
+                Selecionado
               </span>
-              <span class="text-xs text-slate-400">Sem taxas</span>
             </div>
 
-            <div class="mb-5 pb-5 border-b border-slate-800">
-              <span class="block text-xs text-slate-400">Valor total estimado</span>
-              <span id="pix-total" class="text-3xl font-extrabold text-white">R$ 150,00</span>
-              <span id="pix-item-desc" class="block text-xs text-slate-300 mt-1">1x Abadá Completo Oficial (Tam. M)</span>
+            <!-- Abas de Categoria -->
+            <div class="grid grid-cols-3 gap-1.5 sm:gap-2" role="tablist" aria-label="Categorias de produtos">
+              <button type="button" data-order-cat="uniformes"
+                      class="order-cat-pill px-2.5 py-2.5 rounded-xl border text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 transition-all">
+                <span>Uniformes</span>
+                <span id="cat-cnt-uniformes" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600">0</span>
+              </button>
+              <button type="button" data-order-cat="camisetas"
+                      class="order-cat-pill px-2.5 py-2.5 rounded-xl border text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 transition-all">
+                <span>Camisetas</span>
+                <span id="cat-cnt-camisetas" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600">0</span>
+              </button>
+              <button type="button" data-order-cat="acessorios"
+                      class="order-cat-pill px-2.5 py-2.5 rounded-xl border text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 transition-all">
+                <span class="truncate">Cordas e +</span>
+                <span id="cat-cnt-acessorios" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600">0</span>
+              </button>
             </div>
 
-            <div class="mb-4">
-              <label class="block text-xs text-slate-400 mb-1">Chave Pix (<span id="pix-receiver-text">Associação de Capoeira Arte e Raça</span>):</label>
-              <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-xl p-2.5">
-                <code id="pix-key-text" class="text-xs sm:text-sm text-yellow-300 font-mono flex-1 truncate">maliciadabahia@live.com</code>
-                <button id="copy-pix-btn" type="button"
-                        class="px-3 py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-900 text-xs font-bold shrink-0 transition-colors">
-                  Copiar
+            <!-- Grade Visual de Produtos -->
+            <div id="order-product-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+              <!-- Populated dynamically by JS -->
+            </div>
+
+            <!-- Tamanho em Botões + Quantidade em Stepper -->
+            <div class="pt-4 border-t border-slate-100 space-y-4">
+              <div id="pedido-tamanho-wrapper">
+                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">Tamanho *</label>
+                <div id="order-size-pills" class="flex flex-wrap gap-2">
+                  <!-- Populated dynamically by JS -->
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <label for="pedido-qtd" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">Quantidade *</label>
+                  <div class="inline-flex items-center rounded-xl border border-slate-300 bg-slate-50 p-1">
+                    <button id="qty-minus-btn" type="button" aria-label="Diminuir quantidade"
+                            class="w-10 h-10 rounded-lg bg-white hover:bg-slate-100 active:scale-95 text-slate-800 border border-slate-200 font-extrabold text-lg inline-flex items-center justify-center transition-all">
+                      −
+                    </button>
+                    <input id="pedido-qtd" type="number" min="1" max="20" value="1" required
+                           class="w-12 text-center bg-transparent text-base font-extrabold text-slate-900 outline-none" />
+                    <button id="qty-plus-btn" type="button" aria-label="Aumentar quantidade"
+                            class="w-10 h-10 rounded-lg bg-white hover:bg-slate-100 active:scale-95 text-slate-800 border border-slate-200 font-extrabold text-lg inline-flex items-center justify-center transition-all">
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div class="text-right ml-auto bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+                  <span class="block text-[11px] font-semibold text-slate-500">Subtotal do item</span>
+                  <span id="step1-subtotal" class="text-lg sm:text-xl font-extrabold text-red-700">R$ 0,00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASSO 2: DADOS DO ALUNO E RETIRADA -->
+          <div id="order-step-2" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4 scroll-mt-20">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-extrabold inline-flex items-center justify-center shrink-0">2</span>
+                <div>
+                  <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Dados do Aluno e Retirada</h2>
+                  <p class="text-[11px] text-slate-500">Quem vai receber o uniforme e em qual núcleo</p>
+                </div>
+              </div>
+              <button id="clear-saved-student-btn" type="button"
+                      class="hidden text-[11px] font-semibold text-slate-500 hover:text-red-700 underline transition-colors">
+                Limpar dados
+              </button>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3.5 sm:gap-4">
+              <div>
+                <label for="aluno-nome" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Nome Completo *</label>
+                <input id="aluno-nome" type="text" required autocomplete="name" placeholder="Ex.: João Silva"
+                       class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none" />
+              </div>
+              <div>
+                <label for="aluno-apelido" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Apelido na Capoeira</label>
+                <input id="aluno-apelido" type="text" placeholder="Ex.: Risadinha, Bahia..."
+                       class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3.5 sm:gap-4">
+              <div>
+                <label for="aluno-whatsapp" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">WhatsApp para Contato *</label>
+                <input id="aluno-whatsapp" type="tel" inputmode="tel" required autocomplete="tel" placeholder="(41) 99999-9999"
+                       class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none" />
+              </div>
+              <div>
+                <label for="aluno-nucleo" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Núcleo / Retirada *</label>
+                <select id="aluno-nucleo" required
+                        class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none">
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="aluno-professor" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Professor(a) Responsável *</label>
+              <select id="aluno-professor" required
+                      class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none">
+                <!-- Populated dynamically from state.teachers -->
+              </select>
+            </div>
+
+            <!-- Lembrar dados no aparelho (somente para aluno público) -->
+            <div id="student-remember-wrapper" class="pt-1">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                <input id="student-remember-chk" type="checkbox" checked class="w-4 h-4 rounded accent-red-700" />
+                <span>Lembrar meus dados neste aparelho para próximos pedidos</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- PASSO 3: PAGAMENTO PIX E COMPROVANTE -->
+          <div id="order-step-3" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4 scroll-mt-20">
+            <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+              <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-extrabold inline-flex items-center justify-center shrink-0">3</span>
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Pagamento Pix e Comprovante</h2>
+                <p class="text-[11px] text-slate-500">Copie a chave Pix, faça o pagamento e anexe o comprovante</p>
+              </div>
+            </div>
+
+            <!-- Card Pix Compacto no Mobile (na ordem certa: depois de escolher produto e preencher dados) -->
+            <div class="lg:hidden bg-slate-900 text-white rounded-2xl p-4 border border-slate-800 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-yellow-400">
+                  <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+                  Dados do Pix
+                </span>
+                <span id="pix-total-mobile-step" class="text-xl font-extrabold text-white">R$ 0,00</span>
+              </div>
+              <p id="pix-item-desc-mobile-step" class="text-xs text-slate-300 border-b border-slate-800 pb-2.5"></p>
+              <div>
+                <span class="block text-[11px] text-slate-400 mb-1">Chave Pix (<span id="pix-receiver-text-mobile">Associação de Capoeira Arte e Raça</span>):</span>
+                <div class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2">
+                  <code id="pix-key-text-mobile" class="text-xs text-yellow-300 font-mono break-all">maliciadabahia@live.com</code>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="copy-pix-btn-mobile" type="button"
+                        class="py-2.5 px-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:scale-95 text-slate-900 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  Copiar Chave
+                </button>
+                <button id="copy-pix-val-btn-mobile" type="button"
+                        class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white border border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
+                  Copiar Valor
                 </button>
               </div>
             </div>
 
-            <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside">
-              <li>Copie a chave Pix acima e pague o valor total no app do seu banco.</li>
-              <li>Anexe o comprovante no formulário ao lado.</li>
-              <li>Clique em <strong>Enviar Pedido</strong> para registrar e gerar seu comprovante.</li>
+            <!-- Controle de Pagamento Exclusivo ADM -->
+            <div data-admin-perm="pedidos" class="admin-only hidden rounded-xl bg-emerald-50 border border-emerald-200 p-3.5">
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input id="adm-mark-paid-chk" type="checkbox" class="w-4 h-4 mt-0.5 rounded accent-emerald-700 shrink-0" />
+                <div>
+                  <span class="block text-xs sm:text-sm font-extrabold text-emerald-900">Marcar pedido como JÁ PAGO na hora</span>
+                  <span class="block text-[11px] text-emerald-800/80 mt-0.5">
+                    Use quando o aluno pagou em dinheiro, cartão ou Pix direto com o professor. No modo ADM o comprovante abaixo é opcional.
+                  </span>
+                </div>
+              </label>
+            </div>
+
+            <!-- Dropzone Grande para Comprovante Pix + Prévia -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label for="pedido-comprovante" id="comprovante-label" class="block text-xs sm:text-sm font-bold text-slate-700">
+                  Comprovante do Pix (Imagem ou PDF) *
+                </label>
+                <span id="comprovante-req-badge" class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-[10px] font-bold">Obrigatório</span>
+              </div>
+
+              <input id="pedido-comprovante" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.pdf,application/pdf" class="sr-only" />
+
+              <!-- Botão / Dropzone inicial -->
+              <label for="pedido-comprovante" id="comprovante-dropzone"
+                     class="flex flex-col items-center justify-center text-center gap-2 p-5 sm:p-6 rounded-2xl border-2 border-dashed border-slate-300 hover:border-red-400 hover:bg-red-50/30 bg-slate-50/70 cursor-pointer transition-all">
+                <span class="w-11 h-11 rounded-2xl bg-red-100 text-red-700 inline-flex items-center justify-center">
+                  <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                </span>
+                <div>
+                  <span class="block text-xs sm:text-sm font-bold text-slate-900">Toque para anexar o comprovante do Pix</span>
+                  <span class="block text-[11px] text-slate-500 mt-0.5">Print da tela (JPG, PNG, WebP) ou PDF até 5 MB</span>
+                </div>
+              </label>
+
+              <!-- Prévia do arquivo anexado -->
+              <div id="comprovante-preview-box" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3 sm:p-4">
+                <div class="flex items-center gap-3">
+                  <img id="comprovante-preview-img" src="" alt="Prévia do comprovante Pix"
+                       class="hidden w-16 h-16 rounded-xl object-cover border border-emerald-200 bg-white shrink-0" />
+                  <div id="comprovante-preview-pdf"
+                       class="hidden w-16 h-16 rounded-xl bg-red-100 text-red-700 flex flex-col items-center justify-center shrink-0">
+                    <i data-lucide="file-text" class="w-6 h-6"></i>
+                    <span class="text-[10px] font-extrabold mt-0.5">PDF</span>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                      Comprovante pronto para envio
+                    </span>
+                    <p id="comprovante-preview-name" class="text-xs sm:text-sm font-bold text-slate-900 truncate mt-0.5"></p>
+                    <p id="comprovante-preview-size" class="text-[11px] text-slate-500"></p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 mt-3 pt-2.5 border-t border-emerald-200/70">
+                  <label for="pedido-comprovante"
+                         class="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold text-center cursor-pointer transition-colors">
+                    Trocar arquivo
+                  </label>
+                  <button id="remove-comprovante-btn" type="button"
+                          class="py-2 px-3 rounded-xl bg-white hover:bg-red-50 border border-red-200 text-red-700 text-xs font-bold transition-colors">
+                    Remover
+                  </button>
+                </div>
+              </div>
+
+              <p id="comprovante-status" class="text-xs text-slate-500 mt-1.5">Obrigatório: faça o Pix e anexe o comprovante (imagem ou PDF até 5 MB).</p>
+            </div>
+
+            <!-- Observações recolhível -->
+            <div class="pt-2 border-t border-slate-100">
+              <button id="toggle-obs-btn" type="button"
+                      class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-red-700 transition-colors">
+                <i data-lucide="message-square-plus" class="w-4 h-4"></i>
+                <span>Adicionar observação ou detalhe de medida (opcional)</span>
+              </button>
+              <div id="obs-wrapper" class="hidden mt-2.5">
+                <label for="pedido-obs" class="sr-only">Observações / Código da Transação Pix</label>
+                <textarea id="pedido-obs" rows="2" placeholder="Ex.: altura/medida especial, forma de pagamento no treino, ou ID do Pix..."
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none"></textarea>
+              </div>
+            </div>
+
+            <!-- Botão de Envio no Desktop (no mobile o envio fica sempre visível na barra inferior fixa) -->
+            <button id="order-submit-btn" type="submit"
+                    class="hidden lg:flex w-full py-3.5 px-6 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md shadow-red-700/20 items-center justify-center gap-2 transition-colors">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Revisar e Enviar Pedido</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Coluna Lateral Fixa no Desktop: Resumo + Pix (5 colunas) -->
+        <aside class="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+          <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-xl border border-slate-800">
+            <div class="flex items-center justify-between mb-4">
+              <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-yellow-400">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+                Resumo & Pagamento Pix
+              </span>
+              <span class="text-xs text-slate-400">Sem taxas</span>
+            </div>
+
+            <!-- Miniatura do produto selecionado -->
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 mb-5">
+              <img id="summary-prod-img" src="" alt="Produto selecionado"
+                   class="w-14 h-14 rounded-lg object-cover bg-slate-700 shrink-0" />
+              <div class="min-w-0 flex-1">
+                <span class="block text-[11px] text-slate-400">Item selecionado</span>
+                <span id="pix-item-desc" class="block text-sm font-bold text-white leading-snug break-words">1x Abadá Completo Oficial (Tam. M)</span>
+              </div>
+            </div>
+
+            <div class="mb-5 pb-5 border-b border-slate-800 flex items-baseline justify-between gap-2">
+              <span class="text-xs text-slate-400">Valor total do Pix</span>
+              <span id="pix-total" class="text-3xl font-extrabold text-white">R$ 150,00</span>
+            </div>
+
+            <div class="mb-4 space-y-2.5">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Chave Pix (<span id="pix-receiver-text">Associação de Capoeira Arte e Raça</span>):</label>
+                <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-xl p-2.5">
+                  <code id="pix-key-text" class="text-xs sm:text-sm text-yellow-300 font-mono flex-1 truncate">maliciadabahia@live.com</code>
+                  <button id="copy-pix-btn" type="button"
+                          class="px-3 py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-900 text-xs font-extrabold shrink-0 transition-colors">
+                    Copiar
+                  </button>
+                </div>
+              </div>
+              <button id="copy-pix-val-btn" type="button"
+                      class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="banknote" class="w-3.5 h-3.5 text-yellow-400"></i>
+                <span>Copiar valor exato para o app do banco</span>
+              </button>
+            </div>
+
+            <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside pt-2 border-t border-slate-800">
+              <li>Escolha o produto e preencha os dados ao lado.</li>
+              <li>Copie a chave Pix e pague o valor total no app do banco.</li>
+              <li>Anexe o comprovante e clique em <strong>Revisar e Enviar Pedido</strong>.</li>
             </ol>
           </div>
+        </aside>
+      </div>
 
-          <!-- Admin-only: Supabase Database Setup Guide -->
-          <div data-admin-perm="pedidos" class="admin-only hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <button id="toggle-guide-btn" type="button" class="w-full flex items-center justify-between text-left">
-              <span class="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <i data-lucide="database" class="w-4 h-4 text-emerald-700"></i>
-                Banco de Dados Supabase (PostgreSQL)
-              </span>
-              <i id="guide-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform"></i>
-            </button>
-            <div id="guide-content" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600 space-y-2.5 leading-relaxed">
-              <p><strong>1. Banco na nuvem grátis:</strong> Execute <code class="bg-slate-100 px-1 rounded">supabase_schema.sql</code> no SQL Editor do Supabase.</p>
-              <p><strong>2. Login Google + RLS:</strong> Somente e-mails cadastrados na tabela <code class="bg-slate-100 px-1 rounded">admins</code> podem ver pedidos, abrir comprovantes Pix ou editar o site.</p>
-              <p><strong>3. Conecte o site:</strong> Preencha <code class="bg-slate-100 px-1 rounded">SUPABASE_URL</code> e <code class="bg-slate-100 px-1 rounded">SUPABASE_ANON_KEY</code> no topo do script (veja <code class="bg-slate-100 px-1 rounded">SUPABASE_SETUP.md</code>).</p>
+      <!-- Barra Fixa no Rodapé no Celular (Checkout Mobile) -->
+      <div id="order-mobile-sticky-bar"
+           class="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_24px_rgba(15,23,42,0.10)] px-3 py-2.5">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-baseline gap-1.5">
+              <span id="order-mobile-total" class="text-lg font-extrabold text-red-700 leading-none">R$ 0,00</span>
+              <span id="order-mobile-hint" class="text-[10px] font-bold text-amber-700 truncate">• Anexe o Pix</span>
             </div>
+            <span id="order-mobile-desc" class="block text-[11px] text-slate-600 truncate mt-0.5">Selecione um produto</span>
           </div>
+          <button id="order-mobile-submit-btn" type="button"
+                  class="px-4 py-3 rounded-xl bg-red-700 hover:bg-red-800 active:scale-95 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold shadow-md shadow-red-700/20 inline-flex items-center justify-center gap-1.5 shrink-0 transition-all">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Enviar Pedido</span>
+          </button>
         </div>
       </div>
     </section>
@@ -1359,6 +1607,10 @@
           </p>
         </div>
         <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
+          <button id="admin-new-order-btn" type="button" class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm">
+            <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
+            <span>Novo Pedido</span>
+          </button>
           <button id="export-supplier-btn" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors shadow-sm">
             <i data-lucide="package-check" class="w-4 h-4 shrink-0"></i>
             <span>Solicitação p/ Fornecedor</span>
@@ -2511,8 +2763,10 @@
           pix_key: o.pixKey || '',
           receipt_path: o.receiptPath || '',
           receipt_name: o.receiptName || '',
-          paid: false,
-          cancelled: false
+          paid: Boolean(o.paid),
+          supplier_requested: Boolean(o.supplierRequested),
+          delivered: Boolean(o.delivered),
+          cancelled: Boolean(o.cancelled)
         });
         if (error) { showToast('Erro ao salvar pedido no banco: ' + error.message); return false; }
         return true;
@@ -2669,6 +2923,7 @@
       document.getElementById('cfg-pix-key').value = state.pixConfig.key;
       document.getElementById('cfg-pix-receiver').value = state.pixConfig.receiver;
       syncConfigTabs();
+      if (typeof syncOrderFormMode === 'function') syncOrderFormMode();
     }
 
     function getAllowedConfigTabs() {
@@ -3593,10 +3848,10 @@
           state.selectedSize = chosenSize;
 
           document.getElementById('pedido-categoria').value = prod.category;
-          populateProductSelect(prod.category, prodId);
           if (prod.sizes && prod.sizes.length > 0) {
             document.getElementById('pedido-tamanho').value = chosenSize;
           }
+          populateProductSelect(prod.category, prodId);
           updateOrderSummary();
 
           document.getElementById('nav-order-badge').classList.remove('hidden');
@@ -3611,74 +3866,361 @@
     }
 
     // ==================== PEDIDO, PIX & PLANILHA ====================
-    function renderPixConfig() {
-      document.getElementById('pix-key-text').textContent = state.pixConfig.key;
-      document.getElementById('pix-receiver-text').textContent = state.pixConfig.receiver;
+    const STUDENT_PROFILE_KEY = 'arte_raca_student_profile_v1';
+    let currentReceiptObjectUrl = '';
+
+    function isOrderAdminMode() {
+      return Boolean(state.isAdmin && hasPerm('pedidos'));
     }
 
-    function populateProductSelect(categoryFilter, preferredProdId) {
-      const cat = categoryFilter || document.getElementById('pedido-categoria').value;
-      const select = document.getElementById('pedido-produto');
-      const available = state.products.filter(p => p.category === cat && p.inStock !== false);
-      const list = available.length > 0 ? available : state.products.filter(p => p.category === cat);
+    function formatWhatsAppInput(val) {
+      const digits = String(val || '').replace(/\D/g, '').slice(0, 11);
+      if (digits.length === 0) return '';
+      if (digits.length <= 2) return `(${digits}`;
+      if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+      if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+      return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+    }
 
-      if (list.length === 0) {
-        select.innerHTML = '<option value="" disabled selected>Nenhum produto nesta categoria</option>';
-        select.value = '';
-        state.selectedProductId = '';
+    function formatFileSize(bytes) {
+      if (!bytes || bytes < 1024) return (bytes || 0) + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function loadSavedStudentProfile(forceFill) {
+      if (isOrderAdminMode()) return;
+      const saved = loadStorage(STUDENT_PROFILE_KEY, null);
+      const clearBtn = document.getElementById('clear-saved-student-btn');
+      if (!saved || typeof saved !== 'object') {
+        if (clearBtn) clearBtn.classList.add('hidden');
+        return;
+      }
+      const nameEl = document.getElementById('aluno-nome');
+      const nickEl = document.getElementById('aluno-apelido');
+      const whatsEl = document.getElementById('aluno-whatsapp');
+      const nucEl = document.getElementById('aluno-nucleo');
+      const teachEl = document.getElementById('aluno-professor');
+
+      if (nameEl && (forceFill || !nameEl.value.trim()) && saved.name) nameEl.value = saved.name;
+      if (nickEl && (forceFill || !nickEl.value.trim()) && saved.nickname) nickEl.value = saved.nickname;
+      if (whatsEl && (forceFill || !whatsEl.value.trim()) && saved.whatsapp) whatsEl.value = saved.whatsapp;
+      if (nucEl && saved.nucleo && Array.from(nucEl.options).some(o => o.value === saved.nucleo)) nucEl.value = saved.nucleo;
+      if (teachEl && saved.teacher && Array.from(teachEl.options).some(o => o.value === saved.teacher)) teachEl.value = saved.teacher;
+      if (clearBtn) clearBtn.classList.remove('hidden');
+    }
+
+    function saveStudentProfile(data) {
+      if (isOrderAdminMode()) return;
+      saveStorage(STUDENT_PROFILE_KEY, {
+        name: data.name || '',
+        nickname: data.nickname || '',
+        whatsapp: data.whatsapp || '',
+        nucleo: data.nucleo || '',
+        teacher: data.teacher || ''
+      });
+      const clearBtn = document.getElementById('clear-saved-student-btn');
+      if (clearBtn) clearBtn.classList.remove('hidden');
+    }
+
+    function clearSavedStudentProfile() {
+      try { localStorage.removeItem(STUDENT_PROFILE_KEY); } catch (e) {}
+      ['aluno-nome', 'aluno-apelido', 'aluno-whatsapp'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const clearBtn = document.getElementById('clear-saved-student-btn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      showToast('Dados salvos limpos deste aparelho.');
+    }
+
+    function renderPixConfig() {
+      const key = state.pixConfig.key;
+      const receiver = state.pixConfig.receiver;
+      ['pix-key-text', 'pix-key-text-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = key;
+      });
+      ['pix-receiver-text', 'pix-receiver-text-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = receiver;
+      });
+    }
+
+    function renderOrderSizePills(product) {
+      const sizeWrapper = document.getElementById('pedido-tamanho-wrapper');
+      const pillsBox = document.getElementById('order-size-pills');
+      const sizeInput = document.getElementById('pedido-tamanho');
+      if (!sizeWrapper || !pillsBox || !sizeInput) return;
+
+      const sizes = product && Array.isArray(product.sizes) ? product.sizes : [];
+      if (sizes.length === 0) {
+        sizeWrapper.classList.add('hidden');
+        sizeInput.value = 'Sem tamanho';
+        pillsBox.innerHTML = '';
         return;
       }
 
-      select.innerHTML = list.map(p =>
-        `<option value="${escapeHtml(p.id)}" ${p.inStock === false ? 'disabled' : ''}>${escapeHtml(p.name)} — ${formatBRL(p.price)}${p.inStock === false ? ' (Indisponível)' : ''}</option>`
-      ).join('');
-
-      if (preferredProdId && available.some(p => p.id === preferredProdId)) {
-        select.value = preferredProdId;
-      } else if (available.length > 0) {
-        select.value = available[0].id;
-      } else {
-        select.innerHTML = '<option value="" disabled selected>Nenhum produto disponível nesta categoria</option>' + select.innerHTML;
-        select.value = '';
+      sizeWrapper.classList.remove('hidden');
+      let currentSize = sizeInput.value;
+      if (!sizes.includes(currentSize)) {
+        currentSize = sizes.includes('M') ? 'M' : sizes[0];
+        sizeInput.value = currentSize;
       }
-      state.selectedProductId = select.value;
+      state.selectedSize = currentSize;
+
+      pillsBox.innerHTML = sizes.map(sz => {
+        const active = sz === currentSize;
+        return `
+          <button type="button" data-order-size="${escapeHtml(sz)}"
+                  class="order-size-pill min-w-[3.25rem] px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-extrabold transition-all active:scale-95 ${
+                    active
+                      ? 'bg-red-700 text-white border-red-700 shadow-sm shadow-red-700/20'
+                      : 'bg-white text-slate-700 border-slate-300 hover:border-red-400 hover:bg-red-50/40'
+                  }">
+            ${escapeHtml(sz)}
+          </button>`;
+      }).join('');
+
+      pillsBox.querySelectorAll('.order-size-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sizeInput.value = btn.dataset.orderSize;
+          state.selectedSize = btn.dataset.orderSize;
+          renderOrderSizePills(product);
+          updateOrderSummary();
+        });
+      });
+    }
+
+    function populateProductSelect(categoryFilter, preferredProdId) {
+      const catInput = document.getElementById('pedido-categoria');
+      const prodInput = document.getElementById('pedido-produto');
+      const cardsBox = document.getElementById('order-product-cards');
+      const cat = categoryFilter || catInput.value || 'uniformes';
+      catInput.value = cat;
+
+      // Atualiza contadores e visual das abas de categoria
+      ['uniformes', 'camisetas', 'acessorios'].forEach(c => {
+        const cntEl = document.getElementById('cat-cnt-' + c);
+        const availCount = state.products.filter(p => p.category === c && p.inStock !== false).length;
+        if (cntEl) cntEl.textContent = availCount;
+      });
+
+      document.querySelectorAll('.order-cat-pill').forEach(btn => {
+        const active = btn.dataset.orderCat === cat;
+        btn.classList.toggle('bg-red-700', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border-red-700', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-slate-700', !active);
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('hover:border-red-300', !active);
+        const badge = btn.querySelector('span:last-child');
+        if (badge) {
+          badge.classList.toggle('bg-white/20', active);
+          badge.classList.toggle('text-white', active);
+          badge.classList.toggle('bg-slate-100', !active);
+          badge.classList.toggle('text-slate-600', !active);
+        }
+      });
+
+      const list = state.products.filter(p => p.category === cat);
+      const available = list.filter(p => p.inStock !== false);
+
+      let chosenId = '';
+      if (preferredProdId && available.some(p => p.id === preferredProdId)) {
+        chosenId = preferredProdId;
+      } else if (prodInput.value && available.some(p => p.id === prodInput.value)) {
+        chosenId = prodInput.value;
+      } else if (available.length > 0) {
+        chosenId = available[0].id;
+      }
+
+      prodInput.value = chosenId;
+      state.selectedProductId = chosenId;
+
+      if (!cardsBox) return;
+
+      if (list.length === 0) {
+        cardsBox.innerHTML = `
+          <div class="sm:col-span-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs sm:text-sm text-slate-500">
+            Nenhum produto cadastrado nesta categoria ainda.
+          </div>`;
+        renderOrderSizePills(null);
+        return;
+      }
+
+      cardsBox.innerHTML = list.map(p => {
+        const isAvail = p.inStock !== false;
+        const isSelected = isAvail && p.id === chosenId;
+        return `
+          <button type="button" data-pick-prod="${escapeHtml(p.id)}" ${isAvail ? '' : 'disabled'}
+                  class="order-prod-card w-full text-left flex items-center gap-3 p-3 rounded-2xl border-2 transition-all ${
+                    !isAvail
+                      ? 'border-slate-200 bg-slate-50 opacity-55 cursor-not-allowed'
+                      : isSelected
+                        ? 'border-red-600 bg-red-50/40 ring-2 ring-red-600/15 shadow-sm'
+                        : 'border-slate-200 bg-white hover:border-red-300 hover:bg-slate-50/50 active:scale-[0.99]'
+                  }">
+            <div class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+              <img src="${safeUrl(p.img)}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" />
+              ${isSelected ? `<span class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-700 text-white flex items-center justify-center shadow"><i data-lucide="check" class="w-3 h-3"></i></span>` : ''}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-1.5">
+                <p class="text-xs sm:text-sm font-extrabold text-slate-900 leading-tight line-clamp-2">${escapeHtml(p.name)}</p>
+              </div>
+              <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(p.desc || '')}</p>
+              <div class="flex items-center justify-between gap-2 mt-1.5">
+                <span class="text-sm font-extrabold ${isAvail ? 'text-red-700' : 'text-slate-400'}">${formatBRL(p.price)}</span>
+                ${!isAvail
+                  ? '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">Indisponível</span>'
+                  : isSelected
+                    ? '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">Selecionado</span>'
+                    : '<span class="text-[10px] font-semibold text-slate-400">Selecionar</span>'}
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+
+      cardsBox.querySelectorAll('.order-prod-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pickedId = btn.dataset.pickProd;
+          if (!pickedId) return;
+          populateProductSelect(cat, pickedId);
+          updateOrderSummary();
+        });
+      });
+
+      const selectedProd = state.products.find(p => p.id === chosenId && p.inStock !== false) || null;
+      renderOrderSizePills(selectedProd);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateOrderMobileHint() {
+      const hintEl = document.getElementById('order-mobile-hint');
+      if (!hintEl) return;
+      const comprovanteInput = document.getElementById('pedido-comprovante');
+      const hasFile = Boolean(comprovanteInput && comprovanteInput.files && comprovanteInput.files[0]);
+      const isAdm = isOrderAdminMode();
+      const markPaidEl = document.getElementById('adm-mark-paid-chk');
+      const isMarkedPaid = Boolean(isAdm && markPaidEl && markPaidEl.checked);
+
+      if (isMarkedPaid) {
+        hintEl.textContent = '• Já Pago (ADM)';
+        hintEl.className = 'text-[10px] font-bold text-emerald-700 truncate';
+      } else if (hasFile) {
+        hintEl.textContent = '• Comprovante OK';
+        hintEl.className = 'text-[10px] font-bold text-emerald-700 truncate';
+      } else if (isAdm) {
+        hintEl.textContent = '• Modo ADM';
+        hintEl.className = 'text-[10px] font-bold text-slate-600 truncate';
+      } else {
+        hintEl.textContent = '• Falta comprovante Pix';
+        hintEl.className = 'text-[10px] font-bold text-amber-700 truncate';
+      }
+    }
+
+    function syncOrderFormMode() {
+      const isAdm = isOrderAdminMode();
+      const eyebrow = document.getElementById('order-page-eyebrow');
+      const rememberWrap = document.getElementById('student-remember-wrapper');
+      const clearSavedBtn = document.getElementById('clear-saved-student-btn');
+      const compLabel = document.getElementById('comprovante-label');
+      const compBadge = document.getElementById('comprovante-req-badge');
+      const markPaidChk = document.getElementById('adm-mark-paid-chk');
+      const comprovanteInput = document.getElementById('pedido-comprovante');
+      const hasFile = Boolean(comprovanteInput && comprovanteInput.files && comprovanteInput.files[0]);
+      const statusEl = document.getElementById('comprovante-status');
+
+      if (eyebrow) {
+        eyebrow.innerHTML = isAdm
+          ? '<i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Modo Lançamento ADM • Pedidos'
+          : '<i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Pedido Simples • Sem Login';
+      }
+      if (rememberWrap) rememberWrap.classList.toggle('hidden', isAdm);
+      if (isAdm) {
+        if (clearSavedBtn) clearSavedBtn.classList.add('hidden');
+      } else {
+        if (markPaidChk) markPaidChk.checked = false;
+        loadSavedStudentProfile(false);
+      }
+
+      if (compLabel) {
+        compLabel.textContent = isAdm
+          ? 'Comprovante do Pix (Imagem ou PDF)'
+          : 'Comprovante do Pix (Imagem ou PDF) *';
+      }
+      if (compBadge) {
+        if (isAdm) {
+          compBadge.textContent = 'Opcional (ADM)';
+          compBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold';
+        } else {
+          compBadge.textContent = 'Obrigatório';
+          compBadge.className = 'px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-[10px] font-bold';
+        }
+      }
+      if (statusEl && !hasFile) {
+        statusEl.textContent = isAdm
+          ? 'Opcional no modo ADM: anexe se tiver o print, ou marque como Já Pago acima.'
+          : 'Obrigatório: faça o Pix e anexe o comprovante (imagem ou PDF até 5 MB).';
+        statusEl.className = 'text-xs text-slate-500 mt-1.5';
+      }
+
+      updateOrderMobileHint();
+      if (window.lucide) lucide.createIcons();
     }
 
     function updateOrderSummary() {
       const prodId = document.getElementById('pedido-produto').value;
       const product = state.products.find(p => p.id === prodId && p.inStock !== false);
       const submitBtn = document.getElementById('order-submit-btn');
+      const mobileSubmitBtn = document.getElementById('order-mobile-submit-btn');
       const sizeWrapper = document.getElementById('pedido-tamanho-wrapper');
+      const step1Badge = document.getElementById('step1-selected-badge');
+      const step1Subtotal = document.getElementById('step1-subtotal');
+      const summaryImg = document.getElementById('summary-prod-img');
 
-      const mobileTotalEl = document.getElementById('order-mobile-total');
-      const mobileDescEl = document.getElementById('order-mobile-desc');
+      const totalTargets = ['pix-total', 'pix-total-mobile-step', 'order-mobile-total'];
+      const descTargets = ['pix-item-desc', 'pix-item-desc-mobile-step', 'order-mobile-desc'];
 
       if (!product) {
-        sizeWrapper.classList.add('hidden');
-        document.getElementById('pix-total').textContent = formatBRL(0);
-        document.getElementById('pix-item-desc').textContent = 'Nenhum produto disponível nesta categoria';
-        if (mobileTotalEl) mobileTotalEl.textContent = formatBRL(0);
-        if (mobileDescEl) mobileDescEl.textContent = 'Nenhum produto disponível nesta categoria';
+        if (sizeWrapper) sizeWrapper.classList.add('hidden');
+        if (step1Badge) step1Badge.textContent = 'Nenhum item';
+        if (step1Subtotal) step1Subtotal.textContent = formatBRL(0);
+        if (summaryImg) summaryImg.classList.add('hidden');
+        totalTargets.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = formatBRL(0); });
+        descTargets.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = 'Nenhum produto disponível nesta categoria'; });
         if (submitBtn) submitBtn.disabled = true;
+        if (mobileSubmitBtn) mobileSubmitBtn.disabled = true;
+        updateOrderMobileHint();
         return;
       }
 
       if (submitBtn) submitBtn.disabled = false;
+      if (mobileSubmitBtn) mobileSubmitBtn.disabled = false;
       const hasSizes = product.sizes && product.sizes.length > 0;
-      sizeWrapper.classList.toggle('hidden', !hasSizes);
+      if (sizeWrapper) sizeWrapper.classList.toggle('hidden', !hasSizes);
 
       const size = hasSizes ? document.getElementById('pedido-tamanho').value : 'Sem tamanho';
       const qtyRaw = parseInt(document.getElementById('pedido-qtd').value, 10);
-      const qty = isNaN(qtyRaw) || qtyRaw < 1 ? 1 : qtyRaw;
+      const qty = isNaN(qtyRaw) || qtyRaw < 1 ? 1 : Math.min(20, qtyRaw);
 
       const total = product.price * qty;
       const descText = hasSizes
         ? `${qty}x ${product.name} (Tam. ${size})`
         : `${qty}x ${product.name}`;
-      document.getElementById('pix-total').textContent = formatBRL(total);
-      document.getElementById('pix-item-desc').textContent = descText;
-      if (mobileTotalEl) mobileTotalEl.textContent = formatBRL(total);
-      if (mobileDescEl) mobileDescEl.textContent = descText;
+
+      if (step1Badge) step1Badge.textContent = product.name;
+      if (step1Subtotal) step1Subtotal.textContent = formatBRL(total);
+      if (summaryImg) {
+        summaryImg.src = safeUrl(product.img);
+        summaryImg.classList.remove('hidden');
+      }
+      totalTargets.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = formatBRL(total); });
+      descTargets.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = descText; });
+      updateOrderMobileHint();
     }
 
     function populateOrderFilterOptions() {
@@ -4262,6 +4804,19 @@
     function copyPixKey() {
       const pixKey = document.getElementById('pix-key-text').textContent.trim();
       copyToClipboard(pixKey, 'Chave Pix copiada: ' + pixKey, 'Copie manualmente a chave Pix: ' + pixKey);
+    }
+
+    function copyPixValue() {
+      const prodId = document.getElementById('pedido-produto').value;
+      const product = state.products.find(p => p.id === prodId && p.inStock !== false);
+      if (!product) {
+        showToast('Selecione um produto primeiro.');
+        return;
+      }
+      const qty = Math.max(1, Math.min(20, parseInt(document.getElementById('pedido-qtd').value, 10) || 1));
+      const total = product.price * qty;
+      const valStr = total.toFixed(2).replace('.', ',');
+      copyToClipboard(valStr, `Valor ${formatBRL(total)} copiado!`, `Valor para o Pix: ${valStr}`);
     }
 
     function exportCSV() {
@@ -5424,17 +5979,75 @@
         showToast('Planilha do fornecedor baixada!');
       });
 
-      // Order category change -> filter products
-      document.getElementById('pedido-categoria').addEventListener('change', (e) => {
-        populateProductSelect(e.target.value);
-        updateOrderSummary();
+      // Atalhos rápidos ADM <-> Fazer Pedido
+      document.getElementById('admin-new-order-btn').addEventListener('click', () => {
+        navigateTo('pedido');
+        setTimeout(() => {
+          const nomeEl = document.getElementById('aluno-nome');
+          if (nomeEl) nomeEl.focus();
+        }, 120);
       });
 
-      // Order form live calculation
-      ['pedido-produto', 'pedido-tamanho', 'pedido-qtd'].forEach(id => {
-        document.getElementById(id).addEventListener('change', updateOrderSummary);
-        document.getElementById(id).addEventListener('input', updateOrderSummary);
+      document.getElementById('order-go-admin-panel-btn').addEventListener('click', () => {
+        navigateTo('admin-pedidos');
       });
+
+      // Navegação rápida entre passos 1 -> 2 -> 3
+      document.querySelectorAll('.order-step-jump').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.scrollStep);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // Abas visuais de categoria de produto
+      document.querySelectorAll('.order-cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          populateProductSelect(btn.dataset.orderCat);
+          updateOrderSummary();
+        });
+      });
+
+      // Stepper de quantidade (- / +) e input direto
+      const qtdInput = document.getElementById('pedido-qtd');
+      document.getElementById('qty-minus-btn').addEventListener('click', () => {
+        const cur = parseInt(qtdInput.value, 10) || 1;
+        qtdInput.value = Math.max(1, cur - 1);
+        updateOrderSummary();
+      });
+      document.getElementById('qty-plus-btn').addEventListener('click', () => {
+        const cur = parseInt(qtdInput.value, 10) || 1;
+        qtdInput.value = Math.min(20, cur + 1);
+        updateOrderSummary();
+      });
+      qtdInput.addEventListener('change', () => {
+        const cur = parseInt(qtdInput.value, 10);
+        qtdInput.value = isNaN(cur) || cur < 1 ? 1 : Math.min(20, cur);
+        updateOrderSummary();
+      });
+      qtdInput.addEventListener('input', updateOrderSummary);
+
+      // Máscara automática de WhatsApp
+      document.getElementById('aluno-whatsapp').addEventListener('input', (e) => {
+        e.target.value = formatWhatsAppInput(e.target.value);
+      });
+
+      // Limpar dados salvos do aluno
+      document.getElementById('clear-saved-student-btn').addEventListener('click', clearSavedStudentProfile);
+
+      // Toggle observações opcionais
+      document.getElementById('toggle-obs-btn').addEventListener('click', () => {
+        const wrap = document.getElementById('obs-wrapper');
+        const wasHidden = wrap.classList.contains('hidden');
+        wrap.classList.toggle('hidden');
+        if (wasHidden) {
+          const ta = document.getElementById('pedido-obs');
+          if (ta) ta.focus();
+        }
+      });
+
+      // Checkbox ADM "Já Pago" atualiza barra inferior
+      document.getElementById('adm-mark-paid-chk').addEventListener('change', updateOrderMobileHint);
 
       const MAX_RECEIPT_BYTES = 5 * 1024 * 1024; // 5 MB
       const ALLOWED_RECEIPT_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
@@ -5447,10 +6060,63 @@
         return typeOk || extOk;
       }
 
+      function clearReceiptPreviewUI() {
+        if (currentReceiptObjectUrl) {
+          try { URL.revokeObjectURL(currentReceiptObjectUrl); } catch (e) {}
+          currentReceiptObjectUrl = '';
+        }
+        const dropzone = document.getElementById('comprovante-dropzone');
+        const previewBox = document.getElementById('comprovante-preview-box');
+        const imgEl = document.getElementById('comprovante-preview-img');
+        const pdfEl = document.getElementById('comprovante-preview-pdf');
+        if (imgEl) { imgEl.src = ''; imgEl.classList.add('hidden'); }
+        if (pdfEl) pdfEl.classList.add('hidden');
+        if (previewBox) previewBox.classList.add('hidden');
+        if (dropzone) {
+          dropzone.classList.remove('hidden', 'border-red-500', 'bg-red-50/40');
+        }
+      }
+
       function resetComprovanteStatus() {
+        clearReceiptPreviewUI();
         const statusEl = document.getElementById('comprovante-status');
-        statusEl.textContent = 'Obrigatório: faça o Pix e anexe o comprovante (imagem ou PDF até 5 MB).';
-        statusEl.className = 'text-xs text-slate-500 mt-1';
+        const isAdm = isOrderAdminMode();
+        statusEl.textContent = isAdm
+          ? 'Opcional no modo ADM: anexe se tiver o print, ou marque como Já Pago acima.'
+          : 'Obrigatório: faça o Pix e anexe o comprovante (imagem ou PDF até 5 MB).';
+        statusEl.className = 'text-xs text-slate-500 mt-1.5';
+        updateOrderMobileHint();
+      }
+
+      function showReceiptPreviewUI(file) {
+        clearReceiptPreviewUI();
+        const dropzone = document.getElementById('comprovante-dropzone');
+        const previewBox = document.getElementById('comprovante-preview-box');
+        const imgEl = document.getElementById('comprovante-preview-img');
+        const pdfEl = document.getElementById('comprovante-preview-pdf');
+        const nameEl = document.getElementById('comprovante-preview-name');
+        const sizeEl = document.getElementById('comprovante-preview-size');
+
+        if (nameEl) nameEl.textContent = file.name;
+        if (sizeEl) sizeEl.textContent = formatFileSize(file.size);
+
+        const isPdf = (file.type || '').toLowerCase() === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+        if (isPdf) {
+          if (pdfEl) pdfEl.classList.remove('hidden');
+        } else {
+          try {
+            currentReceiptObjectUrl = URL.createObjectURL(file);
+            if (imgEl) {
+              imgEl.src = currentReceiptObjectUrl;
+              imgEl.classList.remove('hidden');
+            }
+          } catch (e) {
+            if (pdfEl) pdfEl.classList.remove('hidden');
+          }
+        }
+        if (dropzone) dropzone.classList.add('hidden');
+        if (previewBox) previewBox.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
       }
 
       document.getElementById('pedido-comprovante').addEventListener('change', (e) => {
@@ -5462,29 +6128,45 @@
         }
         if (!isValidReceiptFile(file)) {
           e.target.value = '';
+          clearReceiptPreviewUI();
           statusEl.textContent = 'Formato inválido. Envie apenas imagem (JPG, PNG, WebP) ou PDF.';
-          statusEl.className = 'text-xs text-red-600 font-medium mt-1';
+          statusEl.className = 'text-xs text-red-600 font-medium mt-1.5';
           showToast('Envie apenas comprovante em imagem (JPG/PNG) ou PDF.');
+          updateOrderMobileHint();
           return;
         }
         if (file.size > MAX_RECEIPT_BYTES) {
           e.target.value = '';
+          clearReceiptPreviewUI();
           statusEl.textContent = 'Arquivo muito grande (máximo 5 MB). Envie uma imagem ou PDF menor.';
-          statusEl.className = 'text-xs text-red-600 font-medium mt-1';
+          statusEl.className = 'text-xs text-red-600 font-medium mt-1.5';
           showToast('Comprovante excede o limite de 5 MB.');
+          updateOrderMobileHint();
           return;
         }
-        statusEl.textContent = `Arquivo selecionado: ${file.name} (pronto para envio).`;
-        statusEl.className = 'text-xs text-emerald-700 font-medium mt-1';
+        showReceiptPreviewUI(file);
+        statusEl.textContent = `Arquivo pronto para envio: ${file.name}`;
+        statusEl.className = 'text-xs text-emerald-700 font-medium mt-1.5';
+        updateOrderMobileHint();
+      });
+
+      document.getElementById('remove-comprovante-btn').addEventListener('click', () => {
+        const input = document.getElementById('pedido-comprovante');
+        if (input) input.value = '';
+        resetComprovanteStatus();
       });
 
       document.getElementById('copy-pix-btn').addEventListener('click', copyPixKey);
+      document.getElementById('copy-pix-btn-mobile').addEventListener('click', copyPixKey);
+      document.getElementById('copy-pix-val-btn').addEventListener('click', copyPixValue);
+      document.getElementById('copy-pix-val-btn-mobile').addEventListener('click', copyPixValue);
 
-      document.getElementById('toggle-guide-btn').addEventListener('click', () => {
-        const content = document.getElementById('guide-content');
-        const chevron = document.getElementById('guide-chevron');
-        content.classList.toggle('hidden');
-        chevron.classList.toggle('rotate-180');
+      document.getElementById('order-mobile-submit-btn').addEventListener('click', () => {
+        const form = document.getElementById('order-form');
+        if (form) {
+          if (typeof form.requestSubmit === 'function') form.requestSubmit();
+          else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        }
       });
 
       document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
@@ -5498,6 +6180,7 @@
 
       document.getElementById('order-form').addEventListener('submit', (e) => {
         e.preventDefault();
+        const isAdm = isOrderAdminMode();
         const name = document.getElementById('aluno-nome').value.trim();
         const nickname = document.getElementById('aluno-apelido').value.trim();
         const whatsapp = document.getElementById('aluno-whatsapp').value.trim();
@@ -5506,37 +6189,50 @@
         const category = document.getElementById('pedido-categoria').value;
         const prodId = document.getElementById('pedido-produto').value;
         const size = document.getElementById('pedido-tamanho').value;
-        const qty = Math.max(1, parseInt(document.getElementById('pedido-qtd').value, 10) || 1);
+        const qty = Math.max(1, Math.min(20, parseInt(document.getElementById('pedido-qtd').value, 10) || 1));
         const obsVal = document.getElementById('pedido-obs').value.trim();
         const comprovanteInput = document.getElementById('pedido-comprovante');
         const comprovanteFile = (comprovanteInput && comprovanteInput.files && comprovanteInput.files[0]) ? comprovanteInput.files[0] : null;
-
-        if (!name || !whatsapp) {
-          showToast('Preencha nome completo e WhatsApp.');
-          return;
-        }
+        const markPaid = Boolean(isAdm && document.getElementById('adm-mark-paid-chk').checked);
 
         const product = state.products.find(p => p.id === prodId && p.inStock !== false);
         if (!product) {
           showToast('Selecione um produto disponível em estoque.');
+          document.getElementById('order-step-1').scrollIntoView({ behavior: 'smooth', block: 'start' });
           return;
         }
 
-        if (!comprovanteFile) {
+        if (!name) {
+          showToast('Informe o nome completo do aluno.');
+          document.getElementById('order-step-2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setTimeout(() => document.getElementById('aluno-nome').focus(), 200);
+          return;
+        }
+
+        if (!whatsapp || whatsapp.replace(/\D/g, '').length < 8) {
+          showToast('Informe um número de WhatsApp válido.');
+          document.getElementById('order-step-2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setTimeout(() => document.getElementById('aluno-whatsapp').focus(), 200);
+          return;
+        }
+
+        if (!comprovanteFile && !isAdm) {
           const statusEl = document.getElementById('comprovante-status');
+          const dropzone = document.getElementById('comprovante-dropzone');
           statusEl.textContent = 'É obrigatório anexar o comprovante do Pix (imagem ou PDF) para enviar o pedido.';
-          statusEl.className = 'text-xs text-red-600 font-semibold mt-1';
-          showToast('Anexe o comprovante do Pix para continuar.');
-          if (comprovanteInput) comprovanteInput.focus();
+          statusEl.className = 'text-xs text-red-600 font-semibold mt-1.5';
+          if (dropzone) dropzone.classList.add('border-red-500', 'bg-red-50/40');
+          showToast('Anexe o comprovante do Pix no Passo 3 para continuar.');
+          document.getElementById('order-step-3').scrollIntoView({ behavior: 'smooth', block: 'start' });
           return;
         }
 
-        if (!isValidReceiptFile(comprovanteFile)) {
+        if (comprovanteFile && !isValidReceiptFile(comprovanteFile)) {
           showToast('Formato inválido. Envie apenas imagem (JPG/PNG) ou PDF.');
           return;
         }
 
-        if (comprovanteFile.size > MAX_RECEIPT_BYTES) {
+        if (comprovanteFile && comprovanteFile.size > MAX_RECEIPT_BYTES) {
           showToast('Comprovante excede o limite de 5 MB.');
           return;
         }
@@ -5558,7 +6254,9 @@
           qty,
           total,
           obsVal,
-          comprovanteFile
+          comprovanteFile,
+          markPaid,
+          isAdm
         };
 
         // Preenche e abre o modal de confirmação antes de registrar o pedido
@@ -5575,8 +6273,17 @@
           confReceiptEl.textContent = comprovanteFile.name;
           confReceiptEl.className = 'font-semibold text-emerald-700 text-right break-words';
         } else {
-          confReceiptEl.textContent = 'Não anexado';
+          confReceiptEl.textContent = isAdm ? 'Não anexado (opcional ADM)' : 'Não anexado';
           confReceiptEl.className = 'font-semibold text-amber-700 text-right';
+        }
+        const statusRow = document.getElementById('conf-status-row');
+        const statusBadgeEl = document.getElementById('conf-status');
+        if (isAdm && (markPaid || !comprovanteFile)) {
+          statusRow.classList.remove('hidden');
+          statusBadgeEl.textContent = markPaid ? 'Já Pago (Lançamento ADM)' : 'Aguardando Pagamento (ADM)';
+          statusBadgeEl.className = markPaid ? 'font-bold text-emerald-700 text-right' : 'font-bold text-amber-700 text-right';
+        } else {
+          statusRow.classList.add('hidden');
         }
         const obsRow = document.getElementById('conf-obs-row');
         obsRow.classList.toggle('hidden', !obsVal);
@@ -5591,14 +6298,17 @@
         const draft = pendingOrderDraft;
         const confirmBtn = document.getElementById('confirm-order-submit-btn');
         const submitBtn = document.getElementById('order-submit-btn');
+        const mobileSubmitBtn = document.getElementById('order-mobile-submit-btn');
         const btnLabel = confirmBtn.querySelector('span');
         confirmBtn.disabled = true;
         if (submitBtn) submitBtn.disabled = true;
+        if (mobileSubmitBtn) mobileSubmitBtn.disabled = true;
         if (btnLabel) btnLabel.textContent = 'Registrando...';
 
         const restoreBtns = () => {
           confirmBtn.disabled = false;
           if (submitBtn) submitBtn.disabled = false;
+          if (mobileSubmitBtn) mobileSubmitBtn.disabled = false;
           if (btnLabel) btnLabel.textContent = 'Confirmar Pedido';
         };
 
@@ -5655,7 +6365,11 @@
           receiptPath,
           receiptName,
           receiptPreview,
-          paid: false,
+          paid: Boolean(draft.markPaid),
+          supplierRequested: false,
+          supplierRequestedAt: '',
+          delivered: false,
+          deliveredAt: '',
           cancelled: false
         };
 
@@ -5677,7 +6391,7 @@
             if (!APPS_SCRIPT_URL) return;
             const payload = {
               ...newOrder,
-              status: 'Aguardando Pix',
+              status: newOrder.paid ? 'Pago' : 'Aguardando Pix',
               comprovante: fileObj || null
             };
             try {
@@ -5709,15 +6423,41 @@
           restoreBtns();
         }
 
+        // Salva dados do aluno no aparelho se não for ADM e checkbox estiver marcado
+        const rememberChk = document.getElementById('student-remember-chk');
+        if (!draft.isAdm && rememberChk && rememberChk.checked) {
+          saveStudentProfile({
+            name: draft.name,
+            nickname: draft.nickname,
+            whatsapp: draft.whatsapp,
+            nucleo: draft.nucleo,
+            teacher: draft.teacher
+          });
+        }
+
+        const keepAdmContext = Boolean(draft.isAdm && document.getElementById('adm-keep-context-chk').checked);
+
         state.lastReceipt = newOrder;
         pendingOrderDraft = null;
         closeConfirmOrderModal();
 
         document.getElementById('order-form').reset();
+        const obsWrap = document.getElementById('obs-wrapper');
+        if (obsWrap) obsWrap.classList.add('hidden');
+        document.getElementById('adm-mark-paid-chk').checked = false;
         resetComprovanteStatus();
+
+        if (keepAdmContext) {
+          document.getElementById('aluno-nucleo').value = draft.nucleo;
+          document.getElementById('aluno-professor').value = draft.teacher;
+          document.getElementById('adm-keep-context-chk').checked = true;
+        } else if (!draft.isAdm && rememberChk && rememberChk.checked) {
+          loadSavedStudentProfile(true);
+        }
+
         document.getElementById('pedido-categoria').value = draft.category;
-        populateProductSelect(draft.category, draft.prodId);
         if (draft.hasSizes) document.getElementById('pedido-tamanho').value = draft.size;
+        populateProductSelect(draft.category, draft.prodId);
         document.getElementById('pedido-qtd').value = 1;
         updateOrderSummary();
 
@@ -5733,9 +6473,17 @@
         document.getElementById('rec-nucleo').textContent = draft.nucleo;
         document.getElementById('rec-teacher').textContent = draft.teacher;
         document.getElementById('rec-total').textContent = formatBRL(newOrder.total);
+        const recStatusEl = document.getElementById('rec-status-text');
+        if (recStatusEl) {
+          recStatusEl.textContent = newOrder.paid
+            ? 'Status: Pago (confirmado no lançamento ADM).'
+            : (newOrder.receiptPath || newOrder.receiptName)
+              ? 'Status: Comprovante enviado — aguardando conferência.'
+              : 'Status: Aguardando pagamento (lançamento ADM).';
+        }
         document.getElementById('receipt-modal').classList.remove('hidden');
 
-        showToast('Pedido registrado! Salve o seu comprovante.');
+        showToast(newOrder.paid ? 'Pedido registrado como PAGO!' : 'Pedido registrado! Salve o seu comprovante.');
       });
 
       // Receipt Modal Listeners
@@ -5744,6 +6492,19 @@
       };
       document.getElementById('close-receipt-modal-btn').addEventListener('click', closeReceiptModal);
       document.getElementById('close-receipt-footer-btn').addEventListener('click', closeReceiptModal);
+      document.getElementById('receipt-new-order-btn').addEventListener('click', () => {
+        closeReceiptModal();
+        const step2 = document.getElementById('order-step-2');
+        if (step2) step2.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => {
+          const nomeEl = document.getElementById('aluno-nome');
+          if (nomeEl) nomeEl.focus();
+        }, 250);
+      });
+      document.getElementById('receipt-go-admin-btn').addEventListener('click', () => {
+        closeReceiptModal();
+        navigateTo('admin-pedidos');
+      });
 
       document.getElementById('download-receipt-btn').addEventListener('click', () => {
         const r = state.lastReceipt;
@@ -5765,6 +6526,12 @@
         ctx.font = '18px Inter, sans-serif';
         ctx.fillText('Comprovante de Pedido  •  #' + r.code, 36, 80);
 
+        const receiptStatusCanvas = r.paid
+          ? 'Pago (confirmado no lançamento)'
+          : (r.receiptPath || r.receiptName)
+            ? 'Comprovante enviado — aguardando conferência'
+            : 'Aguardando pagamento';
+
         const rows = [
           ['Data / Hora:', r.timestamp],
           ['Aluno:', r.name + (r.nickname ? ' (' + r.nickname + ')' : '')],
@@ -5775,7 +6542,7 @@
           ['Núcleo / Retirada:', r.nucleo],
           ['Professor(a):', r.teacher || '-'],
           ['Total (Pix):', formatBRL(r.total)],
-          ['Status:', 'Comprovante enviado — aguardando conferência']
+          ['Status:', receiptStatusCanvas]
         ];
 
         let y = 155;
