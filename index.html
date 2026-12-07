@@ -7,7 +7,6 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     html {
@@ -36,7 +35,7 @@
     <span id="toast-message" class="text-sm font-medium break-words">Ação realizada!</span>
   </div>
 
-  <!-- Admin Hybrid Sign-In Modal (Google + E-mail/Senha + Link Mágico) -->
+  <!-- Admin Email & Password Sign-In Modal -->
   <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
@@ -49,58 +48,28 @@
         </button>
       </div>
       <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-        Apenas e-mails previamente autorizados na lista de administradores podem acessar o painel.
+        Entre com seu e-mail autorizado e senha cadastrada para gerenciar o site e acompanhar os pedidos.
       </p>
 
-      <!-- Painel Principal de Login Híbrido -->
+      <!-- Painel Principal de Login por E-mail e Senha -->
       <div id="admin-auth-main" class="space-y-4">
-        <!-- Real Google Sign-In Container (legado quando GOOGLE_CLIENT_ID está preenchido sem Supabase) -->
-        <div id="g-signin-real-container" class="hidden flex justify-center"></div>
-
-        <!-- Botão Continuar com Google -->
-        <div id="g-signin-fallback-container" class="space-y-3">
-          <button id="google-signin-btn" type="button"
-                  class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-300 shadow-sm flex items-center justify-center gap-3 transition-colors">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
-            </svg>
-            Continuar com o Google
-          </button>
-
-          <!-- Seletor rápido (exibido apenas em Modo Local quando Supabase não está configurado) -->
-          <div id="google-account-chooser" class="hidden pt-2 border-t border-slate-100 space-y-2 fade-in">
-            <p class="text-xs font-semibold text-slate-700">Modo Local — escolha um responsável para testar:</p>
-            <div id="google-chooser-list" class="space-y-1.5"></div>
-          </div>
-        </div>
-
-        <!-- Divisor -->
-        <div class="relative flex items-center py-0.5">
-          <div class="flex-grow border-t border-slate-200"></div>
-          <span class="shrink mx-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">ou entrar com e-mail</span>
-          <div class="flex-grow border-t border-slate-200"></div>
-        </div>
-
-        <!-- Abas de Acesso por E-mail -->
+        <!-- Abas -->
         <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 text-xs font-semibold">
           <button id="auth-tab-password" type="button"
                   class="py-2 px-2 rounded-lg bg-white text-slate-900 shadow-sm transition-colors">
-            Entrar com Senha
+            Entrar
           </button>
           <button id="auth-tab-first" type="button"
                   class="py-2 px-2 rounded-lg text-slate-600 hover:text-slate-900 transition-colors">
-            1º Acesso / Link
+            1º Acesso (Criar Senha)
           </button>
         </div>
 
         <!-- Formulário 1: Entrar com E-mail e Senha -->
         <form id="admin-login-form" class="space-y-3">
           <div>
-            <label for="admin-email-input" class="block text-xs font-semibold text-slate-700 mb-1">E-mail autorizado</label>
-            <input id="admin-email-input" type="email" required placeholder="ex.: responsavel@live.com"
+            <label for="admin-email-input" class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
+            <input id="admin-email-input" type="email" required autocomplete="email" placeholder="ex.: responsavel@email.com"
                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
           </div>
           <div>
@@ -110,8 +79,14 @@
                 Esqueci minha senha
               </button>
             </div>
-            <input id="admin-password-input" type="password" placeholder="••••••••"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+            <div class="relative">
+              <input id="admin-password-input" type="password" required autocomplete="current-password" placeholder="Digite sua senha"
+                     class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+              <button id="toggle-admin-pass-btn" type="button" title="Mostrar/ocultar senha"
+                      class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 flex items-center">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
           </div>
           <button id="admin-email-submit-btn" type="submit"
                   class="w-full py-2.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-sm font-bold transition-colors">
@@ -119,37 +94,34 @@
           </button>
         </form>
 
-        <!-- Formulário 2: Primeiro Acesso (Criar Senha) ou Link Mágico -->
+        <!-- Formulário 2: Primeiro Acesso (Criar Senha com validação de e-mail autorizado) -->
         <form id="admin-first-access-form" class="hidden space-y-3">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600 leading-relaxed">
+            Seu e-mail precisa já estar cadastrado na lista de administradores. Após criar sua senha, você receberá um link de confirmação no e-mail.
+          </div>
           <div>
-            <label for="admin-first-email" class="block text-xs font-semibold text-slate-700 mb-1">Seu e-mail já autorizado *</label>
-            <input id="admin-first-email" type="email" required placeholder="ex.: maliciadabahia@live.com"
+            <label for="admin-first-email" class="block text-xs font-semibold text-slate-700 mb-1">E-mail autorizado *</label>
+            <input id="admin-first-email" type="email" required autocomplete="email" placeholder="ex.: phdigital250@gmail.com"
                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
           </div>
-
-          <button id="admin-magic-link-btn" type="button"
-                  class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
-            <i data-lucide="mail" class="w-4 h-4"></i>
-            Enviar Link de Acesso (sem senha)
-          </button>
-
-          <div class="pt-2 border-t border-slate-100 space-y-2.5">
-            <p class="text-[11px] font-semibold text-slate-500">Ou defina uma senha para entrar sempre com e-mail e senha:</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input id="admin-first-pass" type="password" minlength="6" placeholder="Criar senha (mín. 6)"
-                     class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-red-600 outline-none" />
-              <input id="admin-first-pass-confirm" type="password" minlength="6" placeholder="Confirmar senha"
-                     class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-red-600 outline-none" />
-            </div>
-            <button id="admin-signup-btn" type="submit"
-                    class="w-full py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs sm:text-sm font-bold transition-colors">
-              Criar Senha e Validar E-mail
-            </button>
+          <div>
+            <label for="admin-first-pass" class="block text-xs font-semibold text-slate-700 mb-1">Criar senha (mínimo 6 caracteres) *</label>
+            <input id="admin-first-pass" type="password" required minlength="6" autocomplete="new-password" placeholder="Crie uma senha forte"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
           </div>
+          <div>
+            <label for="admin-first-pass-confirm" class="block text-xs font-semibold text-slate-700 mb-1">Confirmar senha *</label>
+            <input id="admin-first-pass-confirm" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a senha"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+          </div>
+          <button id="admin-signup-btn" type="submit"
+                  class="w-full py-2.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-sm font-bold transition-colors">
+            Cadastrar Senha e Validar E-mail
+          </button>
         </form>
 
         <p id="admin-mode-hint" class="text-[11px] text-slate-400 leading-snug text-center">
-          Modo local: preencha <code class="bg-slate-100 px-1 rounded">SUPABASE_URL</code> e <code class="bg-slate-100 px-1 rounded">SUPABASE_ANON_KEY</code> para ativar login Google, senha e link mágico reais.
+          Autenticação protegida por e-mail e senha via Supabase.
         </p>
       </div>
 
@@ -1472,10 +1444,10 @@
         <div data-admin-perm="admins" class="admin-perm-el lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
           <div class="flex items-center gap-2 text-slate-900 font-bold text-lg mb-3 pb-3 border-b border-slate-100">
             <i data-lucide="user-cog" class="w-5 h-5 text-red-700"></i>
-            Administradores (Google ou E-mail)
+            Administradores (E-mail e Senha)
           </div>
           <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-            Cadastre os e-mails autorizados (Gmail, Outlook, Live, iCloud etc.) e defina o que cada responsável pode acessar. Após autorizado, o usuário pode entrar com Google, Link Mágico ou criar senha no 1º acesso.
+            Cadastre os e-mails autorizados (Gmail, Outlook, Live, iCloud etc.) e defina as permissões de cada responsável. Depois de autorizado, basta criar a senha na aba <strong>1º Acesso</strong>.
           </p>
 
           <form id="add-admin-form" class="space-y-3 mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
@@ -1546,7 +1518,6 @@
     const USE_SUPABASE = Boolean(sb);
 
     // Fallback legado (só utilizado se SUPABASE_URL e SUPABASE_ANON_KEY estiverem vazios)
-    const GOOGLE_CLIENT_ID = '';
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwCf16TexzRpAH1Ko04doYvmqYqdt2QSWD4Zqc18CDLZfDoWOgb3RpYSM3Vt3PslB8/exec';
 
     const ALL_PERMS = ['nucleos', 'eventos', 'graduacao', 'vitrine', 'pedidos', 'admins'];
@@ -3604,18 +3575,6 @@
       syncAdminUI();
       navigateTo('apresentacao');
 
-      // Google JWT Decoder
-      function parseJwt(token) {
-        try {
-          const base64Url = token.split('.')[1];
-          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-          const jsonPayload = decodeURIComponent(atob(base64).split('').map(c =>
-            '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
-          ).join(''));
-          return JSON.parse(jsonPayload);
-        } catch (e) { return null; }
-      }
-
       function showAuthError(msg) {
         const errEl = document.getElementById('admin-pin-error');
         const infoEl = document.getElementById('admin-auth-info');
@@ -3653,9 +3612,25 @@
       document.getElementById('auth-tab-password').addEventListener('click', () => setAuthTab('password'));
       document.getElementById('auth-tab-first').addEventListener('click', () => setAuthTab('first'));
 
+      // Mostrar / ocultar senha no campo de login
+      const toggleAdminPassBtn = document.getElementById('toggle-admin-pass-btn');
+      if (toggleAdminPassBtn) {
+        toggleAdminPassBtn.addEventListener('click', () => {
+          const passInput = document.getElementById('admin-password-input');
+          const showing = passInput.type === 'text';
+          passInput.type = showing ? 'password' : 'text';
+          toggleAdminPassBtn.innerHTML = showing
+            ? '<i data-lucide="eye" class="w-4 h-4"></i>'
+            : '<i data-lucide="eye-off" class="w-4 h-4"></i>';
+          if (window.lucide) lucide.createIcons();
+        });
+      }
+
       const modeHintEl = document.getElementById('admin-mode-hint');
-      if (modeHintEl && USE_SUPABASE) {
-        modeHintEl.textContent = 'Autenticação segura via Supabase (Google, Senha ou Link Mágico).';
+      if (modeHintEl) {
+        modeHintEl.textContent = USE_SUPABASE
+          ? 'Autenticação segura por e-mail e senha via Supabase.'
+          : 'Modo local de pré-visualização (sem banco configurado).';
       }
 
       async function checkEmailAuthorizedOnServer(email) {
@@ -3664,14 +3639,14 @@
         }
         try {
           const { data, error } = await sb.rpc('is_email_authorized_admin', { p_email: email });
-          if (error) return true; // fallback: deixa o RLS validar após login caso RPC ainda não exista
+          if (error) return true;
           return Boolean(data);
         } catch (err) {
           return true;
         }
       }
 
-      function attemptGoogleAdminLogin(email) {
+      function attemptLocalAdminLogin(email) {
         const cleanEmail = (email || '').trim().toLowerCase();
         const isAllowed = state.admins.some(a => a.email.toLowerCase() === cleanEmail);
         if (isAllowed) {
@@ -3684,28 +3659,6 @@
         } else {
           showAuthError('Este e-mail não está cadastrado na lista de administradores.');
         }
-      }
-
-      function renderGoogleChooser() {
-        const listEl = document.getElementById('google-chooser-list');
-        listEl.innerHTML = state.admins.map(adm => `
-          <button type="button" data-g-email="${escapeHtml(adm.email)}"
-                  class="g-choose-btn w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-blue-50/60 hover:border-blue-300 text-left transition-colors">
-            <div class="w-8 h-8 rounded-full bg-red-700 text-white font-bold text-xs flex items-center justify-center shrink-0">
-              ${escapeHtml(adm.email.charAt(0).toUpperCase())}
-            </div>
-            <div class="min-w-0 flex-1">
-              <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(adm.name || 'Responsável')}</p>
-              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(adm.email)}</p>
-            </div>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
-          </button>
-        `).join('');
-
-        listEl.querySelectorAll('.g-choose-btn').forEach(btn => {
-          btn.addEventListener('click', () => attemptGoogleAdminLogin(btn.dataset.gEmail));
-        });
-        if (window.lucide) lucide.createIcons();
       }
 
       // Supabase Auth & Cloud Sync (when SUPABASE_URL & SUPABASE_ANON_KEY are configured)
@@ -3764,27 +3717,6 @@
         });
       }
 
-      // Initialize Real Google Identity Services if GOOGLE_CLIENT_ID is provided (legacy fallback)
-      if (!USE_SUPABASE && GOOGLE_CLIENT_ID && window.google && window.google.accounts) {
-        try {
-          window.google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: (response) => {
-              const payload = parseJwt(response.credential);
-              if (payload && payload.email) {
-                attemptGoogleAdminLogin(payload.email);
-              }
-            }
-          });
-          document.getElementById('g-signin-real-container').classList.remove('hidden');
-          document.getElementById('g-signin-fallback-container').classList.add('hidden');
-          window.google.accounts.id.renderButton(
-            document.getElementById('g-signin-real-container'),
-            { theme: 'outline', size: 'large', width: 320, text: 'continue_with' }
-          );
-        } catch (e) {}
-      }
-
       // Admin Modal Controls
       document.getElementById('open-admin-modal-btn').addEventListener('click', () => {
         if (state.isAdmin) {
@@ -3795,22 +3727,7 @@
         setAuthTab('password');
         document.getElementById('admin-auth-main').classList.remove('hidden');
         document.getElementById('admin-recovery-form').classList.add('hidden');
-        document.getElementById('google-account-chooser').classList.add('hidden');
         document.getElementById('admin-modal').classList.remove('hidden');
-      });
-
-      document.getElementById('google-signin-btn').addEventListener('click', async () => {
-        clearAuthMessages();
-        if (USE_SUPABASE) {
-          const { error } = await sb.auth.signInWithOAuth({
-            provider: 'google',
-            options: { redirectTo: window.location.origin + window.location.pathname }
-          });
-          if (error) showAuthError('Erro ao iniciar login com Google: ' + error.message);
-          return;
-        }
-        renderGoogleChooser();
-        document.getElementById('google-account-chooser').classList.toggle('hidden');
       });
 
       document.getElementById('close-admin-modal-btn').addEventListener('click', () => {
@@ -3830,12 +3747,12 @@
         }
 
         if (!USE_SUPABASE) {
-          attemptGoogleAdminLogin(email);
+          attemptLocalAdminLogin(email);
           return;
         }
 
         if (!password) {
-          showAuthError('Digite sua senha (ou use a aba "1º Acesso / Link" para entrar sem senha).');
+          showAuthError('Digite sua senha (ou use a aba "1º Acesso" para criar sua senha).');
           return;
         }
 
@@ -3848,7 +3765,7 @@
             showAuthError(
               error.message && error.message.toLowerCase().includes('confirm')
                 ? 'Confirme seu e-mail pelo link enviado na caixa de entrada antes de entrar.'
-                : 'E-mail ou senha inválidos. Se for seu 1º acesso, use a aba "1º Acesso / Link".'
+                : 'E-mail ou senha inválidos. Se for seu 1º acesso, clique na aba "1º Acesso (Criar Senha)".'
             );
           } else if (data && data.session) {
             await applySupabaseSession(data.session, true);
@@ -3887,41 +3804,6 @@
         }
       });
 
-      // Enviar Link Mágico (sem senha)
-      document.getElementById('admin-magic-link-btn').addEventListener('click', async () => {
-        clearAuthMessages();
-        const email = document.getElementById('admin-first-email').value.trim().toLowerCase();
-        if (!email) {
-          showAuthError('Informe o seu e-mail autorizado.');
-          document.getElementById('admin-first-email').focus();
-          return;
-        }
-        if (!USE_SUPABASE) {
-          attemptGoogleAdminLogin(email);
-          return;
-        }
-        const btn = document.getElementById('admin-magic-link-btn');
-        btn.disabled = true;
-        try {
-          const allowed = await checkEmailAuthorizedOnServer(email);
-          if (!allowed) {
-            showAuthError('Este e-mail não está cadastrado na lista de administradores.');
-            return;
-          }
-          const { error } = await sb.auth.signInWithOtp({
-            email,
-            options: { emailRedirectTo: window.location.origin + window.location.pathname }
-          });
-          if (error) {
-            showAuthError('Erro ao enviar link de acesso: ' + error.message);
-          } else {
-            showAuthInfo('Link de acesso enviado para ' + email + '! Abra seu e-mail e clique no link para entrar no painel.');
-          }
-        } finally {
-          btn.disabled = false;
-        }
-      });
-
       // Primeiro Acesso: Criar Senha com validação de e-mail
       document.getElementById('admin-first-access-form').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -3935,7 +3817,7 @@
           return;
         }
         if (!USE_SUPABASE) {
-          attemptGoogleAdminLogin(email);
+          attemptLocalAdminLogin(email);
           return;
         }
         if (!pass || pass.length < 6) {
@@ -3965,7 +3847,7 @@
           } else if (data && data.session) {
             await applySupabaseSession(data.session, true);
           } else {
-            showAuthInfo('Cadastro iniciado! Enviamos um link de confirmação para ' + email + '. Clique no link do e-mail para validar seu acesso.');
+            showAuthInfo('Senha cadastrada! Enviamos um link de confirmação para ' + email + '. Clique no link do e-mail para validar seu acesso.');
             e.target.reset();
           }
         } finally {

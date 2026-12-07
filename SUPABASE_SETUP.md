@@ -31,31 +31,15 @@ O script cria automaticamente:
 
 ---
 
-## Passo 3 — Configurar Login Híbrido (Google + E-mail/Senha e Link Mágico)
-
-### A) Acesso por E-mail (Senha, 1º Acesso e Link Mágico — já vem ativo!)
-1. No **Supabase**, confira em **Authentication → Providers → Email** se:
-   - **Enable Email provider** está ativado.
-   - **Confirm email** está ativado (garante que o responsável valide o e-mail no 1º acesso).
-2. Como funciona para responsáveis sem Gmail (ex.: `@live.com`, `@hotmail.com`, `@icloud.com`):
-   - Você primeiro cadastra o e-mail na aba **Configurações → Administradores**.
-   - Depois o responsável abre **Área do Responsável → 1º Acesso / Link**, digita o e-mail e escolhe **Enviar Link de Acesso (sem senha)** ou **Criar Senha e Validar E-mail**.
-   - Qualquer e-mail não cadastrado em `admins` é bloqueado automaticamente no servidor (`is_email_authorized_admin` + RLS).
-
-### B) Login com Google (1 toque para quem usa Gmail)
-1. No **Google Cloud Console** (https://console.cloud.google.com/apis/credentials):
-   - Crie um projeto (ou use um existente) → **Credenciais** → **Criar credenciais** → **ID do cliente OAuth** (tipo **Aplicativo da Web**).
-   - Em **URIs de redirecionamento autorizados**, adicione:
-     ```text
-     https://SEU-PROJETO.supabase.co/auth/v1/callback
-     ```
-     *(você encontra a URL exata no Supabase em **Authentication → Providers → Google**)*.
-   - Copie o **Client ID** e o **Client Secret**.
-2. No **Supabase**:
-   - Vá em **Authentication → Providers → Google**, ative a chave e cole o **Client ID** e o **Client Secret**.
-   - Vá em **Authentication → URL Configuration**:
-     - Em **Site URL**, coloque o endereço onde o site será publicado (ou `http://127.0.0.1:8080` para testar localmente).
-     - Em **Redirect URLs**, adicione tanto `http://127.0.0.1:8080/**` (testes locais) quanto a URL oficial do site publicado (ex.: `https://seudominio.com/**`).
+## Passo 3 — Login por E-mail e Senha (já vem pronto!)
+1. No **Supabase**, confira em **Authentication → Providers → Email** se **Enable Email provider** e **Confirm email** estão ativados (já vêm ativados por padrão).
+2. Em **Authentication → URL Configuration**:
+   - **Site URL:** `https://phdigital220.github.io/arteeraca/`
+   - **Redirect URLs:** adicione `https://phdigital220.github.io/arteeraca/**` e `http://127.0.0.1:8080/**`.
+3. Como funciona para os administradores:
+   - O administrador principal (`phdigital250@gmail.com`) já vem autorizado; para novos responsáveis, basta adicionar o e-mail em **Configurações → Administradores**.
+   - No primeiro acesso, o responsável clica em **Área do Responsável → 1º Acesso (Criar Senha)**, define a senha e confirma pelo link enviado no e-mail.
+   - Qualquer e-mail fora da tabela `admins` é bloqueado automaticamente no servidor (`is_email_authorized_admin` + RLS).
 
 ---
 
