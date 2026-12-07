@@ -1538,8 +1538,8 @@
     // ==================== CONFIGURAÇÃO SUPABASE & ADMIN ====================
     // Preencha SUPABASE_URL e SUPABASE_ANON_KEY (Project Settings -> API no Supabase)
     // para ativar o banco PostgreSQL na nuvem, Login Google real e Storage de fotos/comprovantes.
-    const SUPABASE_URL = '';      // Ex.: 'https://xxxxxxxxxxxx.supabase.co'
-    const SUPABASE_ANON_KEY = ''; // Ex.: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+    const SUPABASE_URL = 'https://vmbbzaokvrcrrqkxgqiu.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_eoeX-2masu6u0obumUjAXg_qE2UlNBM';
     const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase && typeof window.supabase.createClient === 'function')
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
