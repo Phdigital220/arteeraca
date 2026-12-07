@@ -267,9 +267,9 @@
 
 
   <!-- Supplier Request Modal (Solicitação Consolidada para Fornecedor) -->
-  <div id="supplier-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 fade-in max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+  <div id="supplier-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2 text-slate-900 font-bold text-lg">
           <i data-lucide="package-check" class="w-5 h-5 text-red-700"></i>
           Solicitação para Fornecedor
@@ -278,25 +278,37 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-        Resumo agrupado por <strong>produto e tamanho</strong> considerando os filtros ativos (sem dados pessoais dos alunos).
+      <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+        Exibindo somente pedidos com <strong class="text-emerald-700">pagamento confirmado (Pago)</strong>, sem dados pessoais dos alunos. Filtre pelo tipo de produto e marque apenas os itens que deseja enviar neste lote.
       </p>
+
+      <!-- Filtro por Tipo de Produto (Categoria) -->
+      <div class="flex flex-wrap gap-1.5 mb-3" role="group" aria-label="Filtrar fornecedor por tipo de produto">
+        <button type="button" data-supplier-cat="todos" class="supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Todos os Pagos</button>
+        <button type="button" data-supplier-cat="uniformes" class="supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Uniformes</button>
+        <button type="button" data-supplier-cat="camisetas" class="supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Camisetas</button>
+        <button type="button" data-supplier-cat="acessorios" class="supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Cordas e Acessórios</button>
+      </div>
 
       <div class="rounded-xl border border-slate-200 overflow-hidden mb-4">
         <table class="w-full text-left border-collapse text-xs sm:text-sm">
           <thead>
             <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-              <th class="py-2.5 px-3 font-semibold">Produto</th>
-              <th class="py-2.5 px-3 font-semibold">Tamanho</th>
-              <th class="py-2.5 px-3 font-semibold text-right">Qtd Total</th>
+              <th class="py-2.5 px-3 w-10 text-center">
+                <input id="supplier-select-all" type="checkbox" checked aria-label="Selecionar todos"
+                       class="w-4 h-4 accent-red-700 cursor-pointer rounded" />
+              </th>
+              <th class="py-2.5 px-2 sm:px-3 font-semibold">Produto</th>
+              <th class="py-2.5 px-2 sm:px-3 font-semibold">Tam.</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Qtd</th>
             </tr>
           </thead>
           <tbody id="supplier-summary-body" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
 
-      <div class="flex items-center justify-between text-sm font-bold text-slate-900 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 mb-5">
-        <span>Total de peças:</span>
+      <div class="flex items-center justify-between text-sm font-bold text-slate-900 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 mb-4">
+        <span>Total selecionado:</span>
         <span id="supplier-total-pieces" class="text-red-700">0 un.</span>
       </div>
 
@@ -4335,35 +4347,166 @@
         renderSheetsPreview();
       });
 
-      // Supplier Export Modal Logic
-      function buildSupplierSummary() {
-        const filtered = getFilteredOrders();
-        const grouped = {};
-        filtered.forEach(o => {
-          const key = `${o.productName}|||${o.size}`;
-          if (!grouped[key]) grouped[key] = { product: o.productName, size: o.size, qty: 0 };
-          grouped[key].qty += (o.qty || 1);
-        });
-        return Object.values(grouped).sort((a, b) => a.product.localeCompare(b.product) || a.size.localeCompare(b.size));
+      // Supplier Export Modal Logic (somente pedidos PAGOS + separado por tipo de produto + checkboxes)
+      const SUPPLIER_CAT_LABELS = {
+        uniformes: 'Uniformes',
+        camisetas: 'Camisetas',
+        acessorios: 'Cordas e Acessórios',
+        outros: 'Outros'
+      };
+      const SUPPLIER_CAT_ORDER = ['uniformes', 'camisetas', 'acessorios', 'outros'];
+      let supplierActiveCat = 'todos';
+      let supplierSelectedKeys = new Set();
+
+      function resolveOrderCategory(order) {
+        if (order.category && SUPPLIER_CAT_LABELS[order.category]) return order.category;
+        const prod = state.products.find(p => p.name.toLowerCase() === String(order.productName || '').toLowerCase());
+        if (prod && SUPPLIER_CAT_LABELS[prod.category]) return prod.category;
+        const pName = String(order.productName || '').toLowerCase();
+        if (pName.includes('camiseta')) return 'camisetas';
+        if (pName.includes('corda')) return 'acessorios';
+        if (pName.includes('abadá') || pName.includes('abada') || pName.includes('calça') || pName.includes('uniforme')) return 'uniformes';
+        return 'outros';
       }
 
-      document.getElementById('export-supplier-btn').addEventListener('click', () => {
+      function getPaidOrdersForSupplier() {
+        const nucleo = document.getElementById('filter-order-nucleo').value;
+        const prod = document.getElementById('filter-order-produto').value;
+        const size = document.getElementById('filter-order-tamanho').value;
+        const search = document.getElementById('filter-order-search').value.trim().toLowerCase();
+
+        return state.orders.filter(o => {
+          if (o.cancelled || !o.paid) return false;
+          if (nucleo !== 'todos' && o.nucleo !== nucleo) return false;
+          if (prod !== 'todos' && o.productName !== prod) return false;
+          if (size !== 'todos' && o.size !== size) return false;
+          if (search) {
+            const hay = `${o.name || ''} ${o.nickname || ''} ${o.code || ''}`.toLowerCase();
+            if (!hay.includes(search)) return false;
+          }
+          if (supplierActiveCat !== 'todos' && resolveOrderCategory(o) !== supplierActiveCat) return false;
+          return true;
+        });
+      }
+
+      function buildSupplierSummary() {
+        const paidOrders = getPaidOrdersForSupplier();
+        const grouped = {};
+        paidOrders.forEach(o => {
+          const category = resolveOrderCategory(o);
+          const key = `${category}|||${o.productName}|||${o.size}`;
+          if (!grouped[key]) {
+            grouped[key] = { key, category, product: o.productName, size: o.size, qty: 0 };
+          }
+          grouped[key].qty += (o.qty || 1);
+        });
+        return Object.values(grouped).sort((a, b) => {
+          const catDiff = SUPPLIER_CAT_ORDER.indexOf(a.category) - SUPPLIER_CAT_ORDER.indexOf(b.category);
+          return catDiff || a.product.localeCompare(b.product) || a.size.localeCompare(b.size);
+        });
+      }
+
+      function getSelectedSupplierItems() {
+        return buildSupplierSummary().filter(item => supplierSelectedKeys.has(item.key));
+      }
+
+      function updateSupplierTotalUI(summary) {
+        const selected = summary.filter(item => supplierSelectedKeys.has(item.key));
+        const totalPieces = selected.reduce((acc, i) => acc + i.qty, 0);
+        document.getElementById('supplier-total-pieces').textContent = `${totalPieces} un. (${selected.length} ${selected.length === 1 ? 'item' : 'itens'})`;
+        const selectAll = document.getElementById('supplier-select-all');
+        if (selectAll) {
+          selectAll.checked = summary.length > 0 && selected.length === summary.length;
+          selectAll.indeterminate = selected.length > 0 && selected.length < summary.length;
+        }
+      }
+
+      function renderSupplierModal(resetSelection = false) {
+        document.querySelectorAll('.supplier-cat-btn').forEach(btn => {
+          const isActive = btn.dataset.supplierCat === supplierActiveCat;
+          btn.className = isActive
+            ? 'supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition-colors'
+            : 'supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors';
+        });
+
         const summary = buildSupplierSummary();
+        if (resetSelection) {
+          supplierSelectedKeys = new Set(summary.map(i => i.key));
+        }
+
         const tbody = document.getElementById('supplier-summary-body');
         if (summary.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="3" class="py-5 text-center text-slate-400 text-xs">Nenhum pedido nos filtros selecionados.</td></tr>';
-          document.getElementById('supplier-total-pieces').textContent = '0 un.';
-        } else {
-          tbody.innerHTML = summary.map(item => `
-            <tr>
-              <td class="py-2.5 px-3 font-medium text-slate-900">${escapeHtml(item.product)}</td>
-              <td class="py-2.5 px-3 text-slate-600">${escapeHtml(item.size)}</td>
-              <td class="py-2.5 px-3 font-bold text-slate-900 text-right">${escapeHtml(item.qty)} un.</td>
-            </tr>
-          `).join('');
-          const totalPieces = summary.reduce((acc, i) => acc + i.qty, 0);
-          document.getElementById('supplier-total-pieces').textContent = totalPieces + ' un.';
+          tbody.innerHTML = '<tr><td colspan="4" class="py-6 px-3 text-center text-slate-400 text-xs">Nenhum pedido com pagamento confirmado neste filtro.</td></tr>';
+          updateSupplierTotalUI([]);
+          return;
         }
+
+        let lastCat = null;
+        tbody.innerHTML = summary.map(item => {
+          const catHeader = (supplierActiveCat === 'todos' && item.category !== lastCat)
+            ? `<tr class="bg-slate-100/80"><td colspan="4" class="py-1.5 px-3 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">${escapeHtml(SUPPLIER_CAT_LABELS[item.category] || item.category)}</td></tr>`
+            : '';
+          lastCat = item.category;
+          const isChecked = supplierSelectedKeys.has(item.key);
+          return `
+            ${catHeader}
+            <tr class="supplier-row cursor-pointer hover:bg-slate-50 transition-colors ${isChecked ? '' : 'opacity-50'}">
+              <td class="py-2.5 px-3 text-center">
+                <input type="checkbox" data-supplier-key="${escapeHtml(item.key)}" ${isChecked ? 'checked' : ''}
+                       class="supplier-item-cb w-4 h-4 accent-red-700 cursor-pointer rounded" />
+              </td>
+              <td class="py-2.5 px-2 sm:px-3 font-medium text-slate-900">${escapeHtml(item.product)}</td>
+              <td class="py-2.5 px-2 sm:px-3 text-slate-600 whitespace-nowrap">${escapeHtml(item.size)}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900 text-right whitespace-nowrap">${escapeHtml(item.qty)} un.</td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.supplier-item-cb').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const k = cb.dataset.supplierKey;
+            if (cb.checked) supplierSelectedKeys.add(k);
+            else supplierSelectedKeys.delete(k);
+            const tr = cb.closest('tr');
+            if (tr) tr.classList.toggle('opacity-50', !cb.checked);
+            updateSupplierTotalUI(summary);
+          });
+        });
+
+        tbody.querySelectorAll('.supplier-row').forEach(tr => {
+          tr.addEventListener('click', (ev) => {
+            if (ev.target && ev.target.tagName === 'INPUT') return;
+            const cb = tr.querySelector('.supplier-item-cb');
+            if (cb) {
+              cb.checked = !cb.checked;
+              cb.dispatchEvent(new Event('change'));
+            }
+          });
+        });
+
+        updateSupplierTotalUI(summary);
+      }
+
+      document.querySelectorAll('.supplier-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          supplierActiveCat = btn.dataset.supplierCat;
+          renderSupplierModal(true);
+        });
+      });
+
+      document.getElementById('supplier-select-all').addEventListener('change', (e) => {
+        const summary = buildSupplierSummary();
+        if (e.target.checked) {
+          supplierSelectedKeys = new Set(summary.map(i => i.key));
+        } else {
+          supplierSelectedKeys = new Set();
+        }
+        renderSupplierModal(false);
+      });
+
+      document.getElementById('export-supplier-btn').addEventListener('click', () => {
+        supplierActiveCat = 'todos';
+        renderSupplierModal(true);
         document.getElementById('supplier-modal').classList.remove('hidden');
       });
 
@@ -4372,17 +4515,29 @@
       });
 
       document.getElementById('copy-supplier-text-btn').addEventListener('click', () => {
-        const summary = buildSupplierSummary();
-        if (summary.length === 0) {
-          showToast('Nenhum item para copiar.');
+        const selected = getSelectedSupplierItems();
+        if (selected.length === 0) {
+          showToast('Selecione pelo menos um item pago para copiar.');
           return;
         }
-        const totalPieces = summary.reduce((acc, i) => acc + i.qty, 0);
+        const totalPieces = selected.reduce((acc, i) => acc + i.qty, 0);
+        const catTitle = supplierActiveCat === 'todos' ? '' : ` (${SUPPLIER_CAT_LABELS[supplierActiveCat]})`;
+        const bodyLines = [];
+        let lastCat = null;
+        selected.forEach(i => {
+          if (i.category !== lastCat) {
+            if (bodyLines.length > 0) bodyLines.push('');
+            bodyLines.push(`*${(SUPPLIER_CAT_LABELS[i.category] || i.category).toUpperCase()}*`);
+            lastCat = i.category;
+          }
+          bodyLines.push(`• ${i.product} | Tam: ${i.size} — *${i.qty} un.*`);
+        });
+
         const lines = [
-          '*SOLICITAÇÃO DE PEDIDO — ARTE E RAÇA CAPOEIRA*',
-          'Curitiba - PR',
+          `*SOLICITAÇÃO DE PEDIDO${catTitle.toUpperCase()} — ARTE E RAÇA CAPOEIRA*`,
+          'Curitiba - PR (Somente pedidos pagos)',
           '',
-          ...summary.map(i => `• ${i.product} | Tam: ${i.size} — *${i.qty} un.*`),
+          ...bodyLines,
           '',
           `*Total de peças:* ${totalPieces} un.`
         ].join('\n');
@@ -4390,19 +4545,20 @@
       });
 
       document.getElementById('download-supplier-csv-btn').addEventListener('click', () => {
-        const summary = buildSupplierSummary();
-        if (summary.length === 0) {
-          showToast('Nenhum item para exportar.');
+        const selected = getSelectedSupplierItems();
+        if (selected.length === 0) {
+          showToast('Selecione pelo menos um item pago para exportar.');
           return;
         }
-        const header = ['Produto', 'Tamanho', 'Quantidade Total'];
-        const rows = summary.map(i => [i.product, i.size, i.qty]);
+        const header = ['Tipo de Produto', 'Produto', 'Tamanho', 'Quantidade Total'];
+        const rows = selected.map(i => [SUPPLIER_CAT_LABELS[i.category] || i.category, i.product, i.size, i.qty]);
         const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
         const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'solicitacao_fornecedor_arte_e_raca.csv';
+        const suffix = supplierActiveCat === 'todos' ? 'todos' : supplierActiveCat;
+        a.download = `solicitacao_fornecedor_${suffix}_arte_e_raca.csv`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
