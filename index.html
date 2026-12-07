@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Associação de Capoeira Arte e Raça — Curitiba | Mestre Emílio</title>
+  <link rel="icon" type="image/jpeg" href="images/logo.jpg" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2803,7 +2804,7 @@
           if (Array.isArray(parsed) && (allowEmpty || parsed.length > 0)) return parsed;
         }
       } catch (e) {}
-      return fallback.slice();
+      return Array.isArray(fallback) ? fallback.slice() : fallback;
     }
 
     function saveStorage(key, data) {
@@ -3890,9 +3891,15 @@
 
     function loadSavedStudentProfile(forceFill) {
       if (isOrderAdminMode()) return;
-      const saved = loadStorage(STUDENT_PROFILE_KEY, null);
+      let saved = null;
+      try {
+        const raw = localStorage.getItem(STUDENT_PROFILE_KEY);
+        if (raw) saved = JSON.parse(raw);
+      } catch (e) {
+        saved = null;
+      }
       const clearBtn = document.getElementById('clear-saved-student-btn');
-      if (!saved || typeof saved !== 'object') {
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
         if (clearBtn) clearBtn.classList.add('hidden');
         return;
       }
