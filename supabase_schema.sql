@@ -96,11 +96,19 @@ CREATE TABLE IF NOT EXISTS public.orders (
   receipt_path TEXT DEFAULT '',
   receipt_name TEXT DEFAULT '',
   paid BOOLEAN NOT NULL DEFAULT false,
+  supplier_requested BOOLEAN NOT NULL DEFAULT false,
+  supplier_requested_at TIMESTAMPTZ,
+  delivered BOOLEAN NOT NULL DEFAULT false,
+  delivered_at TIMESTAMPTZ,
   cancelled BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS receipt_name TEXT DEFAULT '';
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS supplier_requested BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS supplier_requested_at TIMESTAMPTZ;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS delivered BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS delivered_at TIMESTAMPTZ;
 
 CREATE INDEX IF NOT EXISTS idx_orders_created_at ON public.orders (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_events_date ON public.events (date ASC);
@@ -343,11 +351,17 @@ CREATE POLICY "products_admin_write"
   USING (public.is_admin_with_perm('vitrine'))
   WITH CHECK (public.is_admin_with_perm('vitrine'));
 
--- orders: visitante pode APENAS criar pedido novo COM comprovante anexado (não pago e não cancelado);
+-- orders: visitante pode APENAS criar pedido novo COM comprovante anexado (não pago, não solicitado, não entregue, não cancelado);
 -- leitura/edição/exclusão restritas a ADM 'pedidos'
 CREATE POLICY "orders_public_insert"
   ON public.orders FOR INSERT
-  WITH CHECK (paid = false AND cancelled = false AND coalesce(receipt_path, '') <> '');
+  WITH CHECK (
+    paid = false
+    AND supplier_requested = false
+    AND delivered = false
+    AND cancelled = false
+    AND coalesce(receipt_path, '') <> ''
+  );
 
 CREATE POLICY "orders_admin_select"
   ON public.orders FOR SELECT

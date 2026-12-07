@@ -339,16 +339,21 @@
         </button>
       </div>
       <p class="text-xs text-slate-600 mb-3 leading-relaxed">
-        Exibindo somente pedidos com <strong class="text-emerald-700">pagamento confirmado (Pago)</strong>, sem dados pessoais dos alunos. Filtre pelo tipo de produto e marque apenas os itens que deseja enviar neste lote.
+        Exibindo pedidos com <strong class="text-emerald-700">pagamento confirmado</strong> que <strong>ainda não foram solicitados ao fornecedor</strong> (sem dados pessoais dos alunos).
       </p>
 
       <!-- Filtro por Tipo de Produto (Categoria) -->
-      <div class="flex flex-wrap gap-1.5 mb-3" role="group" aria-label="Filtrar fornecedor por tipo de produto">
+      <div class="flex flex-wrap gap-1.5 mb-2.5" role="group" aria-label="Filtrar fornecedor por tipo de produto">
         <button type="button" data-supplier-cat="todos" class="supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Todos os Pagos</button>
         <button type="button" data-supplier-cat="uniformes" class="supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Uniformes</button>
         <button type="button" data-supplier-cat="camisetas" class="supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Camisetas</button>
         <button type="button" data-supplier-cat="acessorios" class="supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Cordas e Acessórios</button>
       </div>
+
+      <label class="inline-flex items-center gap-2 text-xs text-slate-600 mb-3 cursor-pointer select-none">
+        <input id="supplier-include-requested" type="checkbox" class="w-4 h-4 accent-red-700 rounded cursor-pointer" />
+        <span>Incluir pedidos já solicitados anteriormente</span>
+      </label>
 
       <div class="rounded-xl border border-slate-200 overflow-hidden mb-4">
         <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -372,18 +377,83 @@
         <span id="supplier-total-pieces" class="text-red-700">0 un.</span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <button id="copy-supplier-text-btn" type="button"
-                class="py-3 sm:py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors">
-          <i data-lucide="copy" class="w-4 h-4"></i>
-          Copiar para WhatsApp
-        </button>
-        <button id="download-supplier-csv-btn" type="button"
-                class="py-3 sm:py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors">
-          <i data-lucide="download" class="w-4 h-4"></i>
-          Baixar CSV Fábrica
+      <div class="space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="copy-supplier-text-btn" type="button"
+                  class="py-3 sm:py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            Copiar para WhatsApp
+          </button>
+          <button id="download-supplier-csv-btn" type="button"
+                  class="py-3 sm:py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Baixar CSV Fábrica
+          </button>
+        </div>
+        <button id="mark-supplier-requested-btn" type="button"
+                class="w-full py-3 sm:py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors shadow-sm">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span>Marcar Selecionados como Solicitados ao Fornecedor</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Order Detail & Quick Review Modal (Detalhes, Comprovante Ampliado, Etapas e WhatsApp) -->
+  <div id="order-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Conferência do Pedido</h2>
+            <span id="det-code" class="font-mono text-xs font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded">#AR-0000</span>
+            <span id="det-status-badge"></span>
+          </div>
+          <p id="det-timestamp" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button id="close-order-detail-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1 shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Linha do Tempo Visual das 4 Etapas -->
+      <div id="det-timeline" class="grid grid-cols-4 gap-1.5 sm:gap-2 mb-5"></div>
+
+      <div class="grid md:grid-cols-12 gap-4 mb-5">
+        <!-- Dados do Pedido -->
+        <div class="md:col-span-7 rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs sm:text-sm">
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Aluno:</span><span id="det-name" class="font-bold text-slate-900 text-right break-words"></span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">WhatsApp:</span><span id="det-whats" class="font-semibold text-slate-800 text-right"></span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Produto:</span><span id="det-prod" class="font-bold text-slate-900 text-right break-words"></span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Tam. / Qtd:</span><span id="det-size-qty" class="font-medium text-slate-800 text-right"></span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Núcleo:</span><span id="det-nucleo" class="font-medium text-slate-800 text-right break-words"></span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Professor:</span><span id="det-teacher" class="font-medium text-slate-800 text-right break-words"></span></div>
+          <div id="det-obs-row" class="hidden pt-2 border-t border-slate-200 text-xs text-slate-600 break-words">
+            <strong class="text-slate-800">Obs.:</strong> <span id="det-obs"></span>
+          </div>
+          <div class="flex justify-between gap-2 pt-2 border-t border-slate-200 text-base">
+            <span class="font-bold text-slate-900">Total (Pix):</span>
+            <span id="det-total" class="font-extrabold text-red-700"></span>
+          </div>
+          <div id="det-dates-meta" class="hidden pt-2 border-t border-slate-200 text-[11px] text-slate-500 space-y-0.5"></div>
+        </div>
+
+        <!-- Prévia Integrada do Comprovante Pix -->
+        <div class="md:col-span-5 rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-col items-center justify-center text-center min-h-[180px] gap-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Comprovante Pix</span>
+          <div id="det-receipt-preview-area" class="w-full flex-1 flex flex-col items-center justify-center gap-2">
+            <span class="text-xs text-slate-400">Sem comprovante</span>
+          </div>
+          <button id="det-open-receipt-tab-btn" type="button"
+                  class="hidden w-full py-2 px-3 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            Abrir Comprovante Inteiro
+          </button>
+        </div>
+      </div>
+
+      <!-- Ações do Pedido -->
+      <div id="det-actions-bar" class="space-y-2.5"></div>
     </div>
   </div>
 
@@ -1277,47 +1347,103 @@
       </div>
     </section>
 
-    <!-- ==================== PÁGINA 7 (ADM): ACOMPANHAR PEDIDOS ==================== -->
-    <section id="view-admin-pedidos" class="hidden fade-in max-w-6xl mx-auto px-3 sm:px-6 py-6 sm:py-12">
-      <div class="mb-5 sm:mb-6">
-        <span class="text-xs font-bold uppercase tracking-wider text-red-700">Área do Responsável • Controle Financeiro</span>
-        <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Acompanhamento de Pedidos</h1>
-        <p class="text-xs sm:text-sm text-slate-600 mt-1">
-          Consulte os pedidos realizados, filtre por status e confirme os pagamentos via Pix.
-        </p>
+    <!-- ==================== PÁGINA 7 (ADM): ACOMPANHAR PEDIDOS (REFORMULADA) ==================== -->
+    <section id="view-admin-pedidos" class="hidden fade-in max-w-6xl mx-auto px-3 sm:px-6 py-6 sm:py-10">
+      <!-- Cabeçalho + Ações Principais -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 sm:mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-red-700">Área do Responsável • Gestão de Pedidos</span>
+          <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Acompanhamento de Pedidos</h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Confira comprovantes Pix, gere solicitações somente dos novos pagos para a fábrica e controle as entregas aos alunos.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
+          <button id="export-supplier-btn" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors shadow-sm">
+            <i data-lucide="package-check" class="w-4 h-4 shrink-0"></i>
+            <span>Solicitação p/ Fornecedor</span>
+            <span id="btn-supplier-pending-badge" class="hidden px-1.5 py-0.5 rounded-full bg-yellow-400 text-slate-900 text-[11px] font-extrabold leading-none">0</span>
+          </button>
+          <button id="export-csv-btn" type="button" class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+            Exportar CSV
+          </button>
+        </div>
       </div>
 
+      <!-- Resumo Financeiro e Operacional (4 cards) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-5">
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-blue-200/80 shadow-sm">
+          <span class="block text-[11px] text-blue-700 font-bold uppercase tracking-wide">Para Conferir</span>
+          <div class="flex items-baseline justify-between gap-2 mt-1">
+            <span id="stat-pending-orders" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</span>
+            <span id="stat-pending-amount" class="text-[11px] sm:text-xs font-semibold text-blue-700">R$ 0,00</span>
+          </div>
+          <span id="stat-receipt-sent-note" class="block text-[10px] text-slate-500 mt-0.5">Comprovantes em análise</span>
+        </div>
 
-      <!-- Admin-only: Consulta de Pedidos Realizados e Pagos -->
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-emerald-200/80 shadow-sm">
+          <span class="block text-[11px] text-emerald-700 font-bold uppercase tracking-wide">P/ Fornecedor</span>
+          <div class="flex items-baseline justify-between gap-2 mt-1">
+            <span id="stat-ready-supplier" class="text-xl sm:text-2xl font-extrabold text-emerald-800">0</span>
+            <span class="text-[11px] font-semibold text-emerald-600">Pagos novos</span>
+          </div>
+          <span class="block text-[10px] text-slate-500 mt-0.5">Aguardando pedir na fábrica</span>
+        </div>
+
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-indigo-200/80 shadow-sm">
+          <span class="block text-[11px] text-indigo-700 font-bold uppercase tracking-wide">Fábrica & Entregues</span>
+          <div class="flex items-baseline justify-between gap-2 mt-1">
+            <span id="stat-supplier-sent" class="text-xl sm:text-2xl font-extrabold text-indigo-800">0</span>
+            <span id="stat-delivered-note" class="text-[11px] font-bold text-purple-700">0 entregues</span>
+          </div>
+          <span class="block text-[10px] text-slate-500 mt-0.5">Solicitados à fábrica</span>
+        </div>
+
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-sm">
+          <span class="block text-[11px] text-yellow-400 font-bold uppercase tracking-wide">Total Recebido</span>
+          <span id="stat-paid-amount" class="block text-xl sm:text-2xl font-extrabold text-white mt-1 break-words">R$ 0,00</span>
+          <span id="stat-paid-orders-note" class="block text-[10px] text-slate-300 mt-0.5">0 pedidos pagos • 0 ativos</span>
+        </div>
+      </div>
+
+      <!-- Painel Principal de Pedidos -->
       <div id="admin-orders-panel" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-6 border-b border-slate-100 space-y-4">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                <i data-lucide="table" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                Consulta de Pedidos Realizados e Pagos
-              </h2>
-              <p class="text-xs text-slate-500 mt-0.5">Combine os filtros abaixo para conferir pagamentos ou gerar a solicitação para o fornecedor.</p>
-            </div>
-            <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2">
-              <button id="export-supplier-btn" type="button" class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm">
-                <i data-lucide="package-check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"></i>
-                Solicitação para Fornecedor
-              </button>
-              <button id="export-csv-btn" type="button" class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
-                <i data-lucide="download" class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"></i>
-                Exportar CSV
-              </button>
-            </div>
+        <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3.5">
+          <!-- Abas Rápidas de Etapa com Contadores -->
+          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Filtrar pedidos por etapa">
+            <button type="button" data-order-tab="todos" class="order-tab-btn px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors">
+              <span>Todos Ativos</span>
+              <span id="tab-cnt-todos" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700">0</span>
+            </button>
+            <button type="button" data-order-tab="comprovante" class="order-tab-btn px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors">
+              <span>Para Conferir</span>
+              <span id="tab-cnt-comprovante" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800">0</span>
+            </button>
+            <button type="button" data-order-tab="pago_fabrica" class="order-tab-btn px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors">
+              <span>Pagos (P/ Fornecedor)</span>
+              <span id="tab-cnt-pago_fabrica" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">0</span>
+            </button>
+            <button type="button" data-order-tab="fornecedor" class="order-tab-btn px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors">
+              <span>Na Fábrica</span>
+              <span id="tab-cnt-fornecedor" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800">0</span>
+            </button>
+            <button type="button" data-order-tab="entregue" class="order-tab-btn px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors">
+              <span>Entregues</span>
+              <span id="tab-cnt-entregue" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-800">0</span>
+            </button>
+            <button type="button" data-order-tab="cancelado" class="order-tab-btn px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors">
+              <span>Cancelados</span>
+              <span id="tab-cnt-cancelado" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-800">0</span>
+            </button>
           </div>
 
-          <!-- Busca + Botão de Filtros no Celular -->
-          <div class="space-y-2.5 pt-1">
+          <!-- Busca + Filtros Secundários (Núcleo, Produto, Tamanho) -->
+          <div class="space-y-2.5">
             <div class="flex items-end gap-2 sm:block">
               <div class="flex-1">
-                <label for="filter-order-search" class="block text-[11px] font-semibold text-slate-500 mb-1">Buscar Aluno ou Código</label>
-                <input id="filter-order-search" type="text" placeholder="Nome, apelido ou #AR-..."
-                       class="w-full px-3 py-2.5 sm:py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none" />
+                <input id="filter-order-search" type="text" placeholder="Buscar por nome do aluno, apelido ou código #AR-..."
+                       class="w-full px-3.5 py-2.5 sm:py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-red-600 outline-none" />
               </div>
               <button id="toggle-order-filters-btn" type="button"
                       class="sm:hidden shrink-0 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
@@ -1327,33 +1453,22 @@
               </button>
             </div>
 
-            <!-- Filtros Combináveis (sempre visíveis no tablet/desktop; recolhíveis no celular) -->
-            <div id="order-extra-filters" class="hidden sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-              <div>
-                <label for="filter-order-status" class="block text-[11px] font-semibold text-slate-500 mb-1">Status Pix</label>
-                <select id="filter-order-status" class="w-full px-2.5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none">
-                  <option value="todos">Todos os status (Ativos)</option>
-                  <option value="comprovante">Comprovante enviado (Em análise)</option>
-                  <option value="pendente">Aguardando Pix (Sem comprovante)</option>
-                  <option value="pago">Pagos</option>
-                  <option value="cancelado">Cancelados</option>
-                </select>
-              </div>
+            <div id="order-extra-filters" class="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div>
                 <label for="filter-order-nucleo" class="block text-[11px] font-semibold text-slate-500 mb-1">Núcleo</label>
-                <select id="filter-order-nucleo" class="w-full px-2.5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none">
+                <select id="filter-order-nucleo" class="w-full px-2.5 py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none">
                   <option value="todos">Todos os núcleos</option>
                 </select>
               </div>
               <div>
                 <label for="filter-order-produto" class="block text-[11px] font-semibold text-slate-500 mb-1">Produto</label>
-                <select id="filter-order-produto" class="w-full px-2.5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none">
+                <select id="filter-order-produto" class="w-full px-2.5 py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none">
                   <option value="todos">Todos os produtos</option>
                 </select>
               </div>
               <div>
                 <label for="filter-order-tamanho" class="block text-[11px] font-semibold text-slate-500 mb-1">Tamanho</label>
-                <select id="filter-order-tamanho" class="w-full px-2.5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none">
+                <select id="filter-order-tamanho" class="w-full px-2.5 py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none">
                   <option value="todos">Todos os tamanhos</option>
                   <option value="Infantil">Infantil</option>
                   <option value="P">P</option>
@@ -1364,30 +1479,10 @@
                 </select>
               </div>
               <div class="flex items-end">
-                <button id="clear-order-filters-btn" type="button" class="w-full py-2.5 sm:py-2 px-3 rounded-xl sm:rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+                <button id="clear-order-filters-btn" type="button" class="w-full py-2 px-3 rounded-xl sm:rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
                   Limpar Filtros
                 </button>
               </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-1">
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-              <span class="block text-[11px] text-slate-500 font-medium">Total de Pedidos</span>
-              <span id="stat-total-orders" class="text-base sm:text-lg font-extrabold text-slate-900">0</span>
-            </div>
-            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/70">
-              <span class="block text-[11px] text-amber-700 font-medium">Aguardando Confirmação</span>
-              <span id="stat-pending-orders" class="text-base sm:text-lg font-extrabold text-amber-800">0</span>
-              <span id="stat-receipt-sent-note" class="hidden block text-[10px] font-semibold text-blue-700 mt-0.5">0 c/ comprovante</span>
-            </div>
-            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/70">
-              <span class="block text-[11px] text-emerald-700 font-medium">Pedidos Pagos</span>
-              <span id="stat-paid-orders" class="text-base sm:text-lg font-extrabold text-emerald-800">0</span>
-            </div>
-            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/70">
-              <span class="block text-[11px] text-emerald-700 font-medium">Total Recebido</span>
-              <span id="stat-paid-amount" class="text-base sm:text-lg font-extrabold text-emerald-800 break-words">R$ 0,00</span>
             </div>
           </div>
         </div>
@@ -1397,20 +1492,17 @@
           <!-- Populated by JS -->
         </div>
 
-        <!-- Visualização Desktop em Tabela (telas >= md) -->
+        <!-- Visualização Desktop Enxuta em Tabela (telas >= md) -->
         <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <th class="py-3 px-4 font-semibold">Data/Hora</th>
-                <th class="py-3 px-4 font-semibold">Aluno (Apelido)</th>
-                <th class="py-3 px-4 font-semibold">Produto</th>
-                <th class="py-3 px-4 font-semibold">Tam. / Qtd</th>
+                <th class="py-3 px-4 font-semibold">Pedido / Data</th>
+                <th class="py-3 px-4 font-semibold">Aluno & Núcleo</th>
+                <th class="py-3 px-4 font-semibold">Item</th>
                 <th class="py-3 px-4 font-semibold">Total</th>
-                <th class="py-3 px-4 font-semibold">Núcleo</th>
-                <th class="py-3 px-4 font-semibold">Professor</th>
-                <th class="py-3 px-4 font-semibold">Status Pix</th>
-                <th class="py-3 px-4 font-semibold text-right">Ação</th>
+                <th class="py-3 px-4 font-semibold">Etapa</th>
+                <th class="py-3 px-4 font-semibold text-right">Ações</th>
               </tr>
             </thead>
             <tbody id="sheets-preview-body" class="divide-y divide-slate-100">
@@ -1419,7 +1511,6 @@
           </table>
         </div>
       </div>
-    
     </section>
 
 
@@ -2019,6 +2110,10 @@
         receiptPath: r.receipt_path || '',
         receiptName: r.receipt_name || '',
         paid: Boolean(r.paid),
+        supplierRequested: Boolean(r.supplier_requested),
+        supplierRequestedAt: r.supplier_requested_at || '',
+        delivered: Boolean(r.delivered),
+        deliveredAt: r.delivered_at || '',
         cancelled: Boolean(r.cancelled)
       };
     }
@@ -2027,10 +2122,52 @@
       return Boolean(order && (order.receiptPath || order.receiptName || order.receiptPreview));
     }
 
+    function getOrderStage(order) {
+      if (order.cancelled) return 'cancelado';
+      if (order.delivered) return 'entregue';
+      if (order.paid && order.supplierRequested) return 'fornecedor';
+      if (order.paid) return 'pago_fabrica';
+      return hasOrderReceipt(order) ? 'comprovante' : 'pendente';
+    }
+
     function getOrderStatusLabel(order) {
-      if (order.cancelled) return 'Cancelado';
-      if (order.paid) return 'Pago';
-      return hasOrderReceipt(order) ? 'Comprovante enviado' : 'Aguardando Pix';
+      const stage = getOrderStage(order);
+      if (stage === 'cancelado') return 'Cancelado';
+      if (stage === 'entregue') return 'Entregue';
+      if (stage === 'fornecedor') return 'Na Fábrica';
+      if (stage === 'pago_fabrica') return 'Pago (P/ Fornecedor)';
+      if (stage === 'comprovante') return 'Comprovante enviado';
+      return 'Aguardando Pix';
+    }
+
+    function formatShortIsoBR(iso) {
+      if (!iso) return '';
+      try {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function buildWhatsAppStudentLink(order) {
+      const digits = String(order.whatsapp || '').replace(/\D/g, '');
+      if (digits.length < 10) return '';
+      const phone = digits.startsWith('55') ? digits : '55' + digits;
+      const codeStr = order.code ? `#${order.code} ` : '';
+      const stage = getOrderStage(order);
+      let msg = '';
+      if (stage === 'entregue') {
+        msg = `Olá ${order.name}! Confirmamos a entrega do seu pedido ${codeStr}(${order.productName}). Obrigado! Juntos Somos Mais!`;
+      } else if (stage === 'fornecedor') {
+        msg = `Olá ${order.name}! Seu pedido ${codeStr}(${order.productName} - Tam. ${order.size}) já foi solicitado ao fornecedor. Assim que chegar no núcleo ${order.nucleo}, avisaremos você!`;
+      } else if (stage === 'pago_fabrica') {
+        msg = `Olá ${order.name}! Confirmamos o pagamento Pix do seu pedido ${codeStr}(${order.productName} - Tam. ${order.size}). Já vamos incluir na próxima solicitação para o fornecedor!`;
+      } else {
+        msg = `Olá ${order.name}! Recebemos seu pedido ${codeStr}(${order.productName}) na Associação Arte e Raça e estamos conferindo seu comprovante Pix.`;
+      }
+      return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
     }
 
     function openLocalReceiptDataUrl(dataUrl) {
@@ -2152,14 +2289,20 @@
         return path;
       },
 
-      async openReceipt(receiptPath) {
-        if (!USE_SUPABASE || !receiptPath) return;
+      async getReceiptSignedUrl(receiptPath) {
+        if (!USE_SUPABASE || !receiptPath) return '';
         const { data, error } = await sb.storage.from('comprovantes-pix').createSignedUrl(receiptPath, 300);
-        if (error || !data || !data.signedUrl) {
+        if (error || !data || !data.signedUrl) return '';
+        return data.signedUrl;
+      },
+
+      async openReceipt(receiptPath) {
+        const signed = await this.getReceiptSignedUrl(receiptPath);
+        if (!signed) {
           showToast('Não foi possível abrir o comprovante Pix.');
           return;
         }
-        window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+        window.open(signed, '_blank', 'noopener,noreferrer');
       },
 
       async savePixConfig(cfg) {
@@ -2379,6 +2522,14 @@
         if (!USE_SUPABASE) return saveStorage('arte_raca_orders_v1', state.orders);
         const { error } = await sb.from('orders').update(patch).eq('id', id);
         if (error) { showToast('Erro ao atualizar pedido: ' + error.message); return false; }
+        return true;
+      },
+
+      async bulkUpdateOrders(ids, patch) {
+        if (!ids || ids.length === 0) return true;
+        if (!USE_SUPABASE) return saveStorage('arte_raca_orders_v1', state.orders);
+        const { error } = await sb.from('orders').update(patch).in('id', ids);
+        if (error) { showToast('Erro ao atualizar pedidos em lote: ' + error.message); return false; }
         return true;
       },
 
@@ -3553,94 +3704,302 @@
       if (Array.from(prodSel.options).some(o => o.value === prevProd)) prodSel.value = prevProd;
     }
 
-    function getFilteredOrders() {
-      const status = document.getElementById('filter-order-status').value;
+    function matchesSecondaryOrderFilters(o) {
       const nucleo = document.getElementById('filter-order-nucleo').value;
       const prod = document.getElementById('filter-order-produto').value;
       const size = document.getElementById('filter-order-tamanho').value;
       const search = document.getElementById('filter-order-search').value.trim().toLowerCase();
 
+      if (nucleo !== 'todos' && o.nucleo !== nucleo) return false;
+      if (prod !== 'todos' && o.productName !== prod) return false;
+      if (size !== 'todos' && o.size !== size) return false;
+      if (search) {
+        const hay = `${o.name || ''} ${o.nickname || ''} ${o.code || ''}`.toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    }
+
+    function getFilteredOrders() {
+      const tab = state.orderFilter || 'todos';
       return state.orders.filter(o => {
-        if (status === 'cancelado') {
-          if (!o.cancelled) return false;
-        } else {
-          if (o.cancelled) return false;
-          if (status === 'pago' && !o.paid) return false;
-          if (status === 'comprovante' && (o.paid || !hasOrderReceipt(o))) return false;
-          if (status === 'pendente' && (o.paid || hasOrderReceipt(o))) return false;
-        }
-        if (nucleo !== 'todos' && o.nucleo !== nucleo) return false;
-        if (prod !== 'todos' && o.productName !== prod) return false;
-        if (size !== 'todos' && o.size !== size) return false;
-        if (search) {
-          const hay = `${o.name || ''} ${o.nickname || ''} ${o.code || ''}`.toLowerCase();
-          if (!hay.includes(search)) return false;
-        }
+        if (!matchesSecondaryOrderFilters(o)) return false;
+        const stage = getOrderStage(o);
+        if (tab === 'cancelado') return stage === 'cancelado';
+        if (stage === 'cancelado') return false;
+        if (tab === 'todos') return true;
+        if (tab === 'comprovante') return stage === 'comprovante' || stage === 'pendente';
+        if (tab === 'pago_fabrica') return stage === 'pago_fabrica';
+        if (tab === 'fornecedor') return stage === 'fornecedor';
+        if (tab === 'entregue') return stage === 'entregue';
         return true;
       });
+    }
+
+    function getStageBadgeHtml(order, compact = false) {
+      const stage = getOrderStage(order);
+      const pad = compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-2.5 py-1 text-[11px]';
+      if (stage === 'cancelado') return `<span class="inline-flex items-center ${pad} rounded-full font-bold bg-red-100 text-red-800 shrink-0">Cancelado</span>`;
+      if (stage === 'entregue') return `<span class="inline-flex items-center ${pad} rounded-full font-bold bg-purple-100 text-purple-800 shrink-0">Entregue</span>`;
+      if (stage === 'fornecedor') return `<span class="inline-flex items-center ${pad} rounded-full font-bold bg-indigo-100 text-indigo-800 shrink-0">Na Fábrica</span>`;
+      if (stage === 'pago_fabrica') return `<span class="inline-flex items-center ${pad} rounded-full font-bold bg-emerald-100 text-emerald-800 shrink-0">Pago • P/ Fornecedor</span>`;
+      if (stage === 'comprovante') return `<span class="inline-flex items-center ${pad} rounded-full font-bold bg-blue-100 text-blue-800 shrink-0">Comprovante enviado</span>`;
+      return `<span class="inline-flex items-center ${pad} rounded-full font-bold bg-amber-100 text-amber-800 shrink-0">Aguardando Pix</span>`;
+    }
+
+    async function applyOrderStageUpdate(orderId, patch, toastMsg) {
+      const target = state.orders.find(o => o.id === orderId);
+      if (!target) return false;
+      const dbPatch = {};
+      if ('paid' in patch) dbPatch.paid = patch.paid;
+      if ('supplierRequested' in patch) dbPatch.supplier_requested = patch.supplierRequested;
+      if ('supplierRequestedAt' in patch) dbPatch.supplier_requested_at = patch.supplierRequestedAt;
+      if ('delivered' in patch) dbPatch.delivered = patch.delivered;
+      if ('deliveredAt' in patch) dbPatch.delivered_at = patch.deliveredAt;
+      if ('cancelled' in patch) dbPatch.cancelled = patch.cancelled;
+
+      const ok = await db.updateOrder(orderId, dbPatch);
+      if (!ok) return false;
+      Object.assign(target, patch);
+      if (!USE_SUPABASE) saveStorage('arte_raca_orders_v1', state.orders);
+      renderSheetsPreview();
+      if (state.detailOrderId === orderId && !document.getElementById('order-detail-modal').classList.contains('hidden')) {
+        openOrderDetailModal(orderId);
+      }
+      if (toastMsg) showToast(toastMsg);
+      return true;
+    }
+
+    async function openOrderDetailModal(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      state.detailOrderId = orderId;
+
+      document.getElementById('det-code').textContent = order.code ? '#' + order.code : '#PEDIDO';
+      document.getElementById('det-status-badge').innerHTML = getStageBadgeHtml(order, true);
+      document.getElementById('det-timestamp').textContent = 'Registrado em ' + (order.timestamp || '-');
+      document.getElementById('det-name').textContent = order.nickname ? `${order.name} (${order.nickname})` : order.name;
+      document.getElementById('det-whats').textContent = order.whatsapp || '-';
+      document.getElementById('det-prod').textContent = order.productName;
+      document.getElementById('det-size-qty').textContent = `${order.size} • ${order.qty} un.`;
+      document.getElementById('det-nucleo').textContent = order.nucleo;
+      document.getElementById('det-teacher').textContent = order.teacher || '-';
+      document.getElementById('det-total').textContent = formatBRL(order.total || 0);
+
+      const obsRow = document.getElementById('det-obs-row');
+      obsRow.classList.toggle('hidden', !order.obs);
+      document.getElementById('det-obs').textContent = order.obs || '';
+
+      const datesMeta = document.getElementById('det-dates-meta');
+      const metaLines = [];
+      if (order.supplierRequestedAt) metaLines.push(`Solicitado ao fornecedor: ${formatShortIsoBR(order.supplierRequestedAt)}`);
+      if (order.deliveredAt) metaLines.push(`Entregue ao aluno: ${formatShortIsoBR(order.deliveredAt)}`);
+      datesMeta.classList.toggle('hidden', metaLines.length === 0);
+      datesMeta.innerHTML = metaLines.map(l => `<div>${escapeHtml(l)}</div>`).join('');
+
+      // Timeline visual de 4 etapas
+      const stage = getOrderStage(order);
+      const stepDone = [
+        !order.cancelled,
+        !order.cancelled && Boolean(order.paid),
+        !order.cancelled && Boolean(order.paid) && Boolean(order.supplierRequested),
+        !order.cancelled && Boolean(order.delivered)
+      ];
+      const stepLabels = ['1. Recebido', '2. Pago', '3. Fábrica', '4. Entregue'];
+      document.getElementById('det-timeline').innerHTML = stepLabels.map((lbl, idx) => `
+        <div class="rounded-xl px-2 py-2 text-center border text-[11px] font-bold ${stepDone[idx] ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+          ${stepDone[idx] ? '✓ ' : ''}${lbl}
+        </div>
+      `).join('');
+
+      // Prévia integrada do Comprovante Pix
+      const previewArea = document.getElementById('det-receipt-preview-area');
+      const openTabBtn = document.getElementById('det-open-receipt-tab-btn');
+      openTabBtn.classList.add('hidden');
+      openTabBtn.onclick = null;
+
+      if (!hasOrderReceipt(order)) {
+        previewArea.innerHTML = '<span class="text-xs text-slate-400">Nenhum comprovante anexado</span>';
+      } else {
+        previewArea.innerHTML = '<span class="text-xs text-slate-400">Carregando comprovante...</span>';
+        const isPdf = /\.pdf$/i.test(order.receiptName || order.receiptPath || '') || String(order.receiptPreview || '').startsWith('data:application/pdf');
+        let previewUrl = '';
+        if (USE_SUPABASE && order.receiptPath) {
+          previewUrl = await db.getReceiptSignedUrl(order.receiptPath);
+        } else if (order.receiptPreview) {
+          previewUrl = order.receiptPreview;
+        }
+
+        if (state.detailOrderId !== orderId) return; // modal mudou enquanto carregava
+
+        if (previewUrl && !isPdf) {
+          previewArea.innerHTML = `<img src="${escapeHtml(previewUrl)}" alt="Comprovante Pix" class="max-h-52 w-full object-contain rounded-lg border border-slate-200 bg-white" />`;
+        } else if (isPdf) {
+          previewArea.innerHTML = `
+            <div class="p-4 rounded-xl bg-white border border-slate-200 text-slate-600 flex flex-col items-center gap-1.5">
+              <i data-lucide="file-text" class="w-8 h-8 text-red-700"></i>
+              <span class="text-xs font-semibold break-all">${escapeHtml(order.receiptName || 'Comprovante.pdf')}</span>
+            </div>
+          `;
+        } else {
+          previewArea.innerHTML = `<span class="text-xs text-slate-500 break-all">${escapeHtml(order.receiptName || 'Comprovante anexado')}</span>`;
+        }
+
+        if (previewUrl) {
+          openTabBtn.classList.remove('hidden');
+          openTabBtn.onclick = () => {
+            if (previewUrl.startsWith('data:')) openLocalReceiptDataUrl(previewUrl);
+            else window.open(previewUrl, '_blank', 'noopener,noreferrer');
+          };
+        }
+      }
+
+      // Barra de Ações do Modal de Detalhes
+      const waLink = buildWhatsAppStudentLink(order);
+      const actionsBar = document.getElementById('det-actions-bar');
+      if (order.cancelled) {
+        actionsBar.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" data-det-action="restore" class="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-colors">
+              Restaurar Pedido
+            </button>
+            <button type="button" data-det-action="delete" class="py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs sm:text-sm font-bold transition-colors">
+              Excluir Definitivamente
+            </button>
+          </div>
+        `;
+      } else {
+        actionsBar.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" data-det-action="toggle-paid"
+                    class="py-2.5 px-3 rounded-xl text-xs font-bold transition-colors ${order.paid ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
+              ${order.paid ? 'Desmarcar Pago' : '✓ Confirmar Pago'}
+            </button>
+            <button type="button" data-det-action="toggle-supplier" ${!order.paid ? 'disabled' : ''}
+                    class="py-2.5 px-3 rounded-xl text-xs font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${order.supplierRequested ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}">
+              ${order.supplierRequested ? 'Voltar p/ Fila Fábrica' : '✓ Solicitado p/ Fábrica'}
+            </button>
+            <button type="button" data-det-action="toggle-delivered" ${!order.paid ? 'disabled' : ''}
+                    class="py-2.5 px-3 rounded-xl text-xs font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${order.delivered ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-purple-600 hover:bg-purple-700 text-white'}">
+              ${order.delivered ? 'Desmarcar Entregue' : '✓ Marcar Entregue'}
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${waLink ? `
+              <a href="${escapeHtml(waLink)}" target="_blank" rel="noopener noreferrer"
+                 class="py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="phone" class="w-4 h-4"></i>
+                Avisar Aluno no WhatsApp
+              </a>
+            ` : '<div></div>'}
+            <button type="button" data-det-action="cancel"
+                    class="py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition-colors">
+              Cancelar Pedido
+            </button>
+          </div>
+        `;
+      }
+
+      actionsBar.querySelectorAll('[data-det-action]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const act = btn.dataset.detAction;
+          if (act === 'toggle-paid') {
+            const nextPaid = !order.paid;
+            const patch = nextPaid
+              ? { paid: true }
+              : { paid: false, supplierRequested: false, supplierRequestedAt: null, delivered: false, deliveredAt: null };
+            await applyOrderStageUpdate(order.id, patch, nextPaid ? 'Pagamento confirmado!' : 'Pedido retornado para conferência.');
+          } else if (act === 'toggle-supplier') {
+            const nextSup = !order.supplierRequested;
+            const patch = nextSup
+              ? { paid: true, supplierRequested: true, supplierRequestedAt: new Date().toISOString() }
+              : { supplierRequested: false, supplierRequestedAt: null, delivered: false, deliveredAt: null };
+            await applyOrderStageUpdate(order.id, patch, nextSup ? 'Marcado como Solicitado ao Fornecedor!' : 'Pedido voltou para a fila de solicitação.');
+          } else if (act === 'toggle-delivered') {
+            const nextDel = !order.delivered;
+            const patch = nextDel
+              ? {
+                  paid: true,
+                  supplierRequested: true,
+                  supplierRequestedAt: order.supplierRequestedAt || new Date().toISOString(),
+                  delivered: true,
+                  deliveredAt: new Date().toISOString()
+                }
+              : { delivered: false, deliveredAt: null };
+            await applyOrderStageUpdate(order.id, patch, nextDel ? 'Pedido marcado como Entregue ao aluno!' : 'Entrega desmarcada.');
+          } else if (act === 'cancel') {
+            askDeleteConfirmation(`Tem certeza que deseja cancelar o pedido de "${order.name}" (${order.productName})?`, async () => {
+              await applyOrderStageUpdate(order.id, {
+                cancelled: true, paid: false, supplierRequested: false, supplierRequestedAt: null, delivered: false, deliveredAt: null
+              }, 'Pedido cancelado.');
+            });
+          } else if (act === 'restore') {
+            await applyOrderStageUpdate(order.id, { cancelled: false }, 'Pedido restaurado para conferência.');
+          } else if (act === 'delete') {
+            askDeleteConfirmation(`Tem certeza que deseja excluir definitivamente o pedido de "${order.name}"?`, async () => {
+              const ok = await db.deleteOrder(order.id);
+              if (!ok) return;
+              state.orders = state.orders.filter(o => o.id !== order.id);
+              if (!USE_SUPABASE) saveStorage('arte_raca_orders_v1', state.orders);
+              document.getElementById('order-detail-modal').classList.add('hidden');
+              state.detailOrderId = null;
+              renderSheetsPreview();
+              showToast('Pedido excluído.');
+            });
+          }
+        });
+      });
+
+      document.getElementById('order-detail-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
     }
 
     function bindOrderActionHandlers(rootEl) {
       if (!rootEl) return;
 
+      rootEl.querySelectorAll('.open-detail-btn').forEach(btn => {
+        btn.addEventListener('click', () => openOrderDetailModal(btn.dataset.detailOrder));
+      });
+
       rootEl.querySelectorAll('.open-receipt-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const orderId = btn.dataset.openReceiptOrder;
-          const target = state.orders.find(o => o.id === orderId);
-          if (!target) return;
-          if (USE_SUPABASE && target.receiptPath) {
-            db.openReceipt(target.receiptPath);
-          } else if (target.receiptPreview) {
-            openLocalReceiptDataUrl(target.receiptPreview);
-          } else {
-            showToast('Comprovante registrado: ' + (target.receiptName || 'arquivo enviado'));
-          }
-        });
+        btn.addEventListener('click', () => openOrderDetailModal(btn.dataset.openReceiptOrder));
       });
 
       rootEl.querySelectorAll('.toggle-paid-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
+        btn.addEventListener('click', () => {
           const id = btn.dataset.togglePaid;
-          const target = state.orders.find(o => o.id === id);
-          if (!target) return;
-          const nextPaid = !target.paid;
-          const ok = await db.updateOrder(id, { paid: nextPaid });
-          if (!ok) return;
-          target.paid = nextPaid;
-          if (!USE_SUPABASE) saveStorage('arte_raca_orders_v1', state.orders);
-          renderSheetsPreview();
-          showToast(target.paid ? 'Pedido marcado como PAGO!' : 'Pedido retornado para Aguardando Pix.');
+          applyOrderStageUpdate(id, { paid: true }, 'Pedido marcado como PAGO! Pronto para solicitação ao fornecedor.');
         });
       });
 
-      rootEl.querySelectorAll('.cancel-order-btn').forEach(btn => {
+      rootEl.querySelectorAll('.mark-supplier-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const id = btn.dataset.cancelOrder;
+          const id = btn.dataset.markSupplier;
+          applyOrderStageUpdate(id, {
+            paid: true,
+            supplierRequested: true,
+            supplierRequestedAt: new Date().toISOString()
+          }, 'Pedido marcado como Solicitado ao Fornecedor!');
+        });
+      });
+
+      rootEl.querySelectorAll('.mark-delivered-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.markDelivered;
           const target = state.orders.find(o => o.id === id);
-          if (!target) return;
-          askDeleteConfirmation(`Tem certeza que deseja cancelar o pedido de "${target.name}" (${target.productName})?`, async () => {
-            const ok = await db.updateOrder(id, { cancelled: true, paid: false });
-            if (!ok) return;
-            target.cancelled = true;
-            target.paid = false;
-            if (!USE_SUPABASE) saveStorage('arte_raca_orders_v1', state.orders);
-            renderSheetsPreview();
-            showToast('Pedido cancelado.');
-          });
+          applyOrderStageUpdate(id, {
+            paid: true,
+            supplierRequested: true,
+            supplierRequestedAt: (target && target.supplierRequestedAt) || new Date().toISOString(),
+            delivered: true,
+            deliveredAt: new Date().toISOString()
+          }, 'Pedido marcado como ENTREGUE ao aluno!');
         });
       });
 
       rootEl.querySelectorAll('.restore-order-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const id = btn.dataset.restoreOrder;
-          const target = state.orders.find(o => o.id === id);
-          if (!target) return;
-          const ok = await db.updateOrder(id, { cancelled: false });
-          if (!ok) return;
-          target.cancelled = false;
-          if (!USE_SUPABASE) saveStorage('arte_raca_orders_v1', state.orders);
-          renderSheetsPreview();
-          showToast('Pedido restaurado para Aguardando Pix.');
+        btn.addEventListener('click', () => {
+          applyOrderStageUpdate(btn.dataset.restoreOrder, { cancelled: false }, 'Pedido restaurado.');
         });
       });
 
@@ -3664,7 +4023,6 @@
       const badge = document.getElementById('active-order-filters-badge');
       if (!badge) return;
       const activeCount = [
-        document.getElementById('filter-order-status').value !== 'todos',
         document.getElementById('filter-order-nucleo').value !== 'todos',
         document.getElementById('filter-order-produto').value !== 'todos',
         document.getElementById('filter-order-tamanho').value !== 'todos'
@@ -3676,66 +4034,114 @@
     function renderSheetsPreview() {
       populateOrderFilterOptions();
       updateOrderFilterBadge();
-      const filtered = getFilteredOrders();
-      const activeFiltered = filtered.filter(o => !o.cancelled);
-      const paidOrders = activeFiltered.filter(o => o.paid);
-      const pendingOrders = activeFiltered.filter(o => !o.paid);
-      const receiptSentOrders = pendingOrders.filter(o => hasOrderReceipt(o));
+
+      // Contadores sempre consideram os filtros secundários (núcleo/produto/tamanho/busca)
+      const baseOrders = state.orders.filter(matchesSecondaryOrderFilters);
+      const activeOrders = baseOrders.filter(o => !o.cancelled);
+      const cancelledOrders = baseOrders.filter(o => o.cancelled);
+      const pendingOrders = activeOrders.filter(o => !o.paid);
+      const readyForSupplier = activeOrders.filter(o => o.paid && !o.supplierRequested && !o.delivered);
+      const inFactoryOrders = activeOrders.filter(o => o.paid && o.supplierRequested && !o.delivered);
+      const deliveredOrders = activeOrders.filter(o => o.delivered);
+      const paidOrders = activeOrders.filter(o => o.paid);
+
+      const pendingAmount = pendingOrders.reduce((acc, o) => acc + (o.total || 0), 0);
       const paidAmount = paidOrders.reduce((acc, o) => acc + (o.total || 0), 0);
 
-      document.getElementById('stat-total-orders').textContent = activeFiltered.length;
+      // Atualiza cards do topo
       document.getElementById('stat-pending-orders').textContent = pendingOrders.length;
-      document.getElementById('stat-paid-orders').textContent = paidOrders.length;
+      document.getElementById('stat-pending-amount').textContent = formatBRL(pendingAmount);
+      document.getElementById('stat-ready-supplier').textContent = readyForSupplier.length;
+      document.getElementById('stat-supplier-sent').textContent = inFactoryOrders.length;
+      document.getElementById('stat-delivered-note').textContent = `${deliveredOrders.length} ${deliveredOrders.length === 1 ? 'entregue' : 'entregues'}`;
       document.getElementById('stat-paid-amount').textContent = formatBRL(paidAmount);
+      document.getElementById('stat-paid-orders-note').textContent = `${paidOrders.length} pagos • ${activeOrders.length} ativos`;
 
-      const receiptNoteEl = document.getElementById('stat-receipt-sent-note');
-      if (receiptNoteEl) {
-        receiptNoteEl.textContent = `${receiptSentOrders.length} c/ comprovante`;
-        receiptNoteEl.classList.toggle('hidden', receiptSentOrders.length === 0);
+      // Badge no botão "Solicitação p/ Fornecedor"
+      const supBadge = document.getElementById('btn-supplier-pending-badge');
+      if (supBadge) {
+        supBadge.textContent = String(readyForSupplier.length);
+        supBadge.classList.toggle('hidden', readyForSupplier.length === 0);
       }
 
+      // Contadores e estilo ativo das Abas Rápidas
+      const tabCounts = {
+        todos: activeOrders.length,
+        comprovante: pendingOrders.length,
+        pago_fabrica: readyForSupplier.length,
+        fornecedor: inFactoryOrders.length,
+        entregue: deliveredOrders.length,
+        cancelado: cancelledOrders.length
+      };
+      Object.entries(tabCounts).forEach(([key, count]) => {
+        const el = document.getElementById('tab-cnt-' + key);
+        if (el) el.textContent = String(count);
+      });
+      document.querySelectorAll('.order-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.orderTab === state.orderFilter;
+        btn.classList.toggle('bg-slate-900', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('border-slate-900', isActive);
+        btn.classList.toggle('bg-white', !isActive);
+        btn.classList.toggle('text-slate-700', !isActive);
+        btn.classList.toggle('border-slate-200', !isActive);
+        btn.classList.toggle('hover:bg-slate-50', !isActive);
+      });
+
+      const filtered = getFilteredOrders();
       const tbody = document.getElementById('sheets-preview-body');
       const mobileList = document.getElementById('orders-mobile-list');
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-slate-400 text-xs">Nenhum pedido encontrado neste filtro.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Nenhum pedido encontrado nesta etapa/filtro.</td></tr>';
         if (mobileList) {
-          mobileList.innerHTML = '<div class="py-8 px-4 text-center text-slate-400 text-xs">Nenhum pedido encontrado neste filtro.</div>';
+          mobileList.innerHTML = '<div class="py-8 px-4 text-center text-slate-400 text-xs">Nenhum pedido encontrado nesta etapa/filtro.</div>';
         }
         return;
       }
 
+      function renderNextStageButton(order, fullWidth = false) {
+        const stage = getOrderStage(order);
+        const cls = fullWidth ? 'py-2.5 px-3 rounded-xl text-xs font-bold' : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold';
+        if (stage === 'cancelado') {
+          return `
+            <button type="button" data-restore-order="${escapeHtml(order.id)}" class="restore-order-btn ${cls} bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Restaurar</button>
+            <button type="button" data-delete-order="${escapeHtml(order.id)}" class="delete-order-btn ${cls} bg-red-50 text-red-700 hover:bg-red-100 transition-colors">Excluir</button>
+          `;
+        }
+        if (stage === 'comprovante' || stage === 'pendente') {
+          return `<button type="button" data-toggle-paid="${escapeHtml(order.id)}" class="toggle-paid-btn ${cls} bg-emerald-600 hover:bg-emerald-700 text-white transition-colors">Confirmar Pago</button>`;
+        }
+        if (stage === 'pago_fabrica') {
+          return `<button type="button" data-mark-supplier="${escapeHtml(order.id)}" class="mark-supplier-btn ${cls} bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">Enviar p/ Fábrica</button>`;
+        }
+        if (stage === 'fornecedor') {
+          return `<button type="button" data-mark-delivered="${escapeHtml(order.id)}" class="mark-delivered-btn ${cls} bg-purple-600 hover:bg-purple-700 text-white transition-colors">Marcar Entregue</button>`;
+        }
+        return '';
+      }
+
       tbody.innerHTML = filtered.map(order => `
         <tr class="hover:bg-slate-50/80 ${order.cancelled ? 'opacity-70 bg-slate-50/50' : ''}">
-          <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${escapeHtml(order.timestamp)}</td>
-          <td class="py-3 px-4 font-medium text-slate-900">
-            ${escapeHtml(order.name)}
-            ${order.nickname ? `<span class="text-xs text-slate-500">(${escapeHtml(order.nickname)})</span>` : ''}
+          <td class="py-3 px-4 whitespace-nowrap">
+            ${order.code ? `<span class="block font-mono text-xs font-bold text-red-700">#${escapeHtml(order.code)}</span>` : ''}
+            <span class="text-xs text-slate-500">${escapeHtml(order.timestamp)}</span>
           </td>
-          <td class="py-3 px-4 text-slate-700">${escapeHtml(order.productName)}</td>
-          <td class="py-3 px-4 text-slate-700">${escapeHtml(order.size)} • ${escapeHtml(order.qty)} un.</td>
-          <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${formatBRL(order.total)}</td>
-          <td class="py-3 px-4 text-slate-600">${escapeHtml(order.nucleo)}</td>
-          <td class="py-3 px-4 text-slate-700 font-medium">${escapeHtml(order.teacher || '-')}</td>
+          <td class="py-3 px-4">
+            <p class="font-semibold text-slate-900">
+              ${escapeHtml(order.name)}
+              ${order.nickname ? `<span class="text-xs font-normal text-slate-500">(${escapeHtml(order.nickname)})</span>` : ''}
+            </p>
+            <p class="text-[11px] text-slate-500">${escapeHtml(order.nucleo)} • ${escapeHtml(order.teacher || '-')}</p>
+          </td>
+          <td class="py-3 px-4">
+            <p class="font-medium text-slate-800">${escapeHtml(order.productName)}</p>
+            <p class="text-[11px] text-slate-500">Tam.: ${escapeHtml(order.size)} • ${escapeHtml(order.qty)} un.</p>
+          </td>
+          <td class="py-3 px-4 font-extrabold text-slate-900 whitespace-nowrap">${formatBRL(order.total)}</td>
           <td class="py-3 px-4">
             <div class="flex flex-col items-start gap-1">
-              ${order.cancelled ? `
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">
-                  Cancelado
-                </span>
-              ` : order.paid ? `
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-                  Pago
-                </span>
-              ` : hasOrderReceipt(order) ? `
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
-                  Comprovante enviado
-                </span>
-              ` : `
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                  Aguardando Pix
-                </span>
-              `}
+              ${getStageBadgeHtml(order, true)}
               ${hasOrderReceipt(order) ? `
                 <button type="button" data-open-receipt-order="${escapeHtml(order.id)}"
                         class="open-receipt-btn text-[11px] font-semibold text-blue-700 hover:underline">
@@ -3744,43 +4150,27 @@
               ` : ''}
             </div>
           </td>
-          <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
-            ${order.cancelled ? `
-              <button type="button" data-restore-order="${escapeHtml(order.id)}"
-                      class="restore-order-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
-                Restaurar
+          <td class="py-3 px-4 text-right whitespace-nowrap">
+            <div class="inline-flex items-center justify-end gap-1.5">
+              ${renderNextStageButton(order, false)}
+              <button type="button" data-detail-order="${escapeHtml(order.id)}"
+                      class="open-detail-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+                Detalhes
               </button>
-              <button type="button" data-delete-order="${escapeHtml(order.id)}"
-                      class="delete-order-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 transition-colors">
-                Excluir
-              </button>
-            ` : `
-              <button type="button" data-toggle-paid="${escapeHtml(order.id)}"
-                      class="toggle-paid-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${order.paid ? 'bg-slate-100 text-slate-600 hover:bg-slate-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
-                ${order.paid ? 'Reabrir' : 'Confirmar Pago'}
-              </button>
-              <button type="button" data-cancel-order="${escapeHtml(order.id)}"
-                      class="cancel-order-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 transition-colors">
-                Cancelar
-              </button>
-            `}
+            </div>
           </td>
         </tr>
       `).join('');
 
       if (mobileList) {
         mobileList.innerHTML = filtered.map(order => {
-          const digits = String(order.whatsapp || '').replace(/\D/g, '');
-          const waHref = digits.length >= 10
-            ? 'https://wa.me/' + (digits.startsWith('55') ? digits : '55' + digits)
-            : '';
-          const statusBadge = order.cancelled
-            ? '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-100 text-red-800 shrink-0">Cancelado</span>'
-            : order.paid
-              ? '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 shrink-0">Pago</span>'
-              : hasOrderReceipt(order)
-                ? '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 shrink-0">Comprovante enviado</span>'
-                : '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0">Aguardando Pix</span>';
+          const stepDone = [
+            !order.cancelled,
+            !order.cancelled && Boolean(order.paid),
+            !order.cancelled && Boolean(order.paid) && Boolean(order.supplierRequested),
+            !order.cancelled && Boolean(order.delivered)
+          ];
+          const primaryAction = renderNextStageButton(order, true);
 
           return `
             <article class="p-4 bg-white space-y-3 ${order.cancelled ? 'opacity-75 bg-slate-50/70' : ''}">
@@ -3794,8 +4184,17 @@
                     ${order.code ? `<span class="font-mono font-bold text-red-700">#${escapeHtml(order.code)}</span> • ` : ''}${escapeHtml(order.timestamp)}
                   </p>
                 </div>
-                ${statusBadge}
+                ${getStageBadgeHtml(order, false)}
               </div>
+
+              ${!order.cancelled ? `
+                <div class="grid grid-cols-4 gap-1 text-[10px] font-bold text-center">
+                  <div class="py-1 rounded-lg ${stepDone[0] ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-400'}">Pix</div>
+                  <div class="py-1 rounded-lg ${stepDone[1] ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-400'}">Pago</div>
+                  <div class="py-1 rounded-lg ${stepDone[2] ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-400'}">Fábrica</div>
+                  <div class="py-1 rounded-lg ${stepDone[3] ? 'bg-purple-50 text-purple-700' : 'bg-slate-100 text-slate-400'}">Entregue</div>
+                </div>
+              ` : ''}
 
               <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 flex items-center justify-between gap-3">
                 <div class="min-w-0">
@@ -3805,59 +4204,22 @@
                 <span class="text-base font-extrabold text-red-700 whitespace-nowrap shrink-0">${formatBRL(order.total)}</span>
               </div>
 
-              <div class="grid grid-cols-1 gap-1.5 text-xs text-slate-600">
+              <div class="text-xs text-slate-600 space-y-1">
                 <p class="flex items-start gap-1.5">
                   <i data-lucide="map-pin" class="w-3.5 h-3.5 text-blue-700 shrink-0 mt-0.5"></i>
-                  <span class="break-words"><strong class="text-slate-800">Núcleo:</strong> ${escapeHtml(order.nucleo)}</span>
+                  <span class="break-words">${escapeHtml(order.nucleo)} • ${escapeHtml(order.teacher || '-')}</span>
                 </p>
-                <p class="flex items-start gap-1.5">
-                  <i data-lucide="user-check" class="w-3.5 h-3.5 text-red-700 shrink-0 mt-0.5"></i>
-                  <span class="break-words"><strong class="text-slate-800">Professor:</strong> ${escapeHtml(order.teacher || '-')}</span>
-                </p>
-                ${order.whatsapp ? `
-                  <p class="flex items-center gap-1.5">
-                    <i data-lucide="phone" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-                    <strong class="text-slate-800">WhatsApp:</strong>
-                    ${waHref
-                      ? `<a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-semibold underline">${escapeHtml(order.whatsapp)}</a>`
-                      : `<span>${escapeHtml(order.whatsapp)}</span>`}
-                  </p>
-                ` : ''}
-                ${order.obs ? `
-                  <p class="text-[11px] text-slate-500 bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100 break-words">
-                    <strong class="text-slate-700">Obs.:</strong> ${escapeHtml(order.obs)}
-                  </p>
-                ` : ''}
               </div>
 
-              ${hasOrderReceipt(order) ? `
-                <button type="button" data-open-receipt-order="${escapeHtml(order.id)}"
-                        class="open-receipt-btn w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
-                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                  Ver Comprovante Pix
-                </button>
-              ` : ''}
-
-              <div class="grid grid-cols-2 gap-2 pt-1">
-                ${order.cancelled ? `
-                  <button type="button" data-restore-order="${escapeHtml(order.id)}"
-                          class="restore-order-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
-                    Restaurar
+              <div class="grid ${primaryAction && !order.cancelled ? 'grid-cols-2' : (order.cancelled ? 'grid-cols-2' : 'grid-cols-1')} gap-2 pt-1">
+                ${primaryAction}
+                ${!order.cancelled ? `
+                  <button type="button" data-detail-order="${escapeHtml(order.id)}"
+                          class="open-detail-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 inline-flex items-center justify-center gap-1.5 transition-colors">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    ${hasOrderReceipt(order) ? 'Comprovante / Mais' : 'Ver Detalhes'}
                   </button>
-                  <button type="button" data-delete-order="${escapeHtml(order.id)}"
-                          class="delete-order-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 transition-colors">
-                    Excluir
-                  </button>
-                ` : `
-                  <button type="button" data-toggle-paid="${escapeHtml(order.id)}"
-                          class="toggle-paid-btn py-2.5 px-3 rounded-xl text-xs font-semibold transition-colors ${order.paid ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
-                    ${order.paid ? 'Reabrir Pix' : 'Confirmar Pago'}
-                  </button>
-                  <button type="button" data-cancel-order="${escapeHtml(order.id)}"
-                          class="cancel-order-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 transition-colors">
-                    Cancelar
-                  </button>
-                `}
+                ` : ''}
               </div>
             </article>
           `;
@@ -3903,9 +4265,9 @@
     }
 
     function exportCSV() {
-      const header = ['Data/Hora', 'Nome', 'Apelido', 'Produto', 'Tamanho', 'Quantidade', 'Total (BRL)', 'Nucleo', 'Professor', 'Status'];
+      const header = ['Codigo', 'Data/Hora', 'Nome', 'Apelido', 'WhatsApp', 'Produto', 'Tamanho', 'Quantidade', 'Total (BRL)', 'Nucleo', 'Professor', 'Etapa', 'Solicitado Fornecedor', 'Entregue'];
       const rows = getFilteredOrders().map(o => [
-        o.timestamp, o.name, o.nickname || '', o.productName, o.size, o.qty, o.total.toFixed(2), o.nucleo, o.teacher || '', getOrderStatusLabel(o)
+        o.code || '', o.timestamp, o.name, o.nickname || '', o.whatsapp || '', o.productName, o.size, o.qty, o.total.toFixed(2), o.nucleo, o.teacher || '', getOrderStatusLabel(o), o.supplierRequested ? 'Sim' : 'Nao', o.delivered ? 'Sim' : 'Nao'
       ]);
       const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -4186,6 +4548,7 @@
           document.getElementById('admin-modal').classList.add('hidden');
           document.getElementById('change-password-modal').classList.add('hidden');
           document.getElementById('edit-admin-modal').classList.add('hidden');
+          document.getElementById('order-detail-modal').classList.add('hidden');
           document.getElementById('supplier-modal').classList.add('hidden');
           document.getElementById('confirm-order-modal').classList.add('hidden');
           document.getElementById('receipt-modal').classList.add('hidden');
@@ -4763,7 +5126,20 @@
         navigateTo('admin-pedidos');
       });
 
-      // Combined Order Filter Listeners
+      // Order Detail Modal Close
+      document.getElementById('close-order-detail-modal-btn').addEventListener('click', () => {
+        state.detailOrderId = null;
+        document.getElementById('order-detail-modal').classList.add('hidden');
+      });
+
+      // Abas Rápidas de Etapa + Filtros Secundários
+      document.querySelectorAll('.order-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.orderFilter = btn.dataset.orderTab;
+          renderSheetsPreview();
+        });
+      });
+
       const toggleOrderFiltersBtn = document.getElementById('toggle-order-filters-btn');
       const orderExtraFilters = document.getElementById('order-extra-filters');
       if (toggleOrderFiltersBtn && orderExtraFilters) {
@@ -4772,12 +5148,12 @@
           orderExtraFilters.classList.toggle('grid');
         });
       }
-      ['filter-order-status', 'filter-order-nucleo', 'filter-order-produto', 'filter-order-tamanho'].forEach(id => {
+      ['filter-order-nucleo', 'filter-order-produto', 'filter-order-tamanho'].forEach(id => {
         document.getElementById(id).addEventListener('change', renderSheetsPreview);
       });
       document.getElementById('filter-order-search').addEventListener('input', renderSheetsPreview);
       document.getElementById('clear-order-filters-btn').addEventListener('click', () => {
-        document.getElementById('filter-order-status').value = 'todos';
+        state.orderFilter = 'todos';
         document.getElementById('filter-order-nucleo').value = 'todos';
         document.getElementById('filter-order-produto').value = 'todos';
         document.getElementById('filter-order-tamanho').value = 'todos';
@@ -4785,7 +5161,7 @@
         renderSheetsPreview();
       });
 
-      // Supplier Export Modal Logic (somente pedidos PAGOS + separado por tipo de produto + checkboxes)
+      // Supplier Export Modal Logic (somente pedidos PAGOS ainda não solicitados + separado por tipo + checkboxes + marcar lote solicitado)
       const SUPPLIER_CAT_LABELS = {
         uniformes: 'Uniformes',
         camisetas: 'Camisetas',
@@ -4808,20 +5184,11 @@
       }
 
       function getPaidOrdersForSupplier() {
-        const nucleo = document.getElementById('filter-order-nucleo').value;
-        const prod = document.getElementById('filter-order-produto').value;
-        const size = document.getElementById('filter-order-tamanho').value;
-        const search = document.getElementById('filter-order-search').value.trim().toLowerCase();
-
+        const includeRequested = document.getElementById('supplier-include-requested').checked;
         return state.orders.filter(o => {
           if (o.cancelled || !o.paid) return false;
-          if (nucleo !== 'todos' && o.nucleo !== nucleo) return false;
-          if (prod !== 'todos' && o.productName !== prod) return false;
-          if (size !== 'todos' && o.size !== size) return false;
-          if (search) {
-            const hay = `${o.name || ''} ${o.nickname || ''} ${o.code || ''}`.toLowerCase();
-            if (!hay.includes(search)) return false;
-          }
+          if (!includeRequested && (o.supplierRequested || o.delivered)) return false;
+          if (!matchesSecondaryOrderFilters(o)) return false;
           if (supplierActiveCat !== 'todos' && resolveOrderCategory(o) !== supplierActiveCat) return false;
           return true;
         });
@@ -4834,9 +5201,11 @@
           const category = resolveOrderCategory(o);
           const key = `${category}|||${o.productName}|||${o.size}`;
           if (!grouped[key]) {
-            grouped[key] = { key, category, product: o.productName, size: o.size, qty: 0 };
+            grouped[key] = { key, category, product: o.productName, size: o.size, qty: 0, orderIds: [], unrequestedIds: [] };
           }
           grouped[key].qty += (o.qty || 1);
+          grouped[key].orderIds.push(o.id);
+          if (!o.supplierRequested) grouped[key].unrequestedIds.push(o.id);
         });
         return Object.values(grouped).sort((a, b) => {
           const catDiff = SUPPLIER_CAT_ORDER.indexOf(a.category) - SUPPLIER_CAT_ORDER.indexOf(b.category);
@@ -4851,11 +5220,22 @@
       function updateSupplierTotalUI(summary) {
         const selected = summary.filter(item => supplierSelectedKeys.has(item.key));
         const totalPieces = selected.reduce((acc, i) => acc + i.qty, 0);
+        const totalUnrequested = selected.reduce((acc, i) => acc + i.unrequestedIds.length, 0);
         document.getElementById('supplier-total-pieces').textContent = `${totalPieces} un. (${selected.length} ${selected.length === 1 ? 'item' : 'itens'})`;
         const selectAll = document.getElementById('supplier-select-all');
         if (selectAll) {
           selectAll.checked = summary.length > 0 && selected.length === summary.length;
           selectAll.indeterminate = selected.length > 0 && selected.length < summary.length;
+        }
+        const markBtn = document.getElementById('mark-supplier-requested-btn');
+        if (markBtn) {
+          markBtn.disabled = totalUnrequested === 0;
+          const lbl = markBtn.querySelector('span');
+          if (lbl) {
+            lbl.textContent = totalUnrequested > 0
+              ? `Marcar ${totalUnrequested} ${totalUnrequested === 1 ? 'Pedido' : 'Pedidos'} como Solicitado(s) ao Fornecedor`
+              : 'Nenhum pedido pendente selecionado para marcar';
+          }
         }
       }
 
@@ -4874,7 +5254,7 @@
 
         const tbody = document.getElementById('supplier-summary-body');
         if (summary.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4" class="py-6 px-3 text-center text-slate-400 text-xs">Nenhum pedido com pagamento confirmado neste filtro.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="4" class="py-6 px-3 text-center text-slate-400 text-xs">Nenhum pedido pago pendente de solicitação neste filtro.</td></tr>';
           updateSupplierTotalUI([]);
           return;
         }
@@ -4932,6 +5312,10 @@
         });
       });
 
+      document.getElementById('supplier-include-requested').addEventListener('change', () => {
+        renderSupplierModal(true);
+      });
+
       document.getElementById('supplier-select-all').addEventListener('change', (e) => {
         const summary = buildSupplierSummary();
         if (e.target.checked) {
@@ -4944,12 +5328,48 @@
 
       document.getElementById('export-supplier-btn').addEventListener('click', () => {
         supplierActiveCat = 'todos';
+        document.getElementById('supplier-include-requested').checked = false;
         renderSupplierModal(true);
         document.getElementById('supplier-modal').classList.remove('hidden');
       });
 
       document.getElementById('close-supplier-modal-btn').addEventListener('click', () => {
         document.getElementById('supplier-modal').classList.add('hidden');
+      });
+
+      document.getElementById('mark-supplier-requested-btn').addEventListener('click', async () => {
+        const selected = getSelectedSupplierItems();
+        const idsToMark = Array.from(new Set(selected.flatMap(i => i.unrequestedIds)));
+        if (idsToMark.length === 0) {
+          showToast('Nenhum pedido pendente selecionado.');
+          return;
+        }
+        const nowIso = new Date().toISOString();
+        const btn = document.getElementById('mark-supplier-requested-btn');
+        btn.disabled = true;
+        try {
+          const ok = await db.bulkUpdateOrders(idsToMark, {
+            supplier_requested: true,
+            supplier_requested_at: nowIso
+          });
+          if (!ok) {
+            btn.disabled = false;
+            return;
+          }
+          state.orders.forEach(o => {
+            if (idsToMark.includes(o.id)) {
+              o.supplierRequested = true;
+              o.supplierRequestedAt = nowIso;
+            }
+          });
+          if (!USE_SUPABASE) saveStorage('arte_raca_orders_v1', state.orders);
+          renderSheetsPreview();
+          renderSupplierModal(true);
+          showToast(`${idsToMark.length} ${idsToMark.length === 1 ? 'pedido marcado' : 'pedidos marcados'} como Solicitado(s) ao Fornecedor!`);
+        } catch (err) {
+          btn.disabled = false;
+          showToast('Erro ao atualizar lote.');
+        }
       });
 
       document.getElementById('copy-supplier-text-btn').addEventListener('click', () => {
