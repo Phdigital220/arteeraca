@@ -159,6 +159,46 @@ $$;
 
 GRANT EXECUTE ON FUNCTION public.is_email_authorized_admin(TEXT) TO anon, authenticated;
 
+-- Permite ao Administrador com permissão 'admins' redefinir a senha de qualquer responsável cadastrado
+CREATE OR REPLACE FUNCTION public.admin_reset_user_password(target_email TEXT, new_password TEXT)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth, extensions
+AS $$
+DECLARE
+  clean_email TEXT := lower(trim(coalesce(target_email, '')));
+  updated_rows INTEGER;
+BEGIN
+  IF NOT public.is_admin_with_perm('admins') THEN
+    RAISE EXCEPTION 'Sem permissão para alterar senha de administradores.';
+  END IF;
+
+  IF length(coalesce(new_password, '')) < 6 THEN
+    RAISE EXCEPTION 'A senha deve ter pelo menos 6 caracteres.';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.admins WHERE lower(email) = clean_email) THEN
+    RAISE EXCEPTION 'E-mail não encontrado na lista de administradores.';
+  END IF;
+
+  UPDATE auth.users
+  SET encrypted_password = extensions.crypt(new_password, extensions.gen_salt('bf')),
+      email_confirmed_at = coalesce(email_confirmed_at, now()),
+      updated_at = now()
+  WHERE lower(email) = clean_email;
+
+  GET DIAGNOSTICS updated_rows = ROW_COUNT;
+  RETURN updated_rows > 0;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.admin_reset_user_password(TEXT, TEXT) TO authenticated;
+
+-- Garante permissões da API nas tabelas e funções públicas
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO anon, authenticated;
+
 -- 3. ROW LEVEL SECURITY (RLS)
 -- ----------------------------------------------------------------------------
 

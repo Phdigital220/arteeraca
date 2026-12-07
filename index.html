@@ -127,6 +127,77 @@
     </div>
   </div>
 
+  <!-- Edit Admin User Modal (Editar Nome, Permissões de Acesso e Redefinir Senha) -->
+  <div id="edit-admin-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2 text-slate-900 font-bold text-lg">
+          <i data-lucide="user-cog" class="w-5 h-5 text-red-700"></i>
+          Editar Acesso e Senha
+        </div>
+        <button id="close-edit-admin-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="edit-admin-form" class="space-y-4">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5">
+          <span class="block text-[11px] font-semibold text-slate-500">E-mail do Responsável</span>
+          <span id="edit-adm-email-display" class="text-sm font-bold text-slate-900 break-all"></span>
+        </div>
+
+        <div>
+          <label for="edit-adm-name" class="block text-xs font-semibold text-slate-700 mb-1">Nome / Cargo</label>
+          <input id="edit-adm-name" type="text" required placeholder="Ex.: Mestre Emílio"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+        </div>
+
+        <div id="edit-adm-perms-section">
+          <p class="text-xs font-semibold text-slate-700 mb-2">Permissões de Acesso:</p>
+          <div class="grid grid-cols-2 gap-2 text-xs text-slate-700 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="nucleos" class="accent-red-700"> Núcleos e Prof.</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="eventos" class="accent-red-700"> Eventos</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="graduacao" class="accent-red-700"> Graduação</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="vitrine" class="accent-red-700"> Vitrine / Produtos</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="pedidos" class="accent-red-700"> Pedidos & Pix</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="admins" class="accent-red-700"> Gerenciar ADM</label>
+          </div>
+        </div>
+        <p id="edit-adm-primary-note" class="hidden text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+          Administrador Principal mantém acesso total a todas as áreas.
+        </p>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <label for="edit-adm-new-pass" class="block text-xs font-semibold text-slate-700">
+            Trocar Senha do Usuário <span class="font-normal text-slate-400">(opcional)</span>
+          </label>
+          <div class="flex gap-2">
+            <input id="edit-adm-new-pass" type="text" minlength="6" placeholder="Deixe vazio para manter a atual"
+                   class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-red-600 outline-none" />
+            <button id="edit-adm-gen-pass-btn" type="button"
+                    class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold shrink-0 transition-colors">
+              Gerar
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500">Se preencher (mín. 6 caracteres), a senha será alterada imediatamente.</p>
+        </div>
+
+        <p id="edit-adm-error" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-2.5 font-semibold"></p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button id="edit-adm-save-btn" type="submit"
+                  class="py-2.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-sm font-bold transition-colors">
+            Salvar Alterações
+          </button>
+          <button id="cancel-edit-admin-btn" type="button"
+                  class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition-colors">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Order Confirmation Modal (Revisar e Confirmar antes de Registrar) -->
   <div id="confirm-order-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[92vh] overflow-y-auto">
@@ -1343,57 +1414,85 @@
     </section>
 
 
-    <!-- ==================== PÁGINA 7: CONFIGURAÇÕES (ADMIN) ==================== -->
+    <!-- ==================== PÁGINA 7: CONFIGURAÇÕES (ADMIN — POR CATEGORIA) ==================== -->
     <section id="view-configuracoes" class="hidden fade-in max-w-6xl mx-auto px-3 sm:px-6 py-6 sm:py-12">
-      <div class="mb-6 sm:mb-8">
+      <div class="mb-5 sm:mb-7">
         <span class="text-xs font-bold uppercase tracking-wider text-red-700">Painel Administrativo</span>
         <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Configurações do Site</h1>
         <p class="text-xs sm:text-sm text-slate-600 mt-1">
-          Gerencie a chave Pix, professores responsáveis pelos núcleos e e-mails Google autorizados.
+          Selecione uma categoria abaixo para gerenciar pagamentos Pix, professores, administradores ou sua própria senha.
         </p>
       </div>
 
-      <div class="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-        <!-- Coluna Esquerda: Chave Pix + Cadastro de Professores -->
-        <div class="lg:col-span-7 space-y-6 sm:space-y-8">
-          <!-- Bloco 1: Configurar Chave Pix -->
-          <div data-admin-perm="pedidos" class="admin-perm-el bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
-            <div class="flex items-center gap-2 text-slate-900 font-bold text-lg mb-4 pb-3 border-b border-slate-100">
-              <i data-lucide="qr-code" class="w-5 h-5 text-red-700"></i>
-              Configurar Chave Pix de Recebimento
-            </div>
-            <form id="pix-config-form" class="grid sm:grid-cols-2 gap-4">
-              <div>
-                <label for="cfg-pix-key" class="block text-xs font-semibold text-slate-700 mb-1">Chave Pix (E-mail, CPF/CNPJ, Celular ou Aleatória) *</label>
-                <input id="cfg-pix-key" type="text" required
-                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
-              </div>
-              <div>
-                <label for="cfg-pix-receiver" class="block text-xs font-semibold text-slate-700 mb-1">Nome do Titular / Recebedor *</label>
-                <input id="cfg-pix-receiver" type="text" required
-                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
-              </div>
-              <div class="sm:col-span-2 flex justify-end">
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold text-sm transition-colors">
-                  Salvar Dados do Pix
-                </button>
-              </div>
-            </form>
-          </div>
+      <!-- Menu de Categorias das Configurações -->
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 mb-6" role="tablist" aria-label="Categorias de configurações">
+        <button type="button" data-cfg-tab="pix" data-admin-perm="pedidos"
+                class="cfg-tab-btn admin-perm-el px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center sm:justify-start gap-2 transition-colors border">
+          <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
+          <span>Financeiro / Pix</span>
+        </button>
+        <button type="button" data-cfg-tab="teachers" data-admin-perm="nucleos"
+                class="cfg-tab-btn admin-perm-el px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center sm:justify-start gap-2 transition-colors border">
+          <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+          <span>Professores</span>
+        </button>
+        <button type="button" data-cfg-tab="admins" data-admin-perm="admins"
+                class="cfg-tab-btn admin-perm-el px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center sm:justify-start gap-2 transition-colors border">
+          <i data-lucide="user-cog" class="w-4 h-4 shrink-0"></i>
+          <span>Administradores</span>
+        </button>
+        <button type="button" data-cfg-tab="account"
+                class="cfg-tab-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center sm:justify-start gap-2 transition-colors border">
+          <i data-lucide="key-round" class="w-4 h-4 shrink-0"></i>
+          <span>Minha Conta</span>
+        </button>
+      </div>
 
-          <!-- Bloco 2: Cadastro de Professores dos Núcleos -->
-          <div data-admin-perm="nucleos" class="admin-perm-el bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+      <!-- CATEGORIA 1: FINANCEIRO / PIX -->
+      <div id="cfg-panel-pix" class="cfg-panel hidden fade-in">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 max-w-3xl">
+          <div class="flex items-center gap-2 text-slate-900 font-bold text-lg mb-2">
+            <i data-lucide="qr-code" class="w-5 h-5 text-red-700"></i>
+            Chave Pix de Recebimento
+          </div>
+          <p class="text-xs text-slate-500 mb-5 pb-4 border-b border-slate-100">
+            Estes dados aparecem no card de pagamento Pix para os alunos na página de pedidos.
+          </p>
+          <form id="pix-config-form" class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="cfg-pix-key" class="block text-xs font-semibold text-slate-700 mb-1">Chave Pix (E-mail, CPF/CNPJ, Celular ou Aleatória) *</label>
+              <input id="cfg-pix-key" type="text" required
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+            </div>
+            <div>
+              <label for="cfg-pix-receiver" class="block text-xs font-semibold text-slate-700 mb-1">Nome do Titular / Recebedor *</label>
+              <input id="cfg-pix-receiver" type="text" required
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+            </div>
+            <div class="sm:col-span-2 flex justify-end pt-1">
+              <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold text-sm transition-colors">
+                Salvar Dados do Pix
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- CATEGORIA 2: PROFESSORES DOS NÚCLEOS -->
+      <div id="cfg-panel-teachers" class="cfg-panel hidden fade-in">
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
             <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
-              <div class="flex items-center gap-2 text-slate-900 font-bold text-lg">
+              <div class="flex items-center gap-2 text-slate-900 font-bold text-base sm:text-lg">
                 <i data-lucide="user-check" class="w-5 h-5 text-red-700"></i>
-                <span id="teacher-form-title">Professores dos Núcleos</span>
+                <span id="teacher-form-title">Cadastrar Professor</span>
               </div>
               <button id="cancel-teacher-edit-btn" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800">
                 Cancelar edição
               </button>
             </div>
 
-            <form id="teacher-form" class="grid sm:grid-cols-2 gap-3 mb-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <form id="teacher-form" class="space-y-3">
               <div>
                 <label for="prof-nome" class="block text-xs font-semibold text-slate-700 mb-1">Nome / Apelido *</label>
                 <input id="prof-nome" type="text" required placeholder="Ex.: Mestre Emílio / Prof. Chorão"
@@ -1423,84 +1522,156 @@
                 <input id="prof-nucleo" type="text" placeholder="Ex.: Sítio Cercado"
                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none" />
               </div>
-              <div class="sm:col-span-2 flex justify-end">
-                <button id="teacher-form-submit-btn" type="submit" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold transition-colors">
-                  Cadastrar Professor
-                </button>
-              </div>
+              <button id="teacher-form-submit-btn" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-bold transition-colors">
+                Cadastrar Professor
+              </button>
             </form>
+          </div>
 
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-1">Professores Cadastrados</h2>
+            <p class="text-xs text-slate-500 mb-4 pb-3 border-b border-slate-100">
+              Estes professores aparecem como opção para os alunos no formulário de pedido.
+            </p>
             <div id="teachers-list" class="space-y-2.5">
               <!-- Populated by JS -->
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Coluna Direita: Gerenciar Usuários / E-mails ADM -->
-        <div data-admin-perm="admins" class="admin-perm-el lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
-          <div class="flex items-center gap-2 text-slate-900 font-bold text-lg mb-3 pb-3 border-b border-slate-100">
-            <i data-lucide="user-cog" class="w-5 h-5 text-red-700"></i>
-            Administradores (E-mail e Senha)
-          </div>
-          <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-            Cadastre um novo responsável já definindo a <strong>senha inicial</strong> e as permissões. Depois basta passar o login para a pessoa — ela poderá trocar a senha em <strong>Minha Senha</strong> no topo do painel.
-          </p>
-
-          <form id="add-admin-form" class="space-y-3 mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="grid sm:grid-cols-12 gap-2.5">
-              <input id="new-admin-email" type="email" required placeholder="responsavel@email.com"
-                     class="sm:col-span-7 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none" />
-              <input id="new-admin-name" type="text" placeholder="Nome / Cargo"
-                     class="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none" />
+      <!-- CATEGORIA 3: ADMINISTRADORES (CRIAR, EDITAR ACESSO E TROCAR SENHA) -->
+      <div id="cfg-panel-admins" class="cfg-panel hidden fade-in">
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex items-center gap-2 text-slate-900 font-bold text-base sm:text-lg mb-2">
+              <i data-lucide="user-cog" class="w-5 h-5 text-red-700"></i>
+              Novo Administrador
             </div>
-            <div>
-              <label for="new-admin-password" class="block text-xs font-semibold text-slate-700 mb-1">Senha inicial (mínimo 6 caracteres) *</label>
-              <div class="flex gap-2">
-                <input id="new-admin-password" type="text" required minlength="6" placeholder="Ex.: ArteRaca2026"
-                       class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-mono focus:ring-2 focus:ring-red-600 outline-none" />
-                <button id="generate-admin-pass-btn" type="button"
-                        class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold shrink-0 transition-colors">
-                  Gerar
+            <p class="text-xs text-slate-600 mb-4 pb-3 border-b border-slate-100 leading-relaxed">
+              Cadastre um novo responsável já definindo a <strong>senha inicial</strong> e as permissões. Depois basta enviar o login para a pessoa.
+            </p>
+
+            <form id="add-admin-form" class="space-y-3">
+              <div>
+                <label for="new-admin-email" class="block text-xs font-semibold text-slate-700 mb-1">E-mail *</label>
+                <input id="new-admin-email" type="email" required placeholder="responsavel@email.com"
+                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none" />
+              </div>
+              <div>
+                <label for="new-admin-name" class="block text-xs font-semibold text-slate-700 mb-1">Nome / Cargo</label>
+                <input id="new-admin-name" type="text" placeholder="Ex.: Mestre Emílio / Prof. Chorão"
+                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none" />
+              </div>
+              <div>
+                <label for="new-admin-password" class="block text-xs font-semibold text-slate-700 mb-1">Senha inicial (mínimo 6 caracteres) *</label>
+                <div class="flex gap-2">
+                  <input id="new-admin-password" type="text" required minlength="6" placeholder="Ex.: AR-4829Ab"
+                         class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-mono focus:ring-2 focus:ring-red-600 outline-none" />
+                  <button id="generate-admin-pass-btn" type="button"
+                          class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold shrink-0 transition-colors">
+                    Gerar
+                  </button>
+                </div>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-slate-700 mb-2">Permissões de acesso:</p>
+                <div class="grid grid-cols-2 gap-2 text-xs text-slate-700 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="nucleos" checked class="accent-red-700"> Núcleos e Prof.</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="eventos" checked class="accent-red-700"> Eventos</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="graduacao" checked class="accent-red-700"> Graduação</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="vitrine" checked class="accent-red-700"> Vitrine / Produtos</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="pedidos" checked class="accent-red-700"> Pedidos & Pix</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="admins" class="accent-red-700"> Gerenciar ADM</label>
+                </div>
+              </div>
+              <button id="add-admin-submit-btn" type="submit" class="w-full py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-xs sm:text-sm font-bold transition-colors">
+                Criar Administrador com Senha
+              </button>
+            </form>
+
+            <!-- Box temporário com os dados de acesso criados ou redefinidos -->
+            <div id="new-admin-created-box" class="hidden mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-2 fade-in">
+              <div class="flex items-center justify-between gap-2">
+                <span id="created-adm-box-title" class="font-bold text-emerald-800">Acesso criado! Envie para o responsável:</span>
+                <button id="close-new-admin-box-btn" type="button" class="text-emerald-700 hover:text-emerald-900 p-0.5">
+                  <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
               </div>
-            </div>
-            <div>
-              <p class="text-xs font-semibold text-slate-700 mb-2">O que este usuário pode acessar:</p>
-              <div class="grid grid-cols-2 gap-2 text-xs text-slate-700">
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="nucleos" checked class="accent-red-700"> Núcleos e Prof.</label>
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="eventos" checked class="accent-red-700"> Eventos</label>
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="graduacao" checked class="accent-red-700"> Graduação</label>
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="vitrine" checked class="accent-red-700"> Vitrine / Produtos</label>
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="pedidos" checked class="accent-red-700"> Pedidos & Pix</label>
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="admins" class="accent-red-700"> Gerenciar ADM</label>
+              <div class="bg-white rounded-lg border border-emerald-200 p-2.5 font-mono text-[11px] text-slate-800 space-y-1 break-all">
+                <div><strong>E-mail:</strong> <span id="created-adm-email"></span></div>
+                <div><strong>Senha:</strong> <span id="created-adm-pass"></span></div>
               </div>
-            </div>
-            <button id="add-admin-submit-btn" type="submit" class="w-full py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-xs font-bold transition-colors">
-              Criar Administrador com Senha
-            </button>
-          </form>
-
-          <!-- Box temporário com os dados de acesso criados para copiar e mandar para a pessoa -->
-          <div id="new-admin-created-box" class="hidden mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-2 fade-in">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-emerald-800">Acesso criado! Envie para o responsável:</span>
-              <button id="close-new-admin-box-btn" type="button" class="text-emerald-700 hover:text-emerald-900 p-0.5">
-                <i data-lucide="x" class="w-4 h-4"></i>
+              <button id="copy-new-admin-creds-btn" type="button"
+                      class="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                Copiar Acesso para WhatsApp
               </button>
             </div>
-            <div class="bg-white rounded-lg border border-emerald-200 p-2.5 font-mono text-[11px] text-slate-800 space-y-1 break-all">
-              <div><strong>E-mail:</strong> <span id="created-adm-email"></span></div>
-              <div><strong>Senha inicial:</strong> <span id="created-adm-pass"></span></div>
-            </div>
-            <button id="copy-new-admin-creds-btn" type="button"
-                    class="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              Copiar Acesso para WhatsApp
-            </button>
           </div>
 
-          <div id="admins-list" class="space-y-2">
-            <!-- Populated by JS -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-1">Usuários Cadastrados</h2>
+            <p class="text-xs text-slate-500 mb-4 pb-3 border-b border-slate-100">
+              Clique em <strong>Editar / Senha</strong> para alterar o nome, as permissões de acesso ou definir uma nova senha para qualquer usuário.
+            </p>
+            <div id="admins-list" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CATEGORIA 4: MINHA CONTA (VISÍVEL PARA QUALQUER ADM LOGADO) -->
+      <div id="cfg-panel-account" class="cfg-panel hidden fade-in">
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex items-center gap-2 text-slate-900 font-bold text-base sm:text-lg pb-3 border-b border-slate-100">
+              <i data-lucide="shield-check" class="w-5 h-5 text-red-700"></i>
+              Dados da Sua Conta
+            </div>
+            <div class="space-y-2 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span class="block text-[11px] font-semibold text-slate-500">E-mail conectado</span>
+                <span id="account-email-display" class="font-bold text-slate-900 break-all">-</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span class="block text-[11px] font-semibold text-slate-500">Nome / Perfil</span>
+                <span id="account-name-display" class="font-semibold text-slate-800">-</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span class="block text-[11px] font-semibold text-slate-500 mb-1.5">Suas permissões ativas</span>
+                <div id="account-perms-display" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex items-center gap-2 text-slate-900 font-bold text-base sm:text-lg mb-2">
+              <i data-lucide="key-round" class="w-5 h-5 text-red-700"></i>
+              Alterar Minha Senha
+            </div>
+            <p class="text-xs text-slate-500 mb-5 pb-3 border-b border-slate-100">
+              Defina uma nova senha pessoal (mínimo 6 caracteres). A alteração passa a valer na hora.
+            </p>
+            <form id="account-password-form" class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="acc-pass-new" class="block text-xs font-semibold text-slate-700 mb-1">Nova senha *</label>
+                <input id="acc-pass-new" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+              </div>
+              <div>
+                <label for="acc-pass-confirm" class="block text-xs font-semibold text-slate-700 mb-1">Confirmar nova senha *</label>
+                <input id="acc-pass-confirm" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a nova senha"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+              </div>
+              <div class="sm:col-span-2 flex justify-end">
+                <button id="acc-pass-submit-btn" type="submit"
+                        class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-bold text-sm transition-colors">
+                  Atualizar Minha Senha
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       </div>
@@ -2026,11 +2197,40 @@
         return true;
       },
 
-      async updateAdminPerms(email, permissions) {
+      async updateAdmin(email, patch) {
         if (!USE_SUPABASE) return saveStorage('arte_raca_admins_v1', state.admins);
-        const { error } = await sb.from('admins').update({ permissions }).eq('email', email);
-        if (error) { showToast('Erro ao atualizar permissões: ' + error.message); return false; }
+        const { error } = await sb.from('admins').update(patch).eq('email', email);
+        if (error) { showToast('Erro ao atualizar administrador: ' + error.message); return false; }
         return true;
+      },
+
+      async updateAdminPerms(email, permissions) {
+        return this.updateAdmin(email, { permissions });
+      },
+
+      async resetAdminPassword(targetEmail, newPassword) {
+        if (!USE_SUPABASE) return { ok: true };
+        const cleanTarget = String(targetEmail || '').trim().toLowerCase();
+        const isSelf = state.currentAdminEmail && cleanTarget === state.currentAdminEmail.toLowerCase();
+        if (isSelf) {
+          const { error } = await sb.auth.updateUser({ password: newPassword });
+          if (error) return { ok: false, message: error.message };
+          return { ok: true };
+        }
+        const { data, error } = await sb.rpc('admin_reset_user_password', {
+          target_email: cleanTarget,
+          new_password: newPassword
+        });
+        if (error) return { ok: false, message: error.message };
+        if (data === false) {
+          // Usuário ainda não existia em auth.users: cria com cliente temporário
+          const tempSb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false }
+          });
+          const { error: signUpErr } = await tempSb.auth.signUp({ email: cleanTarget, password: newPassword });
+          if (signUpErr) return { ok: false, message: signUpErr.message };
+        }
+        return { ok: true };
       },
 
       async deleteAdmin(email) {
@@ -2204,6 +2404,7 @@
       currentAdminEmail: '',
       currentPage: 'apresentacao',
       activeFilter: 'todos',
+      configTab: 'pix',
       nucleoProfFilter: 'todos',
       gradFilter: 'todos',
       selectedProductId: 'abada-completo',
@@ -2302,6 +2503,79 @@
       populateTeacherSelect();
       document.getElementById('cfg-pix-key').value = state.pixConfig.key;
       document.getElementById('cfg-pix-receiver').value = state.pixConfig.receiver;
+      syncConfigTabs();
+    }
+
+    function getAllowedConfigTabs() {
+      const tabs = [];
+      if (hasPerm('pedidos')) tabs.push('pix');
+      if (hasPerm('nucleos')) tabs.push('teachers');
+      if (hasPerm('admins')) tabs.push('admins');
+      tabs.push('account');
+      return tabs;
+    }
+
+    function setConfigTab(tab) {
+      const allowed = getAllowedConfigTabs();
+      const targetTab = allowed.includes(tab) ? tab : allowed[0];
+      state.configTab = targetTab;
+
+      document.querySelectorAll('.cfg-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.cfgTab === targetTab;
+        btn.classList.toggle('bg-red-700', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('border-red-700', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.classList.toggle('bg-white', !isActive);
+        btn.classList.toggle('text-slate-700', !isActive);
+        btn.classList.toggle('border-slate-200', !isActive);
+        btn.classList.toggle('hover:bg-slate-50', !isActive);
+      });
+
+      ['pix', 'teachers', 'admins', 'account'].forEach(key => {
+        const panel = document.getElementById('cfg-panel-' + key);
+        if (panel) panel.classList.toggle('hidden', key !== targetTab);
+      });
+    }
+
+    function syncConfigTabs() {
+      const adm = getCurrentAdminObj();
+      const emailEl = document.getElementById('account-email-display');
+      const nameEl = document.getElementById('account-name-display');
+      const permsEl = document.getElementById('account-perms-display');
+      if (emailEl) emailEl.textContent = state.currentAdminEmail || '-';
+      if (nameEl) nameEl.textContent = adm ? (adm.name || 'Responsável Autorizado') : '-';
+      if (permsEl) {
+        const perms = adm ? (adm.isPrimary ? ALL_PERMS : (Array.isArray(adm.permissions) ? adm.permissions : [])) : [];
+        permsEl.innerHTML = perms.length > 0
+          ? perms.map(p => `<span class="px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700 text-[11px] font-semibold">${escapeHtml(PERM_LABELS[p] || p)}</span>`).join('')
+          : '<span class="text-xs text-slate-400">Nenhuma permissão específica</span>';
+      }
+      setConfigTab(state.configTab);
+    }
+
+    function openEditAdminModal(email) {
+      const target = state.admins.find(a => a.email.toLowerCase() === String(email || '').toLowerCase());
+      if (!target) return;
+      state.editingAdminEmail = target.email;
+      document.getElementById('edit-adm-email-display').textContent = target.email;
+      const editNameEl = document.getElementById('edit-adm-name');
+      editNameEl.value = target.name || '';
+      editNameEl.disabled = Boolean(target.isPrimary);
+      document.getElementById('edit-adm-new-pass').value = '';
+      document.getElementById('edit-adm-error').classList.add('hidden');
+
+      const permsSection = document.getElementById('edit-adm-perms-section');
+      const primaryNote = document.getElementById('edit-adm-primary-note');
+      const perms = target.isPrimary ? ALL_PERMS : (Array.isArray(target.permissions) ? target.permissions : ALL_PERMS);
+      permsSection.classList.toggle('hidden', Boolean(target.isPrimary));
+      primaryNote.classList.toggle('hidden', !target.isPrimary);
+      document.querySelectorAll('#edit-admin-form input[name="edit-perm"]').forEach(cb => {
+        cb.checked = perms.includes(cb.value);
+      });
+
+      document.getElementById('edit-admin-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderAdminsList() {
@@ -2311,22 +2585,30 @@
         const safeEmail = escapeHtml(adm.email);
         const safeName = escapeHtml(adm.name || 'Administrador Autorizado');
         return `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-sm space-y-2">
-            <div class="flex items-center justify-between gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-sm space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="min-w-0">
-                <p class="font-semibold text-slate-900 truncate">${safeEmail}</p>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="font-semibold text-slate-900 truncate">${safeEmail}</p>
+                  ${adm.isPrimary ? `<span class="px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-800 text-[10px] font-bold shrink-0">Principal</span>` : ''}
+                </div>
                 <p class="text-xs text-slate-500">${safeName}</p>
               </div>
-              ${adm.isPrimary ? `
-                <span class="px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-800 text-xs font-bold shrink-0">Padrão (Acesso Total)</span>
-              ` : `
-                <button type="button" data-del-admin="${safeEmail}" class="del-admin-btn text-slate-400 hover:text-red-600 p-1 shrink-0" title="Remover administrador">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-edit-admin="${safeEmail}"
+                        class="edit-admin-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 text-xs font-semibold inline-flex items-center gap-1 transition-colors">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  Editar / Senha
                 </button>
-              `}
+                ${!adm.isPrimary ? `
+                  <button type="button" data-del-admin="${safeEmail}" class="del-admin-btn text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors" title="Remover administrador">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                ` : ''}
+              </div>
             </div>
             ${!adm.isPrimary ? `
-              <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200/60">
+              <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/60">
                 ${ALL_PERMS.map(p => {
                   const active = perms.includes(p);
                   return `
@@ -2337,10 +2619,16 @@
                   `;
                 }).join('')}
               </div>
-            ` : ''}
+            ` : `
+              <p class="text-[11px] text-slate-500 pt-1 border-t border-slate-200/60">Acesso total a todas as áreas do sistema.</p>
+            `}
           </div>
         `;
       }).join('');
+
+      container.querySelectorAll('.edit-admin-btn').forEach(btn => {
+        btn.addEventListener('click', () => openEditAdminModal(btn.dataset.editAdmin));
+      });
 
       container.querySelectorAll('.toggle-adm-perm').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -3849,6 +4137,7 @@
           document.getElementById('mobile-menu').classList.add('hidden');
           document.getElementById('admin-modal').classList.add('hidden');
           document.getElementById('change-password-modal').classList.add('hidden');
+          document.getElementById('edit-admin-modal').classList.add('hidden');
           document.getElementById('supplier-modal').classList.add('hidden');
           document.getElementById('confirm-order-modal').classList.add('hidden');
           document.getElementById('receipt-modal').classList.add('hidden');
@@ -4153,7 +4442,123 @@
       });
 
       // Admin Banner -> Configurações
-      document.getElementById('admin-goto-config-btn').addEventListener('click', () => navigateTo('configuracoes'));
+      document.getElementById('admin-goto-config-btn').addEventListener('click', () => {
+        syncConfigTabs();
+        navigateTo('configuracoes');
+      });
+
+      // Categorias (Abas) da tela de Configurações
+      document.querySelectorAll('.cfg-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => setConfigTab(btn.dataset.cfgTab));
+      });
+
+      // Minha Conta: Alterar Própria Senha direto na aba
+      document.getElementById('account-password-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const newPass = document.getElementById('acc-pass-new').value;
+        const confirmPass = document.getElementById('acc-pass-confirm').value;
+        if (!newPass || newPass.length < 6) {
+          showToast('A nova senha deve ter pelo menos 6 caracteres.');
+          return;
+        }
+        if (newPass !== confirmPass) {
+          showToast('As senhas digitadas não conferem.');
+          return;
+        }
+        const btn = document.getElementById('acc-pass-submit-btn');
+        btn.disabled = true;
+        btn.textContent = 'Salvando...';
+        try {
+          const res = await db.resetAdminPassword(state.currentAdminEmail, newPass);
+          if (!res.ok) {
+            showToast('Erro ao alterar senha: ' + res.message);
+            return;
+          }
+          e.target.reset();
+          showToast('Sua senha foi atualizada com sucesso!');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Atualizar Minha Senha';
+        }
+      });
+
+      // Modal Editar Acesso / Trocar Senha de Administrador
+      function generateRandomAdminPass() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+        let gen = 'AR-';
+        for (let i = 0; i < 6; i++) {
+          gen += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return gen;
+      }
+
+      const closeEditAdminModal = () => {
+        state.editingAdminEmail = null;
+        document.getElementById('edit-admin-modal').classList.add('hidden');
+        document.getElementById('edit-adm-error').classList.add('hidden');
+      };
+      document.getElementById('close-edit-admin-modal-btn').addEventListener('click', closeEditAdminModal);
+      document.getElementById('cancel-edit-admin-btn').addEventListener('click', closeEditAdminModal);
+      document.getElementById('edit-adm-gen-pass-btn').addEventListener('click', () => {
+        document.getElementById('edit-adm-new-pass').value = generateRandomAdminPass();
+      });
+
+      document.getElementById('edit-admin-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.editingAdminEmail) return;
+        const errEl = document.getElementById('edit-adm-error');
+        errEl.classList.add('hidden');
+
+        const target = state.admins.find(a => a.email.toLowerCase() === state.editingAdminEmail.toLowerCase());
+        if (!target) return;
+
+        const nextName = document.getElementById('edit-adm-name').value.trim() || 'Responsável Autorizado';
+        const nextPass = document.getElementById('edit-adm-new-pass').value.trim();
+        const nextPerms = target.isPrimary
+          ? ALL_PERMS.slice()
+          : Array.from(document.querySelectorAll('#edit-admin-form input[name="edit-perm"]:checked')).map(cb => cb.value);
+
+        if (nextPass && nextPass.length < 6) {
+          errEl.textContent = 'A nova senha deve ter pelo menos 6 caracteres.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const btn = document.getElementById('edit-adm-save-btn');
+        btn.disabled = true;
+        btn.textContent = 'Salvando...';
+        try {
+          if (!target.isPrimary) {
+            const ok = await db.updateAdmin(target.email, { name: nextName, permissions: nextPerms });
+            if (!ok) return;
+            target.name = nextName;
+            target.permissions = nextPerms;
+            if (!USE_SUPABASE) saveStorage('arte_raca_admins_v1', state.admins);
+          }
+
+          if (nextPass) {
+            const passRes = await db.resetAdminPassword(target.email, nextPass);
+            if (!passRes.ok) {
+              errEl.textContent = 'Erro ao alterar senha: ' + passRes.message + ' (Rode o SQL atualizado no Supabase se ainda não rodou).';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            lastCreatedAdminCreds = { email: target.email, password: nextPass };
+            document.getElementById('created-adm-box-title').textContent = 'Nova senha definida! Envie para o responsável:';
+            document.getElementById('created-adm-email').textContent = target.email;
+            document.getElementById('created-adm-pass').textContent = nextPass;
+            document.getElementById('new-admin-created-box').classList.remove('hidden');
+          }
+
+          renderAdminsList();
+          syncConfigTabs();
+          closeEditAdminModal();
+          showToast(nextPass ? 'Acesso e nova senha atualizados para ' + target.email + '!' : 'Permissões e dados atualizados!');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Salvar Alterações';
+        }
+      });
 
       // Configurações: Pix Form
       document.getElementById('pix-config-form').addEventListener('submit', async (e) => {
@@ -4172,12 +4577,7 @@
       // Configurações: Add Admin Form (cria admin já com senha inicial sem deslogar o ADM atual)
       let lastCreatedAdminCreds = null;
       document.getElementById('generate-admin-pass-btn').addEventListener('click', () => {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-        let gen = 'AR-';
-        for (let i = 0; i < 6; i++) {
-          gen += chars.charAt(Math.floor(Math.random() * chars.length));
-        }
-        document.getElementById('new-admin-password').value = gen;
+        document.getElementById('new-admin-password').value = generateRandomAdminPass();
       });
 
       document.getElementById('close-new-admin-box-btn').addEventListener('click', () => {
@@ -4252,6 +4652,7 @@
           e.target.reset();
 
           lastCreatedAdminCreds = { email, password };
+          document.getElementById('created-adm-box-title').textContent = 'Acesso criado! Envie para o responsável:';
           document.getElementById('created-adm-email').textContent = email;
           document.getElementById('created-adm-pass').textContent = password;
           document.getElementById('new-admin-created-box').classList.remove('hidden');
