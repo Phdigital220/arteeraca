@@ -117,6 +117,7 @@
     html.dark .border-red-200, html.dark .border-red-200\/80, html.dark .border-red-300 { border-color: rgba(248, 113, 113, 0.45); }
     html.dark .bg-emerald-50, html.dark .bg-emerald-50\/50 { background-color: rgba(16, 185, 129, 0.14); }
     html.dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.22); }
+    html.dark .hover\:bg-emerald-50:hover { background-color: rgba(16, 185, 129, 0.20); }
     html.dark .hover\:bg-emerald-100:hover { background-color: rgba(16, 185, 129, 0.30); }
     html.dark .text-emerald-900, html.dark .text-emerald-800, html.dark .text-emerald-700 { color: #6ee7b7; }
     html.dark .text-emerald-600 { color: #34d399; }
@@ -131,12 +132,15 @@
     html.dark .border-blue-200, html.dark .border-blue-200\/80 { border-color: rgba(96, 165, 250, 0.35); }
     html.dark .bg-indigo-50 { background-color: rgba(99, 102, 241, 0.16); }
     html.dark .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.24); }
+    html.dark .hover\:bg-indigo-50:hover { background-color: rgba(99, 102, 241, 0.22); }
     html.dark .text-indigo-700, html.dark .text-indigo-800 { color: #a5b4fc; }
     html.dark .border-indigo-200, html.dark .border-indigo-200\/80 { border-color: rgba(129, 140, 248, 0.35); }
     html.dark .bg-purple-50, html.dark .bg-purple-100 { background-color: rgba(168, 85, 247, 0.18); }
+    html.dark .hover\:bg-purple-50:hover { background-color: rgba(168, 85, 247, 0.24); }
     html.dark .text-purple-700, html.dark .text-purple-800 { color: #d8b4fe; }
     html.dark .bg-amber-50, html.dark .bg-yellow-50 { background-color: rgba(245, 158, 11, 0.14); }
     html.dark .bg-amber-100, html.dark .bg-yellow-100 { background-color: rgba(245, 158, 11, 0.22); }
+    html.dark .hover\:bg-amber-50:hover { background-color: rgba(245, 158, 11, 0.20); }
     html.dark .text-amber-700, html.dark .text-amber-800, html.dark .text-amber-900,
     html.dark .text-yellow-600, html.dark .text-yellow-700, html.dark .text-yellow-800 { color: #fcd34d; }
     html.dark .text-pink-600, html.dark .hover\:text-pink-700:hover { color: #f472b6; }
@@ -2097,19 +2101,21 @@
 
         <!-- Visualização Desktop Enxuta em Tabela (telas >= md) -->
         <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <th class="py-3 pl-4 pr-2 w-10">
+                <th class="py-2.5 pl-3 pr-1.5 w-9">
                   <input id="orders-select-all-desktop" type="checkbox" aria-label="Selecionar todos os pedidos visíveis"
                          class="w-4 h-4 rounded accent-red-700 cursor-pointer align-middle" />
                 </th>
-                <th class="py-3 px-4 font-semibold">Pedido / Data</th>
-                <th class="py-3 px-4 font-semibold">Aluno & Núcleo</th>
-                <th class="py-3 px-4 font-semibold">Item</th>
-                <th class="py-3 px-4 font-semibold">Total</th>
-                <th class="py-3 px-4 font-semibold">Etapa</th>
-                <th class="py-3 px-4 font-semibold text-right">Ações</th>
+                <th class="py-2.5 px-2.5 font-semibold whitespace-nowrap">Pedido</th>
+                <th class="py-2.5 px-2.5 font-semibold">Aluno</th>
+                <th class="py-2.5 px-2.5 font-semibold">Núcleo / Prof.</th>
+                <th class="py-2.5 px-2.5 font-semibold">Item</th>
+                <th class="py-2.5 px-2.5 font-semibold whitespace-nowrap">Total</th>
+                <th class="py-2.5 px-2.5 font-semibold whitespace-nowrap">Status</th>
+                <th class="py-2.5 px-2.5 font-semibold whitespace-nowrap">Entrega</th>
+                <th class="py-2.5 pl-2.5 pr-3 font-semibold text-right whitespace-nowrap">Ações</th>
               </tr>
             </thead>
             <tbody id="sheets-preview-body" class="divide-y divide-slate-100">
@@ -2117,6 +2123,40 @@
             </tbody>
           </table>
         </div>
+
+        <!-- Paginação dos Pedidos (Desktop + Mobile) -->
+        <div id="orders-pagination-bar" class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between sm:justify-start gap-2.5">
+            <span id="orders-page-info" class="text-slate-600 font-medium">Mostrando 0 de 0 pedidos</span>
+            <label class="inline-flex items-center gap-1.5 text-slate-500">
+              <span>Exibir:</span>
+              <select id="orders-page-size" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 outline-none">
+                <option value="10">10</option>
+                <option value="20" selected>20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-2">
+            <button id="orders-page-prev" type="button"
+                    class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 disabled:opacity-45 disabled:cursor-not-allowed border border-slate-300 text-slate-700 font-semibold inline-flex items-center gap-1 transition-colors">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+              <span>Anterior</span>
+            </button>
+            <span id="orders-page-label" class="font-bold text-slate-700 px-1.5 whitespace-nowrap">Página 1 de 1</span>
+            <button id="orders-page-next" type="button"
+                    class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 disabled:opacity-45 disabled:cursor-not-allowed border border-slate-300 text-slate-700 font-semibold inline-flex items-center gap-1 transition-colors">
+              <span>Próxima</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Suspenso Flutuante da Coluna Ações (evita corte por overflow) -->
+      <div id="order-row-actions-menu" class="fixed z-50 hidden w-56 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 text-xs fade-in" role="menu">
+        <!-- Populated dynamically by JS -->
       </div>
     </section>
 
@@ -3386,6 +3426,9 @@
       editingProductId: null,
       cart: [],
       selectedOrderIds: new Set(),
+      orderPage: 1,
+      orderPageSize: 20,
+      openActionsMenuOrderId: null,
       teachers: loadStorage('arte_raca_teachers_v1', DEFAULT_TEACHERS, false),
       selectedSize: 'M',
       orderFilter: 'todos',
@@ -4947,12 +4990,13 @@
     function getStageBadgeHtml(order, compact = false) {
       const stage = getOrderStage(order);
       const pad = compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-2.5 py-1 text-[11px]';
-      if (stage === 'cancelado') return `<span class="inline-flex items-center ${pad} rounded-full font-bold bg-red-100 text-red-800 shrink-0">Cancelado</span>`;
-      if (stage === 'entregue') return `<span class="inline-flex items-center ${pad} rounded-full font-bold bg-purple-100 text-purple-800 shrink-0">Entregue</span>`;
-      if (stage === 'fornecedor') return `<span class="inline-flex items-center ${pad} rounded-full font-bold bg-indigo-100 text-indigo-800 shrink-0">Na Fábrica</span>`;
-      if (stage === 'pago_fabrica') return `<span class="inline-flex items-center ${pad} rounded-full font-bold bg-emerald-100 text-emerald-800 shrink-0">Pago • P/ Fornecedor</span>`;
-      if (stage === 'comprovante') return `<span class="inline-flex items-center ${pad} rounded-full font-bold bg-blue-100 text-blue-800 shrink-0">Comprovante enviado</span>`;
-      return `<span class="inline-flex items-center ${pad} rounded-full font-bold bg-amber-100 text-amber-800 shrink-0">Aguardando Pix</span>`;
+      const base = `inline-flex items-center gap-1.5 ${pad} rounded-full font-bold whitespace-nowrap shrink-0`;
+      if (stage === 'cancelado') return `<span class="${base} bg-red-100 text-red-800"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>Cancelado</span>`;
+      if (stage === 'entregue') return `<span class="${base} bg-purple-100 text-purple-800"><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>Entregue</span>`;
+      if (stage === 'fornecedor') return `<span class="${base} bg-indigo-100 text-indigo-800"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>Na Fábrica</span>`;
+      if (stage === 'pago_fabrica') return `<span class="${base} bg-emerald-100 text-emerald-800"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Pago</span>`;
+      if (stage === 'comprovante') return `<span class="${base} bg-blue-100 text-blue-800"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Para Conferir</span>`;
+      return `<span class="${base} bg-amber-100 text-amber-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Aguardando Pix</span>`;
     }
 
     async function applyOrderStageUpdate(orderId, patch, toastMsg) {
@@ -5266,7 +5310,133 @@
       });
     }
 
+    function formatShortDateTime(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function closeOrderActionsMenu() {
+      const menu = document.getElementById('order-row-actions-menu');
+      if (menu) menu.classList.add('hidden');
+      state.openActionsMenuOrderId = null;
+    }
+
+    function openOrderActionsMenu(order, anchorBtn) {
+      const menu = document.getElementById('order-row-actions-menu');
+      if (!menu || !order || !anchorBtn) return;
+
+      if (state.openActionsMenuOrderId === order.id && !menu.classList.contains('hidden')) {
+        closeOrderActionsMenu();
+        return;
+      }
+
+      const stage = getOrderStage(order);
+      const id = escapeHtml(order.id);
+      const waLink = buildWhatsAppStudentLink(order);
+
+      let stageActionHtml = '';
+      if (stage === 'cancelado') {
+        stageActionHtml = `
+          <button type="button" data-restore-order="${id}" class="restore-order-btn w-full px-3.5 py-2 text-left hover:bg-slate-50 text-slate-800 font-semibold flex items-center gap-2 transition-colors">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-emerald-700"></i>
+            <span>Restaurar Pedido</span>
+          </button>`;
+      } else if (stage === 'comprovante' || stage === 'pendente') {
+        stageActionHtml = `
+          <button type="button" data-toggle-paid="${id}" class="toggle-paid-btn w-full px-3.5 py-2 text-left hover:bg-emerald-50 text-emerald-700 font-bold flex items-center gap-2 transition-colors">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+            <span>Confirmar Pix (Pago)</span>
+          </button>`;
+      } else if (stage === 'pago_fabrica') {
+        stageActionHtml = `
+          <button type="button" data-mark-supplier="${id}" class="mark-supplier-btn w-full px-3.5 py-2 text-left hover:bg-indigo-50 text-indigo-700 font-bold flex items-center gap-2 transition-colors">
+            <i data-lucide="factory" class="w-3.5 h-3.5"></i>
+            <span>Enviar p/ Fábrica</span>
+          </button>`;
+      } else if (stage === 'fornecedor') {
+        stageActionHtml = `
+          <button type="button" data-mark-delivered="${id}" class="mark-delivered-btn w-full px-3.5 py-2 text-left hover:bg-purple-50 text-purple-700 font-bold flex items-center gap-2 transition-colors">
+            <i data-lucide="package-check" class="w-3.5 h-3.5"></i>
+            <span>Marcar Entregue</span>
+          </button>`;
+      }
+
+      menu.innerHTML = `
+        <button type="button" data-detail-order="${id}" class="open-detail-btn w-full px-3.5 py-2 text-left hover:bg-slate-50 text-slate-800 font-semibold flex items-center gap-2 transition-colors">
+          <i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span>Ver Detalhes</span>
+        </button>
+        ${stageActionHtml}
+        ${hasOrderReceipt(order) ? `
+          <button type="button" data-open-receipt-order="${id}" class="open-receipt-btn w-full px-3.5 py-2 text-left hover:bg-blue-50 text-blue-700 font-semibold flex items-center gap-2 transition-colors">
+            <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+            <span>Abrir Comprovante Pix</span>
+          </button>
+        ` : ''}
+        ${waLink ? `
+          <a href="${escapeHtml(waLink)}" target="_blank" rel="noopener noreferrer" class="w-full px-3.5 py-2 text-left hover:bg-emerald-50 text-emerald-700 font-semibold flex items-center gap-2 transition-colors">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+            <span>Falar no WhatsApp</span>
+          </a>
+        ` : ''}
+        <div class="my-1 border-t border-slate-100"></div>
+        ${!order.cancelled ? `
+          <button type="button" data-cancel-order-menu="${id}" class="menu-cancel-order-btn w-full px-3.5 py-2 text-left hover:bg-amber-50 text-amber-800 font-semibold flex items-center gap-2 transition-colors">
+            <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+            <span>Cancelar Pedido</span>
+          </button>
+        ` : ''}
+        <button type="button" data-delete-order="${id}" class="delete-order-btn w-full px-3.5 py-2 text-left hover:bg-red-50 text-red-700 font-semibold flex items-center gap-2 transition-colors">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Excluir Pedido</span>
+        </button>
+      `;
+
+      bindOrderActionHandlers(menu);
+      menu.querySelectorAll('.menu-cancel-order-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyOrderStageUpdate(btn.dataset.cancelOrderMenu, { cancelled: true }, 'Pedido cancelado.');
+        });
+      });
+      menu.querySelectorAll('button, a').forEach(el => {
+        el.addEventListener('click', () => closeOrderActionsMenu());
+      });
+
+      menu.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+
+      const rect = anchorBtn.getBoundingClientRect();
+      const menuH = menu.offsetHeight || 220;
+      const menuW = menu.offsetWidth || 224;
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const top = spaceBelow >= menuH + 12 ? rect.bottom + 6 : Math.max(8, rect.top - menuH - 6);
+      const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, rect.right - menuW));
+      menu.style.top = `${top}px`;
+      menu.style.left = `${left}px`;
+      state.openActionsMenuOrderId = order.id;
+    }
+
+    function getPagedOrders(filtered) {
+      const total = filtered.length;
+      const pageSize = Math.max(1, parseInt(state.orderPageSize, 10) || 20);
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (state.orderPage > totalPages) state.orderPage = totalPages;
+      if (state.orderPage < 1) state.orderPage = 1;
+      const startIdx = (state.orderPage - 1) * pageSize;
+      const endIdx = Math.min(total, startIdx + pageSize);
+      return {
+        paged: filtered.slice(startIdx, endIdx),
+        total,
+        totalPages,
+        startIdx,
+        endIdx
+      };
+    }
+
     function renderSheetsPreview() {
+      closeOrderActionsMenu();
       populateOrderFilterOptions();
       updateOrderFilterBadge();
 
@@ -5324,15 +5494,31 @@
       });
 
       const filtered = getFilteredOrders();
+      const pageData = getPagedOrders(filtered);
+      const paged = pageData.paged;
       const tbody = document.getElementById('sheets-preview-body');
       const mobileList = document.getElementById('orders-mobile-list');
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Nenhum pedido encontrado nesta etapa/filtro.</td></tr>';
+      // Atualiza barra de paginação
+      const pageInfoEl = document.getElementById('orders-page-info');
+      const pageLabelEl = document.getElementById('orders-page-label');
+      const prevBtn = document.getElementById('orders-page-prev');
+      const nextBtn = document.getElementById('orders-page-next');
+      if (pageInfoEl) {
+        pageInfoEl.textContent = pageData.total === 0
+          ? 'Mostrando 0 de 0 pedidos'
+          : `Mostrando ${pageData.startIdx + 1}–${pageData.endIdx} de ${pageData.total} ${pageData.total === 1 ? 'pedido' : 'pedidos'}`;
+      }
+      if (pageLabelEl) pageLabelEl.textContent = `Página ${state.orderPage} de ${pageData.totalPages}`;
+      if (prevBtn) prevBtn.disabled = state.orderPage <= 1;
+      if (nextBtn) nextBtn.disabled = state.orderPage >= pageData.totalPages;
+
+      if (paged.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-400 text-xs">Nenhum pedido encontrado nesta etapa/filtro.</td></tr>';
         if (mobileList) {
           mobileList.innerHTML = '<div class="py-8 px-4 text-center text-slate-400 text-xs">Nenhum pedido encontrado nesta etapa/filtro.</div>';
         }
-        syncBulkSelectionUI(filtered);
+        syncBulkSelectionUI(paged);
         return;
       }
 
@@ -5357,58 +5543,66 @@
         return '';
       }
 
-      tbody.innerHTML = filtered.map(order => {
+      tbody.innerHTML = paged.map(order => {
         const isSelected = state.selectedOrderIds.has(order.id);
+        let deliveredDate = '';
+        let deliveredTime = '';
+        if (order.delivered && order.deliveredAt) {
+          const d = new Date(order.deliveredAt);
+          if (!isNaN(d.getTime())) {
+            deliveredDate = d.toLocaleDateString('pt-BR');
+            deliveredTime = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          }
+        }
         return `
         <tr class="hover:bg-slate-50/80 ${isSelected ? 'bg-amber-50' : ''} ${order.cancelled ? 'opacity-70 bg-slate-50/50' : ''}">
-          <td class="py-3 pl-4 pr-2 w-10">
+          <td class="py-2.5 pl-3 pr-1.5 w-9">
             <input type="checkbox" data-select-order="${escapeHtml(order.id)}" ${isSelected ? 'checked' : ''}
                    aria-label="Selecionar pedido"
                    class="order-select-chk w-4 h-4 rounded accent-red-700 cursor-pointer align-middle" />
           </td>
-          <td class="py-3 px-4 whitespace-nowrap">
-            ${order.code ? `<span class="block font-mono text-xs font-bold text-red-700">#${escapeHtml(order.code)}</span>` : ''}
-            <span class="text-xs text-slate-500">${escapeHtml(order.timestamp)}</span>
+          <td class="py-2.5 px-2.5 whitespace-nowrap">
+            ${order.code ? `<span class="block font-mono text-[11px] font-bold text-red-700">#${escapeHtml(order.code)}</span>` : ''}
+            <span class="text-[11px] text-slate-500">${escapeHtml(order.timestamp)}</span>
           </td>
-          <td class="py-3 px-4">
-            <p class="font-semibold text-slate-900">
-              ${escapeHtml(order.name)}
-              ${order.nickname ? `<span class="text-xs font-normal text-slate-500">(${escapeHtml(order.nickname)})</span>` : ''}
-            </p>
-            <p class="text-[11px] text-slate-500">${escapeHtml(order.nucleo)} • ${escapeHtml(order.teacher || '-')}</p>
+          <td class="py-2.5 px-2.5">
+            <p class="font-semibold text-slate-900 leading-snug">${escapeHtml(order.name)}</p>
+            ${order.nickname ? `<p class="text-[11px] text-slate-500 leading-tight">(${escapeHtml(order.nickname)})</p>` : ''}
           </td>
-          <td class="py-3 px-4">
-            <p class="font-medium text-slate-800">${escapeHtml(order.productName)}</p>
-            <p class="text-[11px] text-slate-500">Tam.: ${escapeHtml(order.size)} • ${escapeHtml(order.qty)} un.</p>
+          <td class="py-2.5 px-2.5">
+            <p class="font-medium text-slate-800 leading-snug">${escapeHtml(order.nucleo)}</p>
+            <p class="text-[11px] text-slate-500 leading-tight">${escapeHtml(order.teacher || '-')}</p>
           </td>
-          <td class="py-3 px-4 font-extrabold text-slate-900 whitespace-nowrap">${formatBRL(order.total)}</td>
-          <td class="py-3 px-4">
-            <div class="flex flex-col items-start gap-1">
-              ${getStageBadgeHtml(order, true)}
-              ${hasOrderReceipt(order) ? `
-                <button type="button" data-open-receipt-order="${escapeHtml(order.id)}"
-                        class="open-receipt-btn text-[11px] font-semibold text-blue-700 hover:underline">
-                  Ver Comprovante
-                </button>
-              ` : ''}
-            </div>
+          <td class="py-2.5 px-2.5">
+            <p class="font-medium text-slate-800 leading-snug">${escapeHtml(order.productName)}</p>
+            <p class="text-[11px] text-slate-500 leading-tight">Tam.: ${escapeHtml(order.size)} • ${escapeHtml(order.qty)} un.</p>
           </td>
-          <td class="py-3 px-4 text-right whitespace-nowrap">
-            <div class="inline-flex items-center justify-end gap-1.5">
-              ${renderNextStageButton(order, false)}
-              <button type="button" data-detail-order="${escapeHtml(order.id)}"
-                      class="open-detail-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
-                Detalhes
-              </button>
-            </div>
+          <td class="py-2.5 px-2.5 font-extrabold text-slate-900 whitespace-nowrap">${formatBRL(order.total)}</td>
+          <td class="py-2.5 px-2.5 whitespace-nowrap">
+            ${getStageBadgeHtml(order, true)}
+          </td>
+          <td class="py-2.5 px-2.5 whitespace-nowrap">
+            ${order.delivered
+              ? (deliveredDate
+                  ? `<span class="block font-semibold text-purple-700 leading-tight">${escapeHtml(deliveredDate)}</span><span class="block text-[11px] text-slate-500 leading-tight">${escapeHtml(deliveredTime)}</span>`
+                  : '<span class="font-semibold text-purple-700">Entregue</span>')
+              : '<span class="text-slate-400">—</span>'}
+          </td>
+          <td class="py-2.5 pl-2.5 pr-3 text-right whitespace-nowrap">
+            <button type="button" data-actions-order="${escapeHtml(order.id)}"
+                    class="order-actions-toggle px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 inline-flex items-center gap-1 transition-colors">
+              <span>Ações</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
           </td>
         </tr>
       `;
       }).join('');
 
       if (mobileList) {
-        mobileList.innerHTML = filtered.map(order => {
+        mobileList.innerHTML = paged.map(order => {
           const isSelected = state.selectedOrderIds.has(order.id);
+          const deliveredLabel = order.delivered ? (formatShortDateTime(order.deliveredAt) || 'Entregue') : '';
           const stepDone = [
             !order.cancelled,
             !order.cancelled && Boolean(order.paid),
@@ -5459,6 +5653,12 @@
                   <i data-lucide="map-pin" class="w-3.5 h-3.5 text-blue-700 shrink-0 mt-0.5"></i>
                   <span class="break-words">${escapeHtml(order.nucleo)} • ${escapeHtml(order.teacher || '-')}</span>
                 </p>
+                ${deliveredLabel ? `
+                  <p class="flex items-center gap-1.5 text-purple-700 font-semibold">
+                    <i data-lucide="calendar-check-2" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Entregue em: ${escapeHtml(deliveredLabel)}</span>
+                  </p>
+                ` : ''}
               </div>
 
               <div class="grid ${primaryAction && !order.cancelled ? 'grid-cols-2' : (order.cancelled ? 'grid-cols-2' : 'grid-cols-1')} gap-2 pt-1">
@@ -5478,6 +5678,13 @@
 
       bindOrderActionHandlers(tbody);
       bindOrderActionHandlers(mobileList);
+      tbody.querySelectorAll('.order-actions-toggle').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ord = state.orders.find(o => o.id === btn.dataset.actionsOrder);
+          openOrderActionsMenu(ord, btn);
+        });
+      });
       [tbody, mobileList].forEach(rootEl => {
         if (!rootEl) return;
         rootEl.querySelectorAll('.order-select-chk').forEach(chk => {
@@ -5489,7 +5696,7 @@
           });
         });
       });
-      syncBulkSelectionUI(filtered);
+      syncBulkSelectionUI(paged);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -5538,9 +5745,9 @@
     }
 
     function exportCSV() {
-      const header = ['Codigo', 'Data/Hora', 'Nome', 'Apelido', 'WhatsApp', 'Produto', 'Tamanho', 'Quantidade', 'Total (BRL)', 'Nucleo', 'Professor', 'Etapa', 'Solicitado Fornecedor', 'Entregue'];
+      const header = ['Codigo', 'Data/Hora', 'Nome', 'Apelido', 'WhatsApp', 'Produto', 'Tamanho', 'Quantidade', 'Total (BRL)', 'Nucleo', 'Professor', 'Etapa', 'Solicitado Fornecedor', 'Entregue', 'Data Entrega'];
       const rows = getFilteredOrders().map(o => [
-        o.code || '', o.timestamp, o.name, o.nickname || '', o.whatsapp || '', o.productName, o.size, o.qty, o.total.toFixed(2), o.nucleo, o.teacher || '', getOrderStatusLabel(o), o.supplierRequested ? 'Sim' : 'Nao', o.delivered ? 'Sim' : 'Nao'
+        o.code || '', o.timestamp, o.name, o.nickname || '', o.whatsapp || '', o.productName, o.size, o.qty, o.total.toFixed(2), o.nucleo, o.teacher || '', getOrderStatusLabel(o), o.supplierRequested ? 'Sim' : 'Nao', o.delivered ? 'Sim' : 'Nao', o.delivered ? (formatShortDateTime(o.deliveredAt) || 'Entregue') : ''
       ]);
       const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -6483,6 +6690,7 @@
       document.querySelectorAll('.order-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.orderFilter = btn.dataset.orderTab;
+          state.orderPage = 1;
           renderSheetsPreview();
         });
       });
@@ -6496,11 +6704,18 @@
         });
       }
       ['filter-order-nucleo', 'filter-order-professor', 'filter-order-produto', 'filter-order-tamanho'].forEach(id => {
-        document.getElementById(id).addEventListener('change', renderSheetsPreview);
+        document.getElementById(id).addEventListener('change', () => {
+          state.orderPage = 1;
+          renderSheetsPreview();
+        });
       });
-      document.getElementById('filter-order-search').addEventListener('input', renderSheetsPreview);
+      document.getElementById('filter-order-search').addEventListener('input', () => {
+        state.orderPage = 1;
+        renderSheetsPreview();
+      });
       document.getElementById('clear-order-filters-btn').addEventListener('click', () => {
         state.orderFilter = 'todos';
+        state.orderPage = 1;
         document.getElementById('filter-order-nucleo').value = 'todos';
         document.getElementById('filter-order-professor').value = 'todos';
         document.getElementById('filter-order-produto').value = 'todos';
@@ -6509,11 +6724,43 @@
         renderSheetsPreview();
       });
 
+      // Controles de Paginação dos Pedidos
+      document.getElementById('orders-page-size').addEventListener('change', (e) => {
+        state.orderPageSize = parseInt(e.target.value, 10) || 20;
+        state.orderPage = 1;
+        renderSheetsPreview();
+      });
+      document.getElementById('orders-page-prev').addEventListener('click', () => {
+        if (state.orderPage > 1) {
+          state.orderPage -= 1;
+          renderSheetsPreview();
+          document.getElementById('admin-orders-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+      document.getElementById('orders-page-next').addEventListener('click', () => {
+        state.orderPage += 1;
+        renderSheetsPreview();
+        document.getElementById('admin-orders-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // Fechar menu suspenso da coluna Ações ao clicar fora, rolar ou apertar Escape
+      document.addEventListener('click', (e) => {
+        const menu = document.getElementById('order-row-actions-menu');
+        if (!menu || menu.classList.contains('hidden')) return;
+        if (!menu.contains(e.target) && !e.target.closest('.order-actions-toggle')) {
+          closeOrderActionsMenu();
+        }
+      });
+      window.addEventListener('resize', closeOrderActionsMenu);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeOrderActionsMenu();
+      });
+
       // Seleção em Massa e Ações em Lote (Alterar Etapa / Excluir)
       ['orders-select-all-desktop', 'orders-select-all-mobile'].forEach(id => {
         document.getElementById(id).addEventListener('change', (e) => {
           const checked = e.target.checked;
-          const visible = getFilteredOrders();
+          const visible = getPagedOrders(getFilteredOrders()).paged;
           visible.forEach(o => {
             if (checked) state.selectedOrderIds.add(o.id);
             else state.selectedOrderIds.delete(o.id);
