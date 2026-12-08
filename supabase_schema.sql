@@ -568,5 +568,45 @@ VALUES
     'images/produto-corda.jpg',
     ARRAY[]::TEXT[],
     true
+  ),
+  (
+    'pandeiro-oficial',
+    'Pandeiro Oficial Arte e Raça',
+    'acessorios',
+    160.00,
+    'Pandeiro de madeira com platinelas metálicas e pele personalizada com a logo da Associação Arte e Raça.',
+    'images/produto-pandeiro.jpg',
+    ARRAY[]::TEXT[],
+    true
+  ),
+  (
+    'berimbau-artesanal',
+    'Berimbau Artesanal Completo',
+    'acessorios',
+    220.00,
+    'Berimbau tradicional em biriba com cabaça selecionada, arame, baqueta, caxixi trançado e dobrão.',
+    'images/produto-berimbau.jpg',
+    ARRAY[]::TEXT[],
+    true
+  ),
+  (
+    'caneca-oficial',
+    'Caneca Oficial Arte e Raça',
+    'acessorios',
+    40.00,
+    'Caneca de porcelana branca com interior vermelho e estampa oficial do brasão Arte e Raça.',
+    'images/produto-caneca.jpg',
+    ARRAY[]::TEXT[],
+    true
+  ),
+  (
+    'chaveiro-arte-raca',
+    'Chaveiro Oficial Arte e Raça',
+    'acessorios',
+    20.00,
+    'Chaveiro metálico redondo com acabamento resinado e brasão oficial da Associação Arte e Raça.',
+    'images/produto-chaveiro.jpg',
+    ARRAY[]::TEXT[],
+    true
   )
 ON CONFLICT (id) DO NOTHING;
