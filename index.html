@@ -2643,56 +2643,97 @@
       return '';
     }
 
-    function compressImageFile(file, maxWidth = 1000, quality = 0.78) {
+    const IMAGE_PRESETS = {
+      produtos:    { maxWidth: 960,  maxHeight: 720,  quality: 0.82, maxBytes: 400 * 1024 },
+      nucleos:     { maxWidth: 1000, maxHeight: 750,  quality: 0.80, maxBytes: 420 * 1024 },
+      eventos:     { maxWidth: 1000, maxHeight: 1000, quality: 0.82, maxBytes: 450 * 1024 },
+      graduacao:   { maxWidth: 1400, maxHeight: 1400, quality: 0.84, maxBytes: 900 * 1024 },
+      comprovante: { maxWidth: 1400, maxHeight: 1800, quality: 0.82, maxBytes: 1200 * 1024 },
+      geral:       { maxWidth: 1000, maxHeight: 1000, quality: 0.80, maxBytes: 450 * 1024 }
+    };
+
+    function isPdfFile(file) {
+      if (!file) return false;
+      return (file.type || '').toLowerCase() === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+    }
+
+    function loadImageFromFile(file) {
       return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Falha ao ler arquivo'));
-        reader.onload = (ev) => {
-          const dataUrl = ev.target.result;
-          const img = new Image();
-          img.onerror = () => resolve(dataUrl);
-          img.onload = () => {
-            try {
-              const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-              const canvas = document.createElement('canvas');
-              canvas.width = Math.round(img.width * scale);
-              canvas.height = Math.round(img.height * scale);
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL('image/jpeg', quality));
-            } catch (err) {
-              resolve(dataUrl);
-            }
-          };
-          img.src = dataUrl;
+        const objUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(objUrl);
+          resolve(img);
         };
-        reader.readAsDataURL(file);
+        img.onerror = () => {
+          URL.revokeObjectURL(objUrl);
+          reject(new Error('Não foi possível ler a imagem.'));
+        };
+        img.src = objUrl;
       });
     }
 
-    function compressImageToBlob(file, maxWidth = 1000, quality = 0.8) {
+    function canvasToJpegBlob(canvas, quality) {
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality);
+      });
+    }
+
+    async function optimizeImageBlob(file, opts = {}) {
+      const maxWidth = opts.maxWidth || 1000;
+      const maxHeight = opts.maxHeight || maxWidth;
+      const initialQuality = opts.quality || 0.82;
+      const maxBytes = opts.maxBytes || (500 * 1024);
+
+      const img = await loadImageFromFile(file);
+      const natW = img.naturalWidth || img.width;
+      const natH = img.naturalHeight || img.height;
+      let scale = Math.min(1, maxWidth / natW, maxHeight / natH);
+      let quality = initialQuality;
+      let blob = null;
+
+      for (let pass = 0; pass < 4; pass++) {
+        const w = Math.max(1, Math.round(natW * scale));
+        const h = Math.max(1, Math.round(natH * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, w, h);
+
+        let q = quality;
+        blob = await canvasToJpegBlob(canvas, q);
+        while (blob && blob.size > maxBytes && q > 0.52) {
+          q = Math.max(0.50, Number((q - 0.1).toFixed(2)));
+          blob = await canvasToJpegBlob(canvas, q);
+        }
+        if (!blob || blob.size <= maxBytes) break;
+        scale *= 0.82;
+        quality = 0.74;
+      }
+
+      return blob || file;
+    }
+
+    async function compressImageToBlob(file, maxWidth = 1000, quality = 0.8, maxHeight = maxWidth, maxBytes = 500 * 1024) {
+      try {
+        return await optimizeImageBlob(file, { maxWidth, maxHeight, quality, maxBytes });
+      } catch (err) {
+        return file;
+      }
+    }
+
+    async function compressImageFile(file, maxWidth = 1000, quality = 0.78, maxHeight = maxWidth, maxBytes = 450 * 1024) {
+      const blob = await compressImageToBlob(file, maxWidth, quality, maxHeight, maxBytes);
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('Falha ao ler arquivo'));
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onerror = () => resolve(file);
-          img.onload = () => {
-            try {
-              const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-              const canvas = document.createElement('canvas');
-              canvas.width = Math.round(img.width * scale);
-              canvas.height = Math.round(img.height * scale);
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', quality);
-            } catch (err) {
-              resolve(file);
-            }
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+        reader.onload = (ev) => resolve(String(ev.target.result || ''));
+        reader.readAsDataURL(blob);
       });
     }
 
@@ -2928,11 +2969,17 @@
         return true;
       },
 
-      async uploadMediaImage(file, folder = 'geral', maxWidth = 1000, quality = 0.8) {
+      async uploadMediaImage(file, folder = 'geral', maxWidth, quality) {
+        const preset = IMAGE_PRESETS[folder] || IMAGE_PRESETS.geral;
+        const w = maxWidth || preset.maxWidth;
+        const h = preset.maxHeight;
+        const q = quality || preset.quality;
+        const maxB = preset.maxBytes;
+
         if (!USE_SUPABASE) {
-          return compressImageFile(file, maxWidth, quality);
+          return compressImageFile(file, w, q, h, maxB);
         }
-        const blob = await compressImageToBlob(file, maxWidth, quality);
+        const blob = await compressImageToBlob(file, w, q, h, maxB);
         const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
         const { error } = await sb.storage.from('site-media').upload(path, blob, {
           contentType: 'image/jpeg',
@@ -2945,10 +2992,20 @@
 
       async uploadReceipt(file, orderCode) {
         if (!USE_SUPABASE || !file) return '';
-        const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
+        let payload = file;
+        let contentType = file.type || 'application/octet-stream';
+        let cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
+
+        if (!isPdfFile(file)) {
+          const p = IMAGE_PRESETS.comprovante;
+          payload = await compressImageToBlob(file, p.maxWidth, p.quality, p.maxHeight, p.maxBytes);
+          contentType = 'image/jpeg';
+          cleanName = cleanName.replace(/\.[^.]+$/, '') + '.jpg';
+        }
+
         const path = `orders/${orderCode}_${Date.now()}_${cleanName}`;
-        const { error } = await sb.storage.from('comprovantes-pix').upload(path, file, {
-          contentType: file.type || 'application/octet-stream',
+        const { error } = await sb.storage.from('comprovantes-pix').upload(path, payload, {
+          contentType,
           upsert: false
         });
         if (error) throw error;
@@ -6916,17 +6973,28 @@
           updateOrderMobileHint();
           return;
         }
-        if (file.size > MAX_RECEIPT_BYTES) {
+        if (isPdfFile(file) && file.size > MAX_RECEIPT_BYTES) {
           e.target.value = '';
           clearReceiptPreviewUI();
-          statusEl.textContent = 'Arquivo muito grande (máximo 5 MB). Envie uma imagem ou PDF menor.';
+          statusEl.textContent = 'PDF muito grande (máximo 5 MB). Envie um PDF menor ou print da tela.';
           statusEl.className = 'text-xs text-red-600 font-medium mt-1.5';
-          showToast('Comprovante excede o limite de 5 MB.');
+          showToast('PDF excede o limite de 5 MB.');
+          updateOrderMobileHint();
+          return;
+        }
+        if (!isPdfFile(file) && file.size > 25 * 1024 * 1024) {
+          e.target.value = '';
+          clearReceiptPreviewUI();
+          statusEl.textContent = 'Imagem muito grande (máximo 25 MB).';
+          statusEl.className = 'text-xs text-red-600 font-medium mt-1.5';
+          showToast('Imagem excede o limite de 25 MB.');
           updateOrderMobileHint();
           return;
         }
         showReceiptPreviewUI(file);
-        statusEl.textContent = `Arquivo pronto para envio: ${file.name}`;
+        statusEl.textContent = !isPdfFile(file) && file.size > 1500 * 1024
+          ? `Arquivo pronto: ${file.name} (será redimensionado automaticamente no envio).`
+          : `Arquivo pronto para envio: ${file.name}`;
         statusEl.className = 'text-xs text-emerald-700 font-medium mt-1.5';
         updateOrderMobileHint();
       });
@@ -7043,8 +7111,12 @@
           return;
         }
 
-        if (comprovanteFile && comprovanteFile.size > MAX_RECEIPT_BYTES) {
-          showToast('Comprovante excede o limite de 5 MB.');
+        if (comprovanteFile && isPdfFile(comprovanteFile) && comprovanteFile.size > MAX_RECEIPT_BYTES) {
+          showToast('PDF excede o limite de 5 MB.');
+          return;
+        }
+        if (comprovanteFile && !isPdfFile(comprovanteFile) && comprovanteFile.size > 25 * 1024 * 1024) {
+          showToast('Imagem excede o limite de 25 MB.');
           return;
         }
 
