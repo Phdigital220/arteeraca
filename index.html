@@ -2101,21 +2101,22 @@
 
         <!-- Visualização Desktop Enxuta em Tabela (telas >= md) -->
         <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
+          <table class="w-full min-w-[980px] table-fixed text-left border-collapse text-xs">
             <thead>
               <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <th class="py-2.5 pl-3 pr-1.5 w-9">
+                <th class="py-2.5 pl-3 pr-1.5 w-[38px]">
                   <input id="orders-select-all-desktop" type="checkbox" aria-label="Selecionar todos os pedidos visíveis"
                          class="w-4 h-4 rounded accent-red-700 cursor-pointer align-middle" />
                 </th>
-                <th class="py-2.5 px-2.5 font-semibold whitespace-nowrap">Pedido</th>
-                <th class="py-2.5 px-2.5 font-semibold">Aluno</th>
-                <th class="py-2.5 px-2.5 font-semibold">Núcleo / Prof.</th>
-                <th class="py-2.5 px-2.5 font-semibold">Item</th>
-                <th class="py-2.5 px-2.5 font-semibold whitespace-nowrap">Total</th>
-                <th class="py-2.5 px-2.5 font-semibold whitespace-nowrap">Status</th>
-                <th class="py-2.5 px-2.5 font-semibold whitespace-nowrap">Entrega</th>
-                <th class="py-2.5 pl-2.5 pr-3 font-semibold text-right whitespace-nowrap">Ações</th>
+                <th class="py-2.5 px-2 font-semibold whitespace-nowrap w-[88px]">Nº Pedido</th>
+                <th class="py-2.5 px-2 font-semibold whitespace-nowrap w-[96px]">Data Pedido</th>
+                <th class="py-2.5 px-2 font-semibold w-[15%]">Aluno</th>
+                <th class="py-2.5 px-2 font-semibold w-[16%]">Núcleo / Prof.</th>
+                <th class="py-2.5 px-2 font-semibold w-[17%]">Item</th>
+                <th class="py-2.5 px-2 font-semibold whitespace-nowrap w-[88px]">Total</th>
+                <th class="py-2.5 px-2 font-semibold whitespace-nowrap w-[118px]">Status</th>
+                <th class="py-2.5 px-2 font-semibold whitespace-nowrap w-[96px]">Entrega</th>
+                <th class="py-2.5 pl-2 pr-3 font-semibold text-right whitespace-nowrap w-[92px]">Ações</th>
               </tr>
             </thead>
             <tbody id="sheets-preview-body" class="divide-y divide-slate-100">
@@ -5310,11 +5311,28 @@
       });
     }
 
+    function splitDateTimeParts(val) {
+      if (!val) return { date: '', time: '' };
+      const str = String(val).trim();
+      // Formato BR já salvo em timestamp_label: "dd/mm/aaaa HH:mm"
+      const brMatch = str.match(/^(\d{2}\/\d{2}\/\d{4})(?:\s+(\d{2}:\d{2}))?/);
+      if (brMatch) {
+        return { date: brMatch[1], time: brMatch[2] || '' };
+      }
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        return {
+          date: d.toLocaleDateString('pt-BR'),
+          time: d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+        };
+      }
+      return { date: str, time: '' };
+    }
+
     function formatShortDateTime(isoStr) {
-      if (!isoStr) return '';
-      const d = new Date(isoStr);
-      if (isNaN(d.getTime())) return '';
-      return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const parts = splitDateTimeParts(isoStr);
+      if (!parts.date) return '';
+      return parts.time ? `${parts.date} ${parts.time}` : parts.date;
     }
 
     function closeOrderActionsMenu() {
@@ -5514,7 +5532,7 @@
       if (nextBtn) nextBtn.disabled = state.orderPage >= pageData.totalPages;
 
       if (paged.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-400 text-xs">Nenhum pedido encontrado nesta etapa/filtro.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" class="py-8 text-center text-slate-400 text-xs">Nenhum pedido encontrado nesta etapa/filtro.</td></tr>';
         if (mobileList) {
           mobileList.innerHTML = '<div class="py-8 px-4 text-center text-slate-400 text-xs">Nenhum pedido encontrado nesta etapa/filtro.</div>';
         }
@@ -5545,50 +5563,57 @@
 
       tbody.innerHTML = paged.map(order => {
         const isSelected = state.selectedOrderIds.has(order.id);
-        let deliveredDate = '';
-        let deliveredTime = '';
-        if (order.delivered && order.deliveredAt) {
-          const d = new Date(order.deliveredAt);
-          if (!isNaN(d.getTime())) {
-            deliveredDate = d.toLocaleDateString('pt-BR');
-            deliveredTime = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-          }
-        }
+        const orderDt = splitDateTimeParts(order.timestamp);
+        const delivDt = order.delivered ? splitDateTimeParts(order.deliveredAt) : { date: '', time: '' };
+        const fullCode = order.code ? ('#' + order.code) : '—';
+        const fullOrderDt = orderDt.date ? (orderDt.time ? `${orderDt.date} às ${orderDt.time}` : orderDt.date) : '—';
+        const fullStudent = order.nickname ? `${order.name} (${order.nickname})` : order.name;
+        const fullNucleoProf = `${order.nucleo || '-'} • ${order.teacher || '-'}`;
+        const fullItem = `${order.productName} — Tam.: ${order.size} • ${order.qty} un.`;
+        const fullDeliv = order.delivered
+          ? (delivDt.date ? `Entregue em ${delivDt.date}${delivDt.time ? ' às ' + delivDt.time : ''}` : 'Entregue')
+          : 'Ainda não entregue';
+
         return `
         <tr class="hover:bg-slate-50/80 ${isSelected ? 'bg-amber-50' : ''} ${order.cancelled ? 'opacity-70 bg-slate-50/50' : ''}">
-          <td class="py-2.5 pl-3 pr-1.5 w-9">
+          <td class="py-2.5 pl-3 pr-1.5">
             <input type="checkbox" data-select-order="${escapeHtml(order.id)}" ${isSelected ? 'checked' : ''}
                    aria-label="Selecionar pedido"
                    class="order-select-chk w-4 h-4 rounded accent-red-700 cursor-pointer align-middle" />
           </td>
-          <td class="py-2.5 px-2.5 whitespace-nowrap">
-            ${order.code ? `<span class="block font-mono text-[11px] font-bold text-red-700">#${escapeHtml(order.code)}</span>` : ''}
-            <span class="text-[11px] text-slate-500">${escapeHtml(order.timestamp)}</span>
+          <td class="py-2.5 px-2 whitespace-nowrap" title="${escapeHtml(fullCode)}">
+            <span class="block font-mono text-[11px] font-bold text-red-700 truncate">${escapeHtml(fullCode)}</span>
           </td>
-          <td class="py-2.5 px-2.5">
-            <p class="font-semibold text-slate-900 leading-snug">${escapeHtml(order.name)}</p>
-            ${order.nickname ? `<p class="text-[11px] text-slate-500 leading-tight">(${escapeHtml(order.nickname)})</p>` : ''}
+          <td class="py-2.5 px-2 whitespace-nowrap" title="${escapeHtml(fullOrderDt)}">
+            <span class="block font-medium text-slate-800 leading-tight">${escapeHtml(orderDt.date || '—')}</span>
+            ${orderDt.time ? `<span class="block text-[11px] text-slate-500 leading-tight">${escapeHtml(orderDt.time)}</span>` : ''}
           </td>
-          <td class="py-2.5 px-2.5">
-            <p class="font-medium text-slate-800 leading-snug">${escapeHtml(order.nucleo)}</p>
-            <p class="text-[11px] text-slate-500 leading-tight">${escapeHtml(order.teacher || '-')}</p>
+          <td class="py-2.5 px-2" title="${escapeHtml(fullStudent)}">
+            <p class="font-semibold text-slate-900 leading-snug truncate">${escapeHtml(order.name)}</p>
+            ${order.nickname ? `<p class="text-[11px] text-slate-500 leading-tight truncate">(${escapeHtml(order.nickname)})</p>` : ''}
           </td>
-          <td class="py-2.5 px-2.5">
-            <p class="font-medium text-slate-800 leading-snug">${escapeHtml(order.productName)}</p>
-            <p class="text-[11px] text-slate-500 leading-tight">Tam.: ${escapeHtml(order.size)} • ${escapeHtml(order.qty)} un.</p>
+          <td class="py-2.5 px-2" title="${escapeHtml(fullNucleoProf)}">
+            <p class="font-medium text-slate-800 leading-snug truncate">${escapeHtml(order.nucleo)}</p>
+            <p class="text-[11px] text-slate-500 leading-tight truncate">${escapeHtml(order.teacher || '-')}</p>
           </td>
-          <td class="py-2.5 px-2.5 font-extrabold text-slate-900 whitespace-nowrap">${formatBRL(order.total)}</td>
-          <td class="py-2.5 px-2.5 whitespace-nowrap">
+          <td class="py-2.5 px-2" title="${escapeHtml(fullItem)}">
+            <p class="font-medium text-slate-800 leading-snug truncate">${escapeHtml(order.productName)}</p>
+            <p class="text-[11px] text-slate-500 leading-tight truncate">Tam.: ${escapeHtml(order.size)} • ${escapeHtml(order.qty)} un.</p>
+          </td>
+          <td class="py-2.5 px-2 font-extrabold text-slate-900 whitespace-nowrap" title="${escapeHtml(formatBRL(order.total))}">
+            ${formatBRL(order.total)}
+          </td>
+          <td class="py-2.5 px-2 whitespace-nowrap" title="${escapeHtml(getOrderStatusLabel(order))}">
             ${getStageBadgeHtml(order, true)}
           </td>
-          <td class="py-2.5 px-2.5 whitespace-nowrap">
+          <td class="py-2.5 px-2 whitespace-nowrap" title="${escapeHtml(fullDeliv)}">
             ${order.delivered
-              ? (deliveredDate
-                  ? `<span class="block font-semibold text-purple-700 leading-tight">${escapeHtml(deliveredDate)}</span><span class="block text-[11px] text-slate-500 leading-tight">${escapeHtml(deliveredTime)}</span>`
-                  : '<span class="font-semibold text-purple-700">Entregue</span>')
+              ? (delivDt.date
+                  ? `<span class="block font-medium text-purple-700 leading-tight">${escapeHtml(delivDt.date)}</span>${delivDt.time ? `<span class="block text-[11px] text-slate-500 leading-tight">${escapeHtml(delivDt.time)}</span>` : ''}`
+                  : '<span class="font-medium text-purple-700">Entregue</span>')
               : '<span class="text-slate-400">—</span>'}
           </td>
-          <td class="py-2.5 pl-2.5 pr-3 text-right whitespace-nowrap">
+          <td class="py-2.5 pl-2 pr-3 text-right whitespace-nowrap">
             <button type="button" data-actions-order="${escapeHtml(order.id)}"
                     class="order-actions-toggle px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 inline-flex items-center gap-1 transition-colors">
               <span>Ações</span>
