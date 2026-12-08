@@ -1416,10 +1416,10 @@
         </div>
       </div>
 
-      <!-- Admin-only: Formulário de Cadastro de Produto -->
+      <!-- Admin-only: Formulário de Cadastro / Edição de Produto -->
       <div id="product-form-panel" class="hidden mb-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 fade-in">
         <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-          <h2 class="text-lg font-bold text-slate-900">Cadastrar Novo Produto / Uniforme</h2>
+          <h2 id="product-form-title" class="text-lg font-bold text-slate-900">Cadastrar Novo Produto / Uniforme</h2>
           <button id="close-product-form-btn" type="button" class="text-slate-400 hover:text-slate-600">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
@@ -1455,13 +1455,25 @@
             <input id="prod-desc" type="text" required placeholder="Detalhes do tecido, modelo ou graduação..."
                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
           </div>
-          <div>
-            <label for="prod-foto" class="block text-xs font-semibold text-slate-700 mb-1">Foto do Produto (opcional)</label>
-            <input id="prod-foto" type="file" accept="image/*"
-                   class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 cursor-pointer" />
+          <div class="sm:col-span-2 lg:col-span-3 grid sm:grid-cols-2 gap-4 items-center">
+            <div>
+              <label for="prod-foto" id="prod-foto-label" class="block text-xs font-semibold text-slate-700 mb-1">Foto do Produto (opcional)</label>
+              <input id="prod-foto" type="file" accept="image/*"
+                     class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 cursor-pointer" />
+            </div>
+            <div id="prod-current-img-preview-wrap" class="hidden flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <img id="prod-current-img-preview" src="" alt="Foto atual do produto" class="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0" />
+              <div class="min-w-0">
+                <span class="block text-xs font-bold text-slate-800">Foto atual mantida</span>
+                <span class="block text-[11px] text-slate-500">Selecione uma nova imagem ao lado apenas se quiser substituir.</span>
+              </div>
+            </div>
           </div>
-          <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end pt-2">
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold transition-colors">
+          <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-2.5 pt-2">
+            <button id="cancel-product-edit-btn" type="button" class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition-colors">
+              Cancelar
+            </button>
+            <button id="product-form-submit-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-sm font-semibold transition-colors">
               Salvar Produto na Loja
             </button>
           </div>
@@ -1513,21 +1525,21 @@
 
       <!-- Banner Modo Lançamento ADM (visível apenas para ADM de Pedidos) -->
       <div id="order-admin-mode-banner" data-admin-perm="pedidos"
-           class="admin-only hidden mb-5 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 text-white p-4 border border-slate-700 shadow-sm">
+           class="admin-only hidden mb-5 rounded-2xl bg-amber-50 text-slate-900 p-4 border border-amber-200 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-start gap-2.5">
-            <span class="w-8 h-8 rounded-xl bg-yellow-400/20 text-yellow-300 flex items-center justify-center shrink-0 mt-0.5">
+            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
               <i data-lucide="shield-check" class="w-4 h-4"></i>
             </span>
             <div>
-              <p class="text-xs sm:text-sm font-extrabold text-yellow-300">Modo Lançamento ADM ativo</p>
-              <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">
+              <p class="text-xs sm:text-sm font-extrabold text-amber-900">Modo Lançamento ADM ativo</p>
+              <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5">
                 Você pode registrar pedidos para alunos no treino, marcar como <strong>Já Pago</strong> na hora e enviar sem comprovante obrigatório.
               </p>
             </div>
           </div>
-          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 cursor-pointer text-xs font-semibold shrink-0 select-none">
-            <input id="adm-keep-context-chk" type="checkbox" checked class="w-4 h-4 rounded accent-yellow-400" />
+          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-amber-200 text-slate-800 cursor-pointer text-xs font-semibold shrink-0 select-none">
+            <input id="adm-keep-context-chk" type="checkbox" checked class="w-4 h-4 rounded accent-red-700" />
             <span>Manter Núcleo e Professor</span>
           </label>
         </div>
@@ -1686,30 +1698,30 @@
             </div>
 
             <!-- Card Pix Compacto no Mobile (na ordem certa: depois de escolher produto e preencher dados) -->
-            <div class="lg:hidden bg-slate-900 text-white rounded-2xl p-4 border border-slate-800 space-y-3">
+            <div class="lg:hidden bg-slate-50 text-slate-900 rounded-2xl p-4 border border-slate-200 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-yellow-400">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-red-700">
                   <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
                   Dados do Pix
                 </span>
-                <span id="pix-total-mobile-step" class="text-xl font-extrabold text-white">R$ 0,00</span>
+                <span id="pix-total-mobile-step" class="text-xl font-extrabold text-red-700">R$ 0,00</span>
               </div>
-              <p id="pix-item-desc-mobile-step" class="text-xs text-slate-300 border-b border-slate-800 pb-2.5"></p>
+              <p id="pix-item-desc-mobile-step" class="text-xs text-slate-600 border-b border-slate-200 pb-2.5"></p>
               <div>
-                <span class="block text-[11px] text-slate-400 mb-1">Chave Pix (<span id="pix-receiver-text-mobile">Associação de Capoeira Arte e Raça</span>):</span>
-                <div class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2">
-                  <code id="pix-key-text-mobile" class="text-xs text-yellow-300 font-mono break-all">maliciadabahia@live.com</code>
+                <span class="block text-[11px] text-slate-500 mb-1">Chave Pix (<span id="pix-receiver-text-mobile">Associação de Capoeira Arte e Raça</span>):</span>
+                <div class="bg-white border border-slate-200 rounded-xl px-3 py-2">
+                  <code id="pix-key-text-mobile" class="text-xs text-slate-900 font-mono font-semibold break-all">maliciadabahia@live.com</code>
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <button id="copy-pix-btn-mobile" type="button"
-                        class="py-2.5 px-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:scale-95 text-slate-900 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
+                        class="py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-800 active:scale-95 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
                   <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                   Copiar Chave
                 </button>
                 <button id="copy-pix-val-btn-mobile" type="button"
-                        class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white border border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
-                  <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
+                        class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 active:scale-95 text-slate-800 border border-slate-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="banknote" class="w-3.5 h-3.5 text-red-700"></i>
                   Copiar Valor
                 </button>
               </div>
@@ -1810,47 +1822,47 @@
 
         <!-- Coluna Lateral Fixa no Desktop: Resumo + Pix (5 colunas) -->
         <aside class="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 space-y-5">
-          <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-xl border border-slate-800">
+          <div class="bg-white text-slate-900 rounded-2xl p-6 shadow-sm border border-slate-200">
             <div class="flex items-center justify-between mb-4">
-              <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-yellow-400">
+              <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-700">
                 <i data-lucide="wallet" class="w-4 h-4"></i>
                 Resumo & Pagamento Pix
               </span>
-              <span class="text-xs text-slate-400">Sem taxas</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">Sem taxas</span>
             </div>
 
             <!-- Item selecionado (sem imagem: a foto já aparece na Loja) -->
-            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 mb-5">
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 mb-5">
               <div class="min-w-0 flex-1">
-                <span class="block text-[11px] text-slate-400">Item selecionado</span>
-                <span id="pix-item-desc" class="block text-sm font-bold text-white leading-snug break-words">1x Abadá Completo Oficial (Tam. M)</span>
+                <span class="block text-[11px] font-semibold text-slate-500">Item selecionado</span>
+                <span id="pix-item-desc" class="block text-sm font-bold text-slate-900 leading-snug break-words">1x Abadá Completo Oficial (Tam. M)</span>
               </div>
             </div>
 
-            <div class="mb-5 pb-5 border-b border-slate-800 flex items-baseline justify-between gap-2">
-              <span class="text-xs text-slate-400">Valor total do Pix</span>
-              <span id="pix-total" class="text-3xl font-extrabold text-white">R$ 150,00</span>
+            <div class="mb-5 pb-5 border-b border-slate-100 flex items-baseline justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-500">Valor total do Pix</span>
+              <span id="pix-total" class="text-3xl font-extrabold text-red-700">R$ 150,00</span>
             </div>
 
             <div class="mb-4 space-y-2.5">
               <div>
-                <label class="block text-xs text-slate-400 mb-1">Chave Pix (<span id="pix-receiver-text">Associação de Capoeira Arte e Raça</span>):</label>
-                <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-xl p-2.5">
-                  <code id="pix-key-text" class="text-xs sm:text-sm text-yellow-300 font-mono flex-1 truncate">maliciadabahia@live.com</code>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Chave Pix (<span id="pix-receiver-text">Associação de Capoeira Arte e Raça</span>):</label>
+                <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                  <code id="pix-key-text" class="text-xs sm:text-sm text-slate-900 font-mono font-semibold flex-1 truncate">maliciadabahia@live.com</code>
                   <button id="copy-pix-btn" type="button"
-                          class="px-3 py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-900 text-xs font-extrabold shrink-0 transition-colors">
+                          class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-extrabold shrink-0 transition-colors">
                     Copiar
                   </button>
                 </div>
               </div>
               <button id="copy-pix-val-btn" type="button"
-                      class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
-                <i data-lucide="banknote" class="w-3.5 h-3.5 text-yellow-400"></i>
+                      class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="banknote" class="w-3.5 h-3.5 text-red-700"></i>
                 <span>Copiar valor exato para o app do banco</span>
               </button>
             </div>
 
-            <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside pt-2 border-t border-slate-800">
+            <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside pt-3 border-t border-slate-100">
               <li>Escolha o produto e preencha os dados ao lado.</li>
               <li>Copie a chave Pix e pague o valor total no app do banco.</li>
               <li>Anexe o comprovante e clique em <strong>Revisar e Enviar Pedido</strong>.</li>
@@ -3071,6 +3083,20 @@
         return true;
       },
 
+      async updateProduct(p) {
+        if (!USE_SUPABASE) return saveStorage('arte_raca_products_v1', state.products);
+        const { error } = await sb.from('products').update({
+          name: p.name,
+          category: p.category,
+          price: p.price,
+          description: p.description,
+          image: p.image || '',
+          sizes: p.sizes || []
+        }).eq('id', p.id);
+        if (error) { showToast('Erro ao atualizar produto: ' + error.message); return false; }
+        return true;
+      },
+
       async updateProductStock(id, inStock) {
         if (!USE_SUPABASE) return saveStorage('arte_raca_products_v1', state.products);
         const { error } = await sb.from('products').update({ in_stock: inStock }).eq('id', id);
@@ -3173,6 +3199,7 @@
       editingNucleoId: null,
       editingEventId: null,
       editingTeacherId: null,
+      editingProductId: null,
       teachers: loadStorage('arte_raca_teachers_v1', DEFAULT_TEACHERS, false),
       selectedSize: 'M',
       orderFilter: 'todos',
@@ -4093,6 +4120,10 @@
                       class="toggle-stock-btn px-2.5 py-1 rounded-full text-[11px] font-bold shadow transition-colors ${available ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-800 hover:bg-slate-700 text-yellow-300'}">
                 ${available ? 'Em Estoque' : 'Indisponível'}
               </button>
+              <button type="button" data-edit-prod="${safeId}" title="Editar produto"
+                      class="edit-prod-btn w-7 h-7 rounded-full bg-white/95 text-slate-600 hover:text-blue-600 shadow flex items-center justify-center transition-colors">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
               <button type="button" data-del-prod="${safeId}" title="Remover produto"
                       class="del-prod-btn w-7 h-7 rounded-full bg-white/95 text-slate-500 hover:text-red-600 shadow flex items-center justify-center transition-colors">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -4165,6 +4196,37 @@
             renderProducts();
             updateOrderSummary();
             showToast(target.inStock ? `"${target.name}" marcado como Em Estoque.` : `"${target.name}" marcado como Indisponível.`);
+          });
+        });
+
+        grid.querySelectorAll('.edit-prod-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.editProd;
+            const prod = state.products.find(p => p.id === id);
+            if (!prod) return;
+            state.editingProductId = prod.id;
+            document.getElementById('product-form-title').textContent = 'Editar Produto';
+            document.getElementById('product-form-submit-btn').textContent = 'Salvar Alterações';
+            document.getElementById('cancel-product-edit-btn').classList.remove('hidden');
+            document.getElementById('prod-foto-label').textContent = 'Trocar Foto do Produto (opcional)';
+            document.getElementById('prod-nome').value = prod.name || '';
+            document.getElementById('prod-cat').value = prod.category || 'uniformes';
+            document.getElementById('prod-has-size').value = (prod.sizes && prod.sizes.length > 0) ? 'sim' : 'nao';
+            document.getElementById('prod-preco').value = prod.price || '';
+            document.getElementById('prod-desc').value = prod.description || '';
+            document.getElementById('prod-foto').value = '';
+            const prevWrap = document.getElementById('prod-current-img-preview-wrap');
+            const prevImg = document.getElementById('prod-current-img-preview');
+            if (prod.image) {
+              prevImg.src = safeUrl(prod.image, true);
+              prevWrap.classList.remove('hidden');
+            } else {
+              prevImg.src = '';
+              prevWrap.classList.add('hidden');
+            }
+            const panel = document.getElementById('product-form-panel');
+            panel.classList.remove('hidden');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
         });
 
@@ -5689,14 +5751,37 @@
         }
       });
 
-      // Produto form (Admin)
+      // Produto form (Admin — Cadastro e Edição)
+      function resetProductForm() {
+        state.editingProductId = null;
+        document.getElementById('product-form').reset();
+        document.getElementById('product-form-title').textContent = 'Cadastrar Novo Produto / Uniforme';
+        document.getElementById('product-form-submit-btn').textContent = 'Salvar Produto na Loja';
+        document.getElementById('cancel-product-edit-btn').classList.add('hidden');
+        document.getElementById('prod-foto-label').textContent = 'Foto do Produto (opcional)';
+        document.getElementById('prod-current-img-preview-wrap').classList.add('hidden');
+        document.getElementById('prod-current-img-preview').src = '';
+      }
+
       document.getElementById('toggle-product-form-btn').addEventListener('click', () => {
-        document.getElementById('product-form-panel').classList.toggle('hidden');
+        const panel = document.getElementById('product-form-panel');
+        if (!panel.classList.contains('hidden') && !state.editingProductId) {
+          panel.classList.add('hidden');
+          return;
+        }
+        resetProductForm();
+        panel.classList.remove('hidden');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
       document.getElementById('close-product-form-btn').addEventListener('click', () => {
+        resetProductForm();
         document.getElementById('product-form-panel').classList.add('hidden');
       });
-      document.getElementById('product-form').addEventListener('submit', (e) => {
+      document.getElementById('cancel-product-edit-btn').addEventListener('click', () => {
+        resetProductForm();
+        document.getElementById('product-form-panel').classList.add('hidden');
+      });
+      document.getElementById('product-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = document.getElementById('prod-nome').value.trim();
         const category = document.getElementById('prod-cat').value;
@@ -5704,42 +5789,73 @@
         const description = document.getElementById('prod-desc').value.trim();
         const hasSize = document.getElementById('prod-has-size').value === 'sim';
         const fileInput = document.getElementById('prod-foto');
+        const submitBtn = document.getElementById('product-form-submit-btn');
 
         if (!name || isNaN(price) || price <= 0 || !description) {
           showToast('Preencha nome, preço válido e descrição do produto.');
           return;
         }
 
-        const addProductWithImage = async (imgSrc) => {
-          const newProd = {
-            id: 'prod-' + Date.now(),
-            name,
-            category,
-            price,
-            description,
-            image: imgSrc,
-            sizes: hasSize ? ['Infantil', 'P', 'M', 'G', 'GG'] : [],
-            inStock: true
-          };
-          const ok = await db.insertProduct(newProd);
-          if (!ok) return;
-          state.products.push(newProd);
-          if (!USE_SUPABASE) saveStorage('arte_raca_products_v1', state.products);
-          populateProductSelect();
-          renderProducts();
-          updateOrderSummary();
-          e.target.reset();
-          document.getElementById('product-form-panel').classList.add('hidden');
-          showToast('Produto "' + name + '" adicionado à loja!');
-        };
+        const editingId = state.editingProductId;
+        const existing = editingId ? state.products.find(p => p.id === editingId) : null;
 
-        if (fileInput.files && fileInput.files[0]) {
-          db.uploadMediaImage(fileInput.files[0], 'produtos', 1000, 0.8)
-            .then(addProductWithImage)
-            .catch(() => showToast('Erro ao enviar a foto do produto.'));
-        } else {
-          const fallbackImg = state.products[0] ? state.products[0].image : '';
-          addProductWithImage(fallbackImg);
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Salvando...';
+
+        try {
+          let imgSrc = existing ? (existing.image || '') : (state.products[0] ? state.products[0].image : '');
+          if (fileInput.files && fileInput.files[0]) {
+            imgSrc = await db.uploadMediaImage(fileInput.files[0], 'produtos', 1000, 0.8);
+          }
+
+          if (existing) {
+            const updatedProd = {
+              ...existing,
+              name,
+              category,
+              price,
+              description,
+              image: imgSrc,
+              sizes: hasSize ? (existing.sizes && existing.sizes.length > 0 ? existing.sizes : ['Infantil', 'P', 'M', 'G', 'GG']) : []
+            };
+            const ok = await db.updateProduct(updatedProd);
+            if (!ok) return;
+            const idx = state.products.findIndex(p => p.id === existing.id);
+            if (idx >= 0) state.products[idx] = updatedProd;
+            if (!USE_SUPABASE) saveStorage('arte_raca_products_v1', state.products);
+            populateProductSelect();
+            renderProducts();
+            updateOrderSummary();
+            resetProductForm();
+            document.getElementById('product-form-panel').classList.add('hidden');
+            showToast('Produto "' + name + '" atualizado!');
+          } else {
+            const newProd = {
+              id: 'prod-' + Date.now(),
+              name,
+              category,
+              price,
+              description,
+              image: imgSrc,
+              sizes: hasSize ? ['Infantil', 'P', 'M', 'G', 'GG'] : [],
+              inStock: true
+            };
+            const ok = await db.insertProduct(newProd);
+            if (!ok) return;
+            state.products.push(newProd);
+            if (!USE_SUPABASE) saveStorage('arte_raca_products_v1', state.products);
+            populateProductSelect();
+            renderProducts();
+            updateOrderSummary();
+            resetProductForm();
+            document.getElementById('product-form-panel').classList.add('hidden');
+            showToast('Produto "' + name + '" adicionado à loja!');
+          }
+        } catch (err) {
+          showToast('Erro ao enviar a foto do produto.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = state.editingProductId ? 'Salvar Alterações' : 'Salvar Produto na Loja';
         }
       });
 
