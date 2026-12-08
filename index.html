@@ -1998,11 +1998,17 @@
               </button>
             </div>
 
-            <div id="order-extra-filters" class="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div id="order-extra-filters" class="hidden sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
               <div>
                 <label for="filter-order-nucleo" class="block text-[11px] font-semibold text-slate-500 mb-1">Núcleo</label>
                 <select id="filter-order-nucleo" class="w-full px-2.5 py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none">
                   <option value="todos">Todos os núcleos</option>
+                </select>
+              </div>
+              <div>
+                <label for="filter-order-professor" class="block text-[11px] font-semibold text-slate-500 mb-1">Professor(a)</label>
+                <select id="filter-order-professor" class="w-full px-2.5 py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none">
+                  <option value="todos">Todos os professores</option>
                 </select>
               </div>
               <div>
@@ -2032,6 +2038,45 @@
           </div>
         </div>
 
+        <!-- Barra de Ações em Massa (aparece ao selecionar 1+ pedidos) -->
+        <div id="orders-bulk-bar" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div class="flex items-center justify-between lg:justify-start gap-3">
+            <span id="orders-bulk-count" class="text-xs sm:text-sm font-extrabold text-amber-900">0 pedidos selecionados</span>
+            <button id="orders-bulk-clear-btn" type="button" class="text-xs font-semibold text-slate-600 hover:text-red-700 underline transition-colors">
+              Desmarcar todos
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <select id="orders-bulk-status-select" class="px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-red-600 outline-none">
+              <option value="">Alterar etapa em massa...</option>
+              <option value="comprovante">Para Conferir (Aguardando Pix)</option>
+              <option value="pago_fabrica">Pago (Pronto p/ Fornecedor)</option>
+              <option value="fornecedor">Na Fábrica (Solicitado)</option>
+              <option value="entregue">Entregue ao Aluno</option>
+              <option value="cancelado">Cancelado</option>
+            </select>
+            <button id="orders-bulk-apply-status-btn" type="button"
+                    class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+              <span>Aplicar Etapa</span>
+            </button>
+            <button id="orders-bulk-delete-btn" type="button"
+                    class="px-3.5 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Excluir Selecionados</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Selecionar todos no Mobile -->
+        <div class="md:hidden flex items-center justify-between px-4 py-2.5 bg-slate-50 border-b border-slate-200">
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+            <input id="orders-select-all-mobile" type="checkbox" class="w-4 h-4 rounded accent-red-700 cursor-pointer" />
+            <span>Selecionar todos visíveis</span>
+          </label>
+          <span class="text-[11px] text-slate-500">Toque para marcar</span>
+        </div>
+
         <!-- Visualização Mobile em Cards (telas < md) -->
         <div id="orders-mobile-list" class="md:hidden divide-y divide-slate-200 bg-slate-50/40">
           <!-- Populated by JS -->
@@ -2042,6 +2087,10 @@
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <th class="py-3 pl-4 pr-2 w-10">
+                  <input id="orders-select-all-desktop" type="checkbox" aria-label="Selecionar todos os pedidos visíveis"
+                         class="w-4 h-4 rounded accent-red-700 cursor-pointer align-middle" />
+                </th>
                 <th class="py-3 px-4 font-semibold">Pedido / Data</th>
                 <th class="py-3 px-4 font-semibold">Aluno & Núcleo</th>
                 <th class="py-3 px-4 font-semibold">Item</th>
@@ -3261,6 +3310,14 @@
         const { error } = await sb.from('orders').delete().eq('id', id);
         if (error) { showToast('Erro ao excluir pedido: ' + error.message); return false; }
         return true;
+      },
+
+      async bulkDeleteOrders(ids) {
+        if (!ids || ids.length === 0) return true;
+        if (!USE_SUPABASE) return saveStorage('arte_raca_orders_v1', state.orders);
+        const { error } = await sb.from('orders').delete().in('id', ids);
+        if (error) { showToast('Erro ao excluir pedidos em lote: ' + error.message); return false; }
+        return true;
       }
     };
 
@@ -3301,6 +3358,7 @@
       editingTeacherId: null,
       editingProductId: null,
       cart: [],
+      selectedOrderIds: new Set(),
       teachers: loadStorage('arte_raca_teachers_v1', DEFAULT_TEACHERS, false),
       selectedSize: 'M',
       orderFilter: 'todos',
@@ -4791,8 +4849,10 @@
 
     function populateOrderFilterOptions() {
       const nucSel = document.getElementById('filter-order-nucleo');
+      const profSel = document.getElementById('filter-order-professor');
       const prodSel = document.getElementById('filter-order-produto');
       const prevNuc = nucSel.value;
+      const prevProf = profSel ? profSel.value : 'todos';
       const prevProd = prodSel.value;
 
       const nucleoNames = Array.from(new Set([
@@ -4802,6 +4862,16 @@
       nucSel.innerHTML = '<option value="todos">Todos os núcleos</option>' +
         nucleoNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
       if (Array.from(nucSel.options).some(o => o.value === prevNuc)) nucSel.value = prevNuc;
+
+      if (profSel) {
+        const profNames = Array.from(new Set([
+          ...state.teachers.map(t => `${t.name} (${t.graduation})`),
+          ...state.orders.map(o => o.teacher).filter(Boolean)
+        ]));
+        profSel.innerHTML = '<option value="todos">Todos os professores</option>' +
+          profNames.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+        if (Array.from(profSel.options).some(o => o.value === prevProf)) profSel.value = prevProf;
+      }
 
       const prodNames = Array.from(new Set([
         ...state.products.map(p => p.name),
@@ -4814,15 +4884,18 @@
 
     function matchesSecondaryOrderFilters(o) {
       const nucleo = document.getElementById('filter-order-nucleo').value;
+      const profEl = document.getElementById('filter-order-professor');
+      const prof = profEl ? profEl.value : 'todos';
       const prod = document.getElementById('filter-order-produto').value;
       const size = document.getElementById('filter-order-tamanho').value;
       const search = document.getElementById('filter-order-search').value.trim().toLowerCase();
 
       if (nucleo !== 'todos' && o.nucleo !== nucleo) return false;
+      if (prof !== 'todos' && (o.teacher || '') !== prof) return false;
       if (prod !== 'todos' && o.productName !== prod) return false;
       if (size !== 'todos' && o.size !== size) return false;
       if (search) {
-        const hay = `${o.name || ''} ${o.nickname || ''} ${o.code || ''}`.toLowerCase();
+        const hay = `${o.name || ''} ${o.nickname || ''} ${o.code || ''} ${o.teacher || ''}`.toLowerCase();
         if (!hay.includes(search)) return false;
       }
       return true;
@@ -5130,13 +5203,40 @@
     function updateOrderFilterBadge() {
       const badge = document.getElementById('active-order-filters-badge');
       if (!badge) return;
+      const profEl = document.getElementById('filter-order-professor');
       const activeCount = [
         document.getElementById('filter-order-nucleo').value !== 'todos',
+        profEl ? profEl.value !== 'todos' : false,
         document.getElementById('filter-order-produto').value !== 'todos',
         document.getElementById('filter-order-tamanho').value !== 'todos'
       ].filter(Boolean).length;
       badge.textContent = String(activeCount);
       badge.classList.toggle('hidden', activeCount === 0);
+    }
+
+    function syncBulkSelectionUI(filteredList) {
+      const existingIds = new Set(state.orders.map(o => o.id));
+      for (const id of Array.from(state.selectedOrderIds)) {
+        if (!existingIds.has(id)) state.selectedOrderIds.delete(id);
+      }
+
+      const count = state.selectedOrderIds.size;
+      const bulkBar = document.getElementById('orders-bulk-bar');
+      const countEl = document.getElementById('orders-bulk-count');
+      if (bulkBar) bulkBar.classList.toggle('hidden', count === 0);
+      if (countEl) countEl.textContent = count === 1 ? '1 pedido selecionado' : `${count} pedidos selecionados`;
+
+      const list = Array.isArray(filteredList) ? filteredList : getFilteredOrders();
+      const visibleSelected = list.filter(o => state.selectedOrderIds.has(o.id)).length;
+      const allChecked = list.length > 0 && visibleSelected === list.length;
+      const someChecked = visibleSelected > 0 && visibleSelected < list.length;
+
+      ['orders-select-all-desktop', 'orders-select-all-mobile'].forEach(id => {
+        const chk = document.getElementById(id);
+        if (!chk) return;
+        chk.checked = allChecked;
+        chk.indeterminate = someChecked;
+      });
     }
 
     function renderSheetsPreview() {
@@ -5201,10 +5301,11 @@
       const mobileList = document.getElementById('orders-mobile-list');
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Nenhum pedido encontrado nesta etapa/filtro.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Nenhum pedido encontrado nesta etapa/filtro.</td></tr>';
         if (mobileList) {
           mobileList.innerHTML = '<div class="py-8 px-4 text-center text-slate-400 text-xs">Nenhum pedido encontrado nesta etapa/filtro.</div>';
         }
+        syncBulkSelectionUI(filtered);
         return;
       }
 
@@ -5229,8 +5330,15 @@
         return '';
       }
 
-      tbody.innerHTML = filtered.map(order => `
-        <tr class="hover:bg-slate-50/80 ${order.cancelled ? 'opacity-70 bg-slate-50/50' : ''}">
+      tbody.innerHTML = filtered.map(order => {
+        const isSelected = state.selectedOrderIds.has(order.id);
+        return `
+        <tr class="hover:bg-slate-50/80 ${isSelected ? 'bg-amber-50' : ''} ${order.cancelled ? 'opacity-70 bg-slate-50/50' : ''}">
+          <td class="py-3 pl-4 pr-2 w-10">
+            <input type="checkbox" data-select-order="${escapeHtml(order.id)}" ${isSelected ? 'checked' : ''}
+                   aria-label="Selecionar pedido"
+                   class="order-select-chk w-4 h-4 rounded accent-red-700 cursor-pointer align-middle" />
+          </td>
           <td class="py-3 px-4 whitespace-nowrap">
             ${order.code ? `<span class="block font-mono text-xs font-bold text-red-700">#${escapeHtml(order.code)}</span>` : ''}
             <span class="text-xs text-slate-500">${escapeHtml(order.timestamp)}</span>
@@ -5268,10 +5376,12 @@
             </div>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
 
       if (mobileList) {
         mobileList.innerHTML = filtered.map(order => {
+          const isSelected = state.selectedOrderIds.has(order.id);
           const stepDone = [
             !order.cancelled,
             !order.cancelled && Boolean(order.paid),
@@ -5281,16 +5391,21 @@
           const primaryAction = renderNextStageButton(order, true);
 
           return `
-            <article class="p-4 bg-white space-y-3 ${order.cancelled ? 'opacity-75 bg-slate-50/70' : ''}">
+            <article class="p-4 ${isSelected ? 'bg-amber-50' : 'bg-white'} space-y-3 ${order.cancelled ? 'opacity-75 bg-slate-50/70' : ''}">
               <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <p class="text-sm font-bold text-slate-900 leading-snug break-words">
-                    ${escapeHtml(order.name)}
-                    ${order.nickname ? `<span class="text-xs font-medium text-slate-500">(${escapeHtml(order.nickname)})</span>` : ''}
-                  </p>
-                  <p class="text-[11px] text-slate-500 mt-0.5">
-                    ${order.code ? `<span class="font-mono font-bold text-red-700">#${escapeHtml(order.code)}</span> • ` : ''}${escapeHtml(order.timestamp)}
-                  </p>
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <input type="checkbox" data-select-order="${escapeHtml(order.id)}" ${isSelected ? 'checked' : ''}
+                         aria-label="Selecionar pedido"
+                         class="order-select-chk w-4 h-4 mt-0.5 rounded accent-red-700 cursor-pointer shrink-0" />
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-slate-900 leading-snug break-words">
+                      ${escapeHtml(order.name)}
+                      ${order.nickname ? `<span class="text-xs font-medium text-slate-500">(${escapeHtml(order.nickname)})</span>` : ''}
+                    </p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      ${order.code ? `<span class="font-mono font-bold text-red-700">#${escapeHtml(order.code)}</span> • ` : ''}${escapeHtml(order.timestamp)}
+                    </p>
+                  </div>
                 </div>
                 ${getStageBadgeHtml(order, false)}
               </div>
@@ -5336,6 +5451,18 @@
 
       bindOrderActionHandlers(tbody);
       bindOrderActionHandlers(mobileList);
+      [tbody, mobileList].forEach(rootEl => {
+        if (!rootEl) return;
+        rootEl.querySelectorAll('.order-select-chk').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const id = chk.dataset.selectOrder;
+            if (chk.checked) state.selectedOrderIds.add(id);
+            else state.selectedOrderIds.delete(id);
+            renderSheetsPreview();
+          });
+        });
+      });
+      syncBulkSelectionUI(filtered);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -6339,17 +6466,107 @@
           orderExtraFilters.classList.toggle('grid');
         });
       }
-      ['filter-order-nucleo', 'filter-order-produto', 'filter-order-tamanho'].forEach(id => {
+      ['filter-order-nucleo', 'filter-order-professor', 'filter-order-produto', 'filter-order-tamanho'].forEach(id => {
         document.getElementById(id).addEventListener('change', renderSheetsPreview);
       });
       document.getElementById('filter-order-search').addEventListener('input', renderSheetsPreview);
       document.getElementById('clear-order-filters-btn').addEventListener('click', () => {
         state.orderFilter = 'todos';
         document.getElementById('filter-order-nucleo').value = 'todos';
+        document.getElementById('filter-order-professor').value = 'todos';
         document.getElementById('filter-order-produto').value = 'todos';
         document.getElementById('filter-order-tamanho').value = 'todos';
         document.getElementById('filter-order-search').value = '';
         renderSheetsPreview();
+      });
+
+      // Seleção em Massa e Ações em Lote (Alterar Etapa / Excluir)
+      ['orders-select-all-desktop', 'orders-select-all-mobile'].forEach(id => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          const checked = e.target.checked;
+          const visible = getFilteredOrders();
+          visible.forEach(o => {
+            if (checked) state.selectedOrderIds.add(o.id);
+            else state.selectedOrderIds.delete(o.id);
+          });
+          renderSheetsPreview();
+        });
+      });
+
+      document.getElementById('orders-bulk-clear-btn').addEventListener('click', () => {
+        state.selectedOrderIds.clear();
+        renderSheetsPreview();
+      });
+
+      document.getElementById('orders-bulk-apply-status-btn').addEventListener('click', async () => {
+        const ids = Array.from(state.selectedOrderIds);
+        if (ids.length === 0) return;
+        const stage = document.getElementById('orders-bulk-status-select').value;
+        if (!stage) {
+          showToast('Escolha qual etapa deseja aplicar aos pedidos selecionados.');
+          return;
+        }
+        const nowIso = new Date().toISOString();
+        let dbPatch = null;
+        let localUpdate = null;
+        let label = '';
+
+        if (stage === 'comprovante') {
+          dbPatch = { paid: false, supplier_requested: false, supplier_requested_at: null, delivered: false, delivered_at: null, cancelled: false };
+          localUpdate = (o) => { o.paid = false; o.supplierRequested = false; o.supplierRequestedAt = ''; o.delivered = false; o.deliveredAt = ''; o.cancelled = false; };
+          label = 'Para Conferir';
+        } else if (stage === 'pago_fabrica') {
+          dbPatch = { paid: true, supplier_requested: false, supplier_requested_at: null, delivered: false, delivered_at: null, cancelled: false };
+          localUpdate = (o) => { o.paid = true; o.supplierRequested = false; o.supplierRequestedAt = ''; o.delivered = false; o.deliveredAt = ''; o.cancelled = false; };
+          label = 'Pago (P/ Fornecedor)';
+        } else if (stage === 'fornecedor') {
+          dbPatch = { paid: true, supplier_requested: true, supplier_requested_at: nowIso, delivered: false, delivered_at: null, cancelled: false };
+          localUpdate = (o) => { o.paid = true; o.supplierRequested = true; o.supplierRequestedAt = o.supplierRequestedAt || nowIso; o.delivered = false; o.deliveredAt = ''; o.cancelled = false; };
+          label = 'Na Fábrica';
+        } else if (stage === 'entregue') {
+          dbPatch = { paid: true, supplier_requested: true, supplier_requested_at: nowIso, delivered: true, delivered_at: nowIso, cancelled: false };
+          localUpdate = (o) => { o.paid = true; o.supplierRequested = true; o.supplierRequestedAt = o.supplierRequestedAt || nowIso; o.delivered = true; o.deliveredAt = nowIso; o.cancelled = false; };
+          label = 'Entregue';
+        } else if (stage === 'cancelado') {
+          dbPatch = { cancelled: true };
+          localUpdate = (o) => { o.cancelled = true; };
+          label = 'Cancelado';
+        }
+        if (!dbPatch) return;
+
+        const btn = document.getElementById('orders-bulk-apply-status-btn');
+        btn.disabled = true;
+        try {
+          const ok = await db.bulkUpdateOrders(ids, dbPatch);
+          if (!ok) return;
+          const idSet = new Set(ids);
+          state.orders.forEach(o => { if (idSet.has(o.id)) localUpdate(o); });
+          if (!USE_SUPABASE) saveStorage('arte_raca_orders_v1', state.orders);
+          state.selectedOrderIds.clear();
+          document.getElementById('orders-bulk-status-select').value = '';
+          renderSheetsPreview();
+          showToast(`${ids.length} ${ids.length === 1 ? 'pedido atualizado' : 'pedidos atualizados'} para "${label}"!`);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('orders-bulk-delete-btn').addEventListener('click', () => {
+        const ids = Array.from(state.selectedOrderIds);
+        if (ids.length === 0) return;
+        askDeleteConfirmation(
+          `Tem certeza que deseja excluir definitivamente ${ids.length} ${ids.length === 1 ? 'pedido selecionado' : 'pedidos selecionados'}? Esta ação não pode ser desfeita.`,
+          async () => {
+            const ok = await db.bulkDeleteOrders(ids);
+            if (!ok) return;
+            const idSet = new Set(ids);
+            state.orders = state.orders.filter(o => !idSet.has(o.id));
+            state.selectedOrderIds.clear();
+            if (!USE_SUPABASE) saveStorage('arte_raca_orders_v1', state.orders);
+            renderSheetsPreview();
+            showToast(`${ids.length} ${ids.length === 1 ? 'pedido excluído' : 'pedidos excluídos'}.`);
+          }
+        );
       });
 
       // Supplier Export Modal Logic (somente pedidos PAGOS ainda não solicitados + separado por tipo + checkboxes + marcar lote solicitado)
