@@ -2424,25 +2424,39 @@
 
   <!-- Footer -->
   <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-12">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-      <div class="text-center sm:text-left">
-        <p class="text-slate-200 font-semibold">Associação de Capoeira Arte e Raça — "Juntos Somos Mais"</p>
-        <p class="mt-0.5">Fundada em 2007 por Mestre Emílio • Curitiba, Paraná</p>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-6 space-y-6 text-xs">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-5">
+        <div class="flex items-center gap-3 text-center md:text-left">
+          <img src="images/logo.jpg" alt="Brasão Arte e Raça"
+               class="w-10 h-10 rounded-full object-contain bg-white p-0.5 border border-slate-700 shrink-0 hidden sm:block" />
+          <div>
+            <p class="text-slate-100 font-bold text-sm">Associação de Capoeira Arte e Raça — "Juntos Somos Mais"</p>
+            <p class="mt-0.5 text-slate-400">Fundada em 2007 por Mestre Emílio • Curitiba, Paraná</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <button type="button" data-goto="apresentacao" class="hover:text-white transition-colors">Apresentação</button>
+          <button type="button" data-goto="sobre" class="hover:text-white transition-colors">Sobre Nós</button>
+          <button type="button" data-goto="nucleos" class="hover:text-white transition-colors">Núcleos</button>
+          <button type="button" data-goto="eventos" class="hover:text-white transition-colors">Eventos</button>
+          <button type="button" data-goto="graduacao" class="hover:text-white transition-colors">Graduação</button>
+          <button type="button" data-goto="vitrine" class="hover:text-white transition-colors">Loja</button>
+          <button type="button" data-goto="pedido" class="hover:text-white transition-colors">Pedido</button>
+          <a href="https://www.instagram.com/arte_e_raca_oficial/" target="_blank" rel="noopener noreferrer" class="hover:text-pink-400 transition-colors inline-flex items-center gap-1">
+            <i data-lucide="instagram" class="w-3.5 h-3.5"></i> Instagram
+          </a>
+          <button id="open-admin-modal-btn" type="button" class="inline-flex items-center gap-1 text-slate-500 hover:text-yellow-400 transition-colors">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Área do Responsável
+          </button>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center justify-center gap-4">
-        <button type="button" data-goto="apresentacao" class="hover:text-white transition-colors">Apresentação</button>
-        <button type="button" data-goto="sobre" class="hover:text-white transition-colors">Sobre Nós</button>
-        <button type="button" data-goto="nucleos" class="hover:text-white transition-colors">Núcleos</button>
-        <button type="button" data-goto="eventos" class="hover:text-white transition-colors">Eventos</button>
-        <button type="button" data-goto="graduacao" class="hover:text-white transition-colors">Graduação</button>
-        <button type="button" data-goto="vitrine" class="hover:text-white transition-colors">Loja</button>
-        <button type="button" data-goto="pedido" class="hover:text-white transition-colors">Pedido</button>
-        <a href="https://www.instagram.com/arte_e_raca_oficial/" target="_blank" rel="noopener noreferrer" class="hover:text-pink-400 transition-colors inline-flex items-center gap-1">
-          <i data-lucide="instagram" class="w-3.5 h-3.5"></i> Instagram
-        </a>
-        <button id="open-admin-modal-btn" type="button" class="inline-flex items-center gap-1 text-slate-500 hover:text-yellow-400 transition-colors">
-          <i data-lucide="lock" class="w-3.5 h-3.5"></i> Área do Responsável
-        </button>
+
+      <div class="pt-5 border-t border-slate-800/90 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500 text-center sm:text-left">
+        <p>© <span id="footer-year">2026</span> Associação de Capoeira Arte e Raça. Todos os direitos reservados.</p>
+        <p class="inline-flex items-center gap-1.5">
+          <span>Desenvolvido por</span>
+          <span class="font-bold text-slate-300 tracking-wide">PH Digital</span>
+        </p>
       </div>
     </div>
   </footer>
@@ -5543,6 +5557,8 @@
 
     // ==================== INICIALIZAÇÃO ====================
     document.addEventListener('DOMContentLoaded', () => {
+      const footerYearEl = document.getElementById('footer-year');
+      if (footerYearEl) footerYearEl.textContent = String(new Date().getFullYear());
       renderPixConfig();
       renderContactConfig();
       populateProductSelect('uniformes', 'abada-completo');
