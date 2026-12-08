@@ -1623,6 +1623,39 @@
                   <span id="step1-subtotal" class="text-lg sm:text-xl font-extrabold text-red-700">R$ 0,00</span>
                 </div>
               </div>
+
+              <!-- Botão Adicionar ao Carrinho (permite múltiplos produtos/tamanhos no mesmo pedido) -->
+              <div class="pt-1">
+                <button id="add-to-cart-btn" type="button"
+                        class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-all shadow-sm">
+                  <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                  <span>Adicionar ao Carrinho</span>
+                </button>
+                <p class="text-[11px] text-slate-500 text-center mt-1.5">
+                  Quer pedir mais de um produto ou tamanho? Adicione ao carrinho e selecione o próximo item.
+                </p>
+              </div>
+            </div>
+
+            <!-- Carrinho do Pedido (visível quando há 1 ou mais itens adicionados) -->
+            <div id="order-cart-section" class="hidden pt-4 border-t border-slate-200 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="shopping-bag" class="w-4 h-4 text-red-700"></i>
+                  <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">Itens no Carrinho</h3>
+                  <span id="order-cart-count-badge" class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-extrabold">0 itens</span>
+                </div>
+                <button id="clear-cart-btn" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-red-700 underline transition-colors">
+                  Limpar carrinho
+                </button>
+              </div>
+              <div id="order-cart-list" class="space-y-2">
+                <!-- Populated dynamically by JS -->
+              </div>
+              <div class="flex items-center justify-between gap-2 rounded-xl bg-red-50/70 border border-red-200 px-3.5 py-2.5">
+                <span class="text-xs font-bold text-slate-800">Total do Carrinho (Pix único)</span>
+                <span id="order-cart-total" class="text-base sm:text-lg font-extrabold text-red-700">R$ 0,00</span>
+              </div>
             </div>
           </div>
 
@@ -3151,9 +3184,10 @@
         return true;
       },
 
-      async insertOrder(o) {
+      async insertOrders(ordersArr) {
+        if (!Array.isArray(ordersArr) || ordersArr.length === 0) return false;
         if (!USE_SUPABASE) return saveStorage('arte_raca_orders_v1', state.orders);
-        const { error } = await sb.from('orders').insert({
+        const rows = ordersArr.map(o => ({
           id: o.id,
           code: o.code,
           timestamp_label: o.timestamp,
@@ -3176,9 +3210,14 @@
           supplier_requested: Boolean(o.supplierRequested),
           delivered: Boolean(o.delivered),
           cancelled: Boolean(o.cancelled)
-        });
+        }));
+        const { error } = await sb.from('orders').insert(rows);
         if (error) { showToast('Erro ao salvar pedido no banco: ' + error.message); return false; }
         return true;
+      },
+
+      async insertOrder(o) {
+        return this.insertOrders([o]);
       },
 
       async updateOrder(id, patch) {
@@ -3240,6 +3279,7 @@
       editingEventId: null,
       editingTeacherId: null,
       editingProductId: null,
+      cart: [],
       teachers: loadStorage('arte_raca_teachers_v1', DEFAULT_TEACHERS, false),
       selectedSize: 'M',
       orderFilter: 'todos',
@@ -4297,7 +4337,7 @@
           const prodId = btn.dataset.buyId;
           const prod = state.products.find(p => p.id === prodId) || state.products[0];
           const sizeSelect = document.getElementById('size-' + prodId);
-          const chosenSize = sizeSelect ? sizeSelect.value : 'Sem tamanho';
+          const chosenSize = (prod.sizes && prod.sizes.length > 0 && sizeSelect) ? sizeSelect.value : 'Sem tamanho';
 
           state.selectedProductId = prodId;
           state.selectedSize = chosenSize;
@@ -4307,13 +4347,10 @@
             document.getElementById('pedido-tamanho').value = chosenSize;
           }
           populateProductSelect(prod.category, prodId);
-          updateOrderSummary();
-
-          document.getElementById('nav-order-badge').classList.remove('hidden');
-          document.getElementById('mobile-order-badge').classList.remove('hidden');
+          addItemToCart(prod, chosenSize, 1);
 
           navigateTo('pedido');
-          showToast(`${prod ? prod.name : 'Item'} (${chosenSize}) selecionado para pedido!`);
+          showToast(`${prod ? prod.name : 'Item'} adicionado ao carrinho! Você pode adicionar mais itens.`);
         });
       });
 
@@ -4663,24 +4700,205 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function syncOrderNavBadges() {
+      const totalUnits = state.cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+      ['nav-order-badge', 'mobile-order-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (totalUnits > 0) {
+          el.textContent = String(totalUnits);
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function formatOrderItemLine(item) {
+      return item.hasSizes
+        ? `${item.qty}x ${item.product.name} (Tam. ${item.size})`
+        : `${item.qty}x ${item.product.name}`;
+    }
+
+    function addItemToCart(product, size, qty) {
+      if (!product || product.inStock === false) return;
+      const hasSizes = Boolean(product.sizes && product.sizes.length > 0);
+      const normSize = hasSizes ? (size || (product.sizes.includes('M') ? 'M' : product.sizes[0])) : 'Sem tamanho';
+      const addQty = Math.max(1, Math.min(20, parseInt(qty, 10) || 1));
+
+      const existing = state.cart.find(c => c.prodId === product.id && c.size === normSize);
+      if (existing) {
+        existing.qty = Math.min(20, existing.qty + addQty);
+      } else {
+        state.cart.push({
+          key: product.id + '::' + normSize,
+          prodId: product.id,
+          category: product.category,
+          size: normSize,
+          hasSizes,
+          qty: addQty
+        });
+      }
+      renderOrderCart();
+      updateOrderSummary();
+    }
+
+    function getEffectiveOrderItems() {
+      if (state.cart.length > 0) {
+        const resolved = [];
+        state.cart.forEach(item => {
+          const prod = state.products.find(p => p.id === item.prodId && p.inStock !== false);
+          if (!prod) return;
+          const hasSizes = Boolean(prod.sizes && prod.sizes.length > 0);
+          const qty = Math.max(1, Math.min(20, parseInt(item.qty, 10) || 1));
+          resolved.push({
+            key: item.key,
+            prodId: prod.id,
+            category: prod.category,
+            product: prod,
+            size: hasSizes ? item.size : 'Sem tamanho',
+            hasSizes,
+            qty,
+            total: prod.price * qty
+          });
+        });
+        return resolved;
+      }
+
+      const prodId = document.getElementById('pedido-produto').value;
+      const product = state.products.find(p => p.id === prodId && p.inStock !== false);
+      if (!product) return [];
+      const hasSizes = Boolean(product.sizes && product.sizes.length > 0);
+      const size = hasSizes ? document.getElementById('pedido-tamanho').value : 'Sem tamanho';
+      const qtyRaw = parseInt(document.getElementById('pedido-qtd').value, 10);
+      const qty = isNaN(qtyRaw) || qtyRaw < 1 ? 1 : Math.min(20, qtyRaw);
+      return [{
+        key: product.id + '::' + size,
+        prodId: product.id,
+        category: product.category,
+        product,
+        size,
+        hasSizes,
+        qty,
+        total: product.price * qty
+      }];
+    }
+
+    function renderOrderCart() {
+      const section = document.getElementById('order-cart-section');
+      const listEl = document.getElementById('order-cart-list');
+      const badgeEl = document.getElementById('order-cart-count-badge');
+      const totalEl = document.getElementById('order-cart-total');
+      syncOrderNavBadges();
+      if (!section || !listEl) return;
+
+      // Remove itens que ficaram indisponíveis
+      state.cart = state.cart.filter(c => state.products.some(p => p.id === c.prodId && p.inStock !== false));
+
+      if (state.cart.length === 0) {
+        section.classList.add('hidden');
+        listEl.innerHTML = '';
+        syncOrderNavBadges();
+        return;
+      }
+
+      section.classList.remove('hidden');
+      const resolved = getEffectiveOrderItems();
+      const totalUnits = resolved.reduce((s, i) => s + i.qty, 0);
+      const grandTotal = resolved.reduce((s, i) => s + i.total, 0);
+
+      if (badgeEl) badgeEl.textContent = totalUnits === 1 ? '1 item' : `${totalUnits} itens`;
+      if (totalEl) totalEl.textContent = formatBRL(grandTotal);
+
+      listEl.innerHTML = resolved.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="min-w-0 flex-1">
+            <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug break-words">${escapeHtml(item.product.name)}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              ${item.hasSizes ? `Tam. <strong class="text-slate-700">${escapeHtml(item.size)}</strong> • ` : ''}${formatBRL(item.product.price)} un.
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="inline-flex items-center rounded-lg border border-slate-300 bg-white">
+              <button type="button" data-cart-dec="${idx}" aria-label="Diminuir"
+                      class="cart-dec-btn w-7 h-7 text-slate-700 hover:bg-slate-100 font-extrabold text-sm rounded-l-lg">−</button>
+              <span class="w-6 text-center text-xs font-extrabold text-slate-900">${item.qty}</span>
+              <button type="button" data-cart-inc="${idx}" aria-label="Aumentar"
+                      class="cart-inc-btn w-7 h-7 text-slate-700 hover:bg-slate-100 font-extrabold text-sm rounded-r-lg">+</button>
+            </div>
+            <span class="text-xs font-extrabold text-red-700 w-16 text-right hidden sm:inline">${formatBRL(item.total)}</span>
+            <button type="button" data-cart-rem="${idx}" title="Remover item"
+                    class="cart-rem-btn w-7 h-7 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 inline-flex items-center justify-center transition-colors">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('.cart-dec-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.dataset.cartDec, 10);
+          if (!state.cart[i]) return;
+          if (state.cart[i].qty > 1) state.cart[i].qty -= 1;
+          else state.cart.splice(i, 1);
+          renderOrderCart();
+          updateOrderSummary();
+        });
+      });
+      listEl.querySelectorAll('.cart-inc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.dataset.cartInc, 10);
+          if (!state.cart[i]) return;
+          state.cart[i].qty = Math.min(20, state.cart[i].qty + 1);
+          renderOrderCart();
+          updateOrderSummary();
+        });
+      });
+      listEl.querySelectorAll('.cart-rem-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.dataset.cartRem, 10);
+          state.cart.splice(i, 1);
+          renderOrderCart();
+          updateOrderSummary();
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
     function updateOrderSummary() {
       const prodId = document.getElementById('pedido-produto').value;
       const product = state.products.find(p => p.id === prodId && p.inStock !== false);
       const submitBtn = document.getElementById('order-submit-btn');
       const mobileSubmitBtn = document.getElementById('order-mobile-submit-btn');
+      const addCartBtn = document.getElementById('add-to-cart-btn');
       const sizeWrapper = document.getElementById('pedido-tamanho-wrapper');
       const step1Badge = document.getElementById('step1-selected-badge');
       const step1Subtotal = document.getElementById('step1-subtotal');
 
       const totalTargets = ['pix-total', 'pix-total-mobile-step', 'order-mobile-total'];
-      const descTargets = ['pix-item-desc', 'pix-item-desc-mobile-step', 'order-mobile-desc'];
 
-      if (!product) {
+      if (product) {
+        const hasSizes = product.sizes && product.sizes.length > 0;
+        if (sizeWrapper) sizeWrapper.classList.toggle('hidden', !hasSizes);
+        const qtyRaw = parseInt(document.getElementById('pedido-qtd').value, 10);
+        const qty = isNaN(qtyRaw) || qtyRaw < 1 ? 1 : Math.min(20, qtyRaw);
+        if (step1Badge) step1Badge.textContent = product.name;
+        if (step1Subtotal) step1Subtotal.textContent = formatBRL(product.price * qty);
+        if (addCartBtn) addCartBtn.disabled = false;
+      } else {
         if (sizeWrapper) sizeWrapper.classList.add('hidden');
         if (step1Badge) step1Badge.textContent = 'Nenhum item';
         if (step1Subtotal) step1Subtotal.textContent = formatBRL(0);
+        if (addCartBtn) addCartBtn.disabled = true;
+      }
+
+      const items = getEffectiveOrderItems();
+      if (items.length === 0) {
         totalTargets.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = formatBRL(0); });
-        descTargets.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = 'Nenhum produto disponível nesta categoria'; });
+        ['pix-item-desc', 'pix-item-desc-mobile-step', 'order-mobile-desc'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = 'Nenhum produto disponível nesta categoria';
+        });
         if (submitBtn) submitBtn.disabled = true;
         if (mobileSubmitBtn) mobileSubmitBtn.disabled = true;
         updateOrderMobileHint();
@@ -4689,22 +4907,30 @@
 
       if (submitBtn) submitBtn.disabled = false;
       if (mobileSubmitBtn) mobileSubmitBtn.disabled = false;
-      const hasSizes = product.sizes && product.sizes.length > 0;
-      if (sizeWrapper) sizeWrapper.classList.toggle('hidden', !hasSizes);
 
-      const size = hasSizes ? document.getElementById('pedido-tamanho').value : 'Sem tamanho';
-      const qtyRaw = parseInt(document.getElementById('pedido-qtd').value, 10);
-      const qty = isNaN(qtyRaw) || qtyRaw < 1 ? 1 : Math.min(20, qtyRaw);
+      const grandTotal = items.reduce((s, i) => s + i.total, 0);
+      const totalUnits = items.reduce((s, i) => s + i.qty, 0);
+      const singleLine = items.length === 1
+        ? formatOrderItemLine(items[0])
+        : `${totalUnits} itens: ${items.map(formatOrderItemLine).join(' + ')}`;
 
-      const total = product.price * qty;
-      const descText = hasSizes
-        ? `${qty}x ${product.name} (Tam. ${size})`
-        : `${qty}x ${product.name}`;
+      totalTargets.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = formatBRL(grandTotal); });
 
-      if (step1Badge) step1Badge.textContent = product.name;
-      if (step1Subtotal) step1Subtotal.textContent = formatBRL(total);
-      totalTargets.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = formatBRL(total); });
-      descTargets.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = descText; });
+      const pixDescEl = document.getElementById('pix-item-desc');
+      if (pixDescEl) {
+        if (items.length === 1) {
+          pixDescEl.textContent = formatOrderItemLine(items[0]);
+        } else {
+          pixDescEl.innerHTML = items.map(it =>
+            `<span class="block text-xs leading-snug py-0.5">• ${escapeHtml(formatOrderItemLine(it))} <span class="text-slate-500">(${formatBRL(it.total)})</span></span>`
+          ).join('');
+        }
+      }
+      const mobStepDesc = document.getElementById('pix-item-desc-mobile-step');
+      if (mobStepDesc) mobStepDesc.textContent = singleLine;
+      const mobBarDesc = document.getElementById('order-mobile-desc');
+      if (mobBarDesc) mobBarDesc.textContent = singleLine;
+
       updateOrderMobileHint();
     }
 
@@ -5292,14 +5518,12 @@
     }
 
     function copyPixValue() {
-      const prodId = document.getElementById('pedido-produto').value;
-      const product = state.products.find(p => p.id === prodId && p.inStock !== false);
-      if (!product) {
+      const items = getEffectiveOrderItems();
+      if (items.length === 0) {
         showToast('Selecione um produto primeiro.');
         return;
       }
-      const qty = Math.max(1, Math.min(20, parseInt(document.getElementById('pedido-qtd').value, 10) || 1));
-      const total = product.price * qty;
+      const total = items.reduce((s, i) => s + i.total, 0);
       const valStr = total.toFixed(2).replace('.', ',');
       copyToClipboard(valStr, `Valor ${formatBRL(total)} copiado!`, `Valor para o Pix: ${valStr}`);
     }
@@ -6735,6 +6959,30 @@
         showToast(isDark ? 'Tema escuro ativado.' : 'Tema claro ativado.');
       });
 
+      // Botões do Carrinho (Adicionar item / Limpar carrinho)
+      document.getElementById('add-to-cart-btn').addEventListener('click', () => {
+        const prodId = document.getElementById('pedido-produto').value;
+        const product = state.products.find(p => p.id === prodId && p.inStock !== false);
+        if (!product) {
+          showToast('Selecione um produto disponível primeiro.');
+          return;
+        }
+        const hasSizes = Boolean(product.sizes && product.sizes.length > 0);
+        const size = hasSizes ? document.getElementById('pedido-tamanho').value : 'Sem tamanho';
+        const qty = Math.max(1, Math.min(20, parseInt(document.getElementById('pedido-qtd').value, 10) || 1));
+        addItemToCart(product, size, qty);
+        document.getElementById('pedido-qtd').value = 1;
+        updateOrderSummary();
+        showToast(`${qty}x ${product.name}${hasSizes ? ' (Tam. ' + size + ')' : ''} adicionado ao carrinho!`);
+      });
+
+      document.getElementById('clear-cart-btn').addEventListener('click', () => {
+        state.cart = [];
+        renderOrderCart();
+        updateOrderSummary();
+        showToast('Carrinho limpo.');
+      });
+
       let pendingOrderDraft = null;
       const closeConfirmOrderModal = () => {
         document.getElementById('confirm-order-modal').classList.add('hidden');
@@ -6753,15 +7001,14 @@
         const category = document.getElementById('pedido-categoria').value;
         const prodId = document.getElementById('pedido-produto').value;
         const size = document.getElementById('pedido-tamanho').value;
-        const qty = Math.max(1, Math.min(20, parseInt(document.getElementById('pedido-qtd').value, 10) || 1));
         const obsVal = document.getElementById('pedido-obs').value.trim();
         const comprovanteInput = document.getElementById('pedido-comprovante');
         const comprovanteFile = (comprovanteInput && comprovanteInput.files && comprovanteInput.files[0]) ? comprovanteInput.files[0] : null;
         const markPaid = Boolean(isAdm && document.getElementById('adm-mark-paid-chk').checked);
 
-        const product = state.products.find(p => p.id === prodId && p.inStock !== false);
-        if (!product) {
-          showToast('Selecione um produto disponível em estoque.');
+        const items = getEffectiveOrderItems();
+        if (items.length === 0) {
+          showToast('Selecione ou adicione ao menos um produto disponível.');
           document.getElementById('order-step-1').scrollIntoView({ behavior: 'smooth', block: 'start' });
           return;
         }
@@ -6801,8 +7048,9 @@
           return;
         }
 
-        const hasSizes = product.sizes && product.sizes.length > 0;
-        const total = product.price * qty;
+        const total = items.reduce((s, i) => s + i.total, 0);
+        const totalUnits = items.reduce((s, i) => s + i.qty, 0);
+        const first = items[0];
 
         pendingOrderDraft = {
           name,
@@ -6811,12 +7059,12 @@
           nucleo,
           teacher,
           category,
-          prodId,
-          product,
-          size,
-          hasSizes,
-          qty,
+          prodId: prodId || first.prodId,
+          size: size || first.size,
+          hasSizes: first.hasSizes,
+          items,
           total,
+          totalUnits,
           obsVal,
           comprovanteFile,
           markPaid,
@@ -6826,10 +7074,18 @@
         // Preenche e abre o modal de confirmação antes de registrar o pedido
         document.getElementById('conf-name').textContent = nickname ? `${name} (${nickname})` : name;
         document.getElementById('conf-whats').textContent = whatsapp;
-        document.getElementById('conf-prod').textContent = product.name;
-        document.getElementById('conf-size-row').classList.toggle('hidden', !hasSizes);
-        document.getElementById('conf-size').textContent = size;
-        document.getElementById('conf-qty').textContent = qty + ' un.';
+        const confProdEl = document.getElementById('conf-prod');
+        if (items.length === 1) {
+          confProdEl.textContent = first.product.name;
+          document.getElementById('conf-size-row').classList.toggle('hidden', !first.hasSizes);
+          document.getElementById('conf-size').textContent = first.size;
+        } else {
+          confProdEl.innerHTML = items.map(it =>
+            `<span class="block text-xs leading-snug">${escapeHtml(formatOrderItemLine(it))}</span>`
+          ).join('');
+          document.getElementById('conf-size-row').classList.add('hidden');
+        }
+        document.getElementById('conf-qty').textContent = totalUnits + ' un.';
         document.getElementById('conf-nucleo').textContent = nucleo;
         document.getElementById('conf-teacher').textContent = teacher;
         const confReceiptEl = document.getElementById('conf-receipt');
@@ -6877,8 +7133,9 @@
         };
 
         const now = new Date();
+        const nowMs = Date.now();
         const timeStr = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        const orderCode = 'AR-' + String(Date.now()).slice(-5);
+        const orderCode = 'AR-' + String(nowMs).slice(-5);
 
         let receiptPath = '';
         let receiptPreview = '';
@@ -6909,19 +7166,19 @@
           }
         }
 
-        const newOrder = {
-          id: 'ord-' + Date.now(),
+        const newOrders = draft.items.map((item, idx) => ({
+          id: draft.items.length === 1 ? ('ord-' + nowMs) : ('ord-' + nowMs + '-' + (idx + 1)),
           code: orderCode,
           timestamp: timeStr,
           name: draft.name,
           nickname: draft.nickname,
           whatsapp: draft.whatsapp,
-          category: draft.category,
-          productName: draft.product.name,
-          size: draft.hasSizes ? draft.size : 'Sem tamanho',
-          hasSizes: draft.hasSizes,
-          qty: draft.qty,
-          total: draft.total,
+          category: item.category,
+          productName: item.product.name,
+          size: item.hasSizes ? item.size : 'Sem tamanho',
+          hasSizes: item.hasSizes,
+          qty: item.qty,
+          total: item.total,
           nucleo: draft.nucleo,
           teacher: draft.teacher,
           obs: draft.obsVal,
@@ -6935,39 +7192,42 @@
           delivered: false,
           deliveredAt: '',
           cancelled: false
-        };
+        }));
 
         if (USE_SUPABASE) {
-          const ok = await db.insertOrder(newOrder);
+          const ok = await db.insertOrders(newOrders);
           restoreBtns();
           if (!ok) return;
           if (state.isAdmin && hasPerm('pedidos')) {
-            state.orders.unshift(newOrder);
+            for (let i = newOrders.length - 1; i >= 0; i--) {
+              state.orders.unshift(newOrders[i]);
+            }
             renderSheetsPreview();
           }
         } else {
-          state.orders.unshift(newOrder);
+          for (let i = newOrders.length - 1; i >= 0; i--) {
+            state.orders.unshift(newOrders[i]);
+          }
           saveStorage('arte_raca_orders_v1', state.orders);
           renderSheetsPreview();
 
-          // Fallback legado: envio assíncrono para Google Apps Script quando Supabase não está configurado
           const dispatchToSheets = (fileObj) => {
             if (!APPS_SCRIPT_URL) return;
-            const payload = {
-              ...newOrder,
-              status: newOrder.paid ? 'Pago' : 'Aguardando Pix',
-              comprovante: fileObj || null
-            };
-            try {
-              fetch(APPS_SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(payload)
-              }).catch(() => {
-                showToast('Sem conexão: pedido salvo localmente.');
-              });
-            } catch (err) {}
+            newOrders.forEach(ord => {
+              const payload = {
+                ...ord,
+                status: ord.paid ? 'Pago' : 'Aguardando Pix',
+                comprovante: fileObj || null
+              };
+              try {
+                fetch(APPS_SCRIPT_URL, {
+                  method: 'POST',
+                  mode: 'no-cors',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify(payload)
+                }).catch(() => {});
+              } catch (err) {}
+            });
           };
 
           if (draft.comprovanteFile) {
@@ -7000,9 +7260,16 @@
         }
 
         const keepAdmContext = Boolean(draft.isAdm && document.getElementById('adm-keep-context-chk').checked);
+        const firstOrder = newOrders[0];
 
-        state.lastReceipt = newOrder;
+        state.lastReceipt = {
+          ...firstOrder,
+          qty: draft.totalUnits,
+          total: draft.total,
+          items: draft.items
+        };
         pendingOrderDraft = null;
+        state.cart = [];
         closeConfirmOrderModal();
 
         document.getElementById('order-form').reset();
@@ -7023,6 +7290,7 @@
         if (draft.hasSizes) document.getElementById('pedido-tamanho').value = draft.size;
         populateProductSelect(draft.category, draft.prodId);
         document.getElementById('pedido-qtd').value = 1;
+        renderOrderCart();
         updateOrderSummary();
 
         // Populate and open Receipt Modal
@@ -7030,24 +7298,32 @@
         document.getElementById('rec-date').textContent = timeStr;
         document.getElementById('rec-name').textContent = draft.nickname ? `${draft.name} (${draft.nickname})` : draft.name;
         document.getElementById('rec-whats').textContent = draft.whatsapp;
-        document.getElementById('rec-prod').textContent = draft.product.name;
-        document.getElementById('rec-size-row').classList.toggle('hidden', !draft.hasSizes);
-        document.getElementById('rec-size').textContent = draft.size;
-        document.getElementById('rec-qty').textContent = draft.qty + ' un.';
+        const recProdEl = document.getElementById('rec-prod');
+        if (draft.items.length === 1) {
+          recProdEl.textContent = firstOrder.productName;
+          document.getElementById('rec-size-row').classList.toggle('hidden', !firstOrder.hasSizes);
+          document.getElementById('rec-size').textContent = firstOrder.size;
+        } else {
+          recProdEl.innerHTML = draft.items.map(it =>
+            `<span class="block text-xs leading-snug">${escapeHtml(formatOrderItemLine(it))}</span>`
+          ).join('');
+          document.getElementById('rec-size-row').classList.add('hidden');
+        }
+        document.getElementById('rec-qty').textContent = draft.totalUnits + ' un.';
         document.getElementById('rec-nucleo').textContent = draft.nucleo;
         document.getElementById('rec-teacher').textContent = draft.teacher;
-        document.getElementById('rec-total').textContent = formatBRL(newOrder.total);
+        document.getElementById('rec-total').textContent = formatBRL(draft.total);
         const recStatusEl = document.getElementById('rec-status-text');
         if (recStatusEl) {
-          recStatusEl.textContent = newOrder.paid
+          recStatusEl.textContent = firstOrder.paid
             ? 'Status: Pago (confirmado no lançamento ADM).'
-            : (newOrder.receiptPath || newOrder.receiptName)
+            : (firstOrder.receiptPath || firstOrder.receiptName)
               ? 'Status: Comprovante enviado — aguardando conferência.'
               : 'Status: Aguardando pagamento (lançamento ADM).';
         }
         document.getElementById('receipt-modal').classList.remove('hidden');
 
-        showToast(newOrder.paid ? 'Pedido registrado como PAGO!' : 'Pedido registrado! Salve o seu comprovante.');
+        showToast(firstOrder.paid ? 'Pedido registrado como PAGO!' : 'Pedido registrado! Salve o seu comprovante.');
       });
 
       // Receipt Modal Listeners
@@ -7073,9 +7349,34 @@
       document.getElementById('download-receipt-btn').addEventListener('click', () => {
         const r = state.lastReceipt;
         if (!r) return;
+        const receiptStatusCanvas = r.paid
+          ? 'Pago (confirmado no lançamento)'
+          : (r.receiptPath || r.receiptName)
+            ? 'Comprovante enviado — aguardando conferência'
+            : 'Aguardando pagamento';
+
+        const itemRows = (Array.isArray(r.items) && r.items.length > 1)
+          ? r.items.map((it, idx) => [idx === 0 ? 'Itens:' : '', formatOrderItemLine(it)])
+          : [
+              ['Produto:', r.productName],
+              ...(r.hasSizes ? [['Tamanho:', r.size]] : [])
+            ];
+
+        const rows = [
+          ['Data / Hora:', r.timestamp],
+          ['Aluno:', r.name + (r.nickname ? ' (' + r.nickname + ')' : '')],
+          ['WhatsApp:', r.whatsapp],
+          ...itemRows,
+          ['Quantidade:', r.qty + ' un.'],
+          ['Núcleo / Retirada:', r.nucleo],
+          ['Professor(a):', r.teacher || '-'],
+          ['Total (Pix):', formatBRL(r.total)],
+          ['Status:', receiptStatusCanvas]
+        ];
+
         const canvas = document.createElement('canvas');
         canvas.width = 720;
-        canvas.height = 730;
+        canvas.height = Math.max(730, 210 + rows.length * 48 + 70);
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -7090,25 +7391,6 @@
         ctx.font = '18px Inter, sans-serif';
         ctx.fillText('Comprovante de Pedido  •  #' + r.code, 36, 80);
 
-        const receiptStatusCanvas = r.paid
-          ? 'Pago (confirmado no lançamento)'
-          : (r.receiptPath || r.receiptName)
-            ? 'Comprovante enviado — aguardando conferência'
-            : 'Aguardando pagamento';
-
-        const rows = [
-          ['Data / Hora:', r.timestamp],
-          ['Aluno:', r.name + (r.nickname ? ' (' + r.nickname + ')' : '')],
-          ['WhatsApp:', r.whatsapp],
-          ['Produto:', r.productName],
-          ...(r.hasSizes ? [['Tamanho:', r.size]] : []),
-          ['Quantidade:', r.qty + ' un.'],
-          ['Núcleo / Retirada:', r.nucleo],
-          ['Professor(a):', r.teacher || '-'],
-          ['Total (Pix):', formatBRL(r.total)],
-          ['Status:', receiptStatusCanvas]
-        ];
-
         let y = 155;
         rows.forEach(([label, val]) => {
           ctx.fillStyle = '#64748B';
@@ -7116,7 +7398,7 @@
           ctx.fillText(label, 36, y);
           ctx.fillStyle = label === 'Total (Pix):' ? '#B91C1C' : '#0F172A';
           ctx.font = label === 'Total (Pix):' ? 'bold 22px Inter, sans-serif' : '600 18px Inter, sans-serif';
-          ctx.fillText(String(val).slice(0, 40), 240, y);
+          ctx.fillText(String(val).slice(0, 42), 240, y);
           ctx.strokeStyle = '#E2E8F0';
           ctx.beginPath();
           ctx.moveTo(36, y + 16);
@@ -7127,7 +7409,7 @@
 
         ctx.fillStyle = '#94A3B8';
         ctx.font = '15px Inter, sans-serif';
-        ctx.fillText('Juntos Somos Mais  •  Curitiba - Paraná', 36, 695);
+        ctx.fillText('Juntos Somos Mais  •  Curitiba - Paraná', 36, canvas.height - 35);
 
         const link = document.createElement('a');
         link.download = `comprovante_${r.code}.png`;
