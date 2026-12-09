@@ -1961,6 +1961,18 @@
               </div>
             </div>
 
+            <!-- Aceite LGPD (oculto no Modo ADM) -->
+            <div id="order-lgpd-wrap" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="order-lgpd-consent" type="checkbox" required class="mt-0.5 w-4 h-4 rounded border-slate-300 text-red-700 accent-red-700 shrink-0" />
+                <span class="leading-relaxed">
+                  Li e concordo com a
+                  <button type="button" class="open-privacy-modal-trigger font-bold text-red-700 hover:underline">Política de Privacidade (LGPD)</button>
+                  para o processamento deste pedido e conferência do comprovante Pix.
+                </span>
+              </label>
+            </div>
+
             <!-- Botão de Envio no Desktop (no mobile o envio fica sempre visível na barra inferior fixa) -->
             <button id="order-submit-btn" type="submit"
                     class="hidden lg:flex w-full py-3.5 px-6 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md shadow-red-700/20 items-center justify-center gap-2 transition-colors">
@@ -2418,9 +2430,29 @@
         </div>
 
         <div class="pt-2 border-t border-slate-100">
-          <label for="mat-obs" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Observações de Saúde / Emergência (opcional)</label>
-          <textarea id="mat-obs" rows="2" placeholder="Ex.: alergias, asma, restrição médica ou contato alternativo..."
+          <label for="mat-obs" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Observações Gerais (opcional)</label>
+          <textarea id="mat-obs" rows="2" placeholder="Ex.: turno preferido, tamanho de uniforme ou recado ao professor (não informe dados médicos ou sensíveis)..."
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none"></textarea>
+        </div>
+
+        <!-- Consentimento LGPD -->
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3 text-xs text-slate-700">
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input id="mat-lgpd-consent" type="checkbox" required class="mt-0.5 w-4 h-4 rounded border-slate-300 text-red-700 accent-red-700 shrink-0" />
+            <span class="leading-relaxed">
+              Li e concordo com a
+              <button type="button" class="open-privacy-modal-trigger font-bold text-red-700 hover:underline">Política de Privacidade (LGPD)</button>
+              e autorizo o uso destes dados cadastrais exclusivamente para matrícula, contato e organização dos treinos na Associação de Capoeira Arte e Raça.
+            </span>
+          </label>
+          <div id="mat-minor-consent-wrap" class="hidden pt-2.5 border-t border-slate-200">
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input id="mat-minor-consent" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-red-700 accent-red-700 shrink-0" />
+              <span class="leading-relaxed font-medium text-slate-800">
+                <strong>Autorização do Responsável Legal (Art. 14 da LGPD):</strong> Declaro ser pai, mãe ou responsável legal pelo(a) menor e autorizo o cadastro destes dados para participação nas aulas de capoeira.
+              </span>
+            </label>
+          </div>
         </div>
 
         <button id="mat-submit-btn" type="submit"
@@ -2736,7 +2768,7 @@
             </div>
 
             <div>
-              <label for="st-obs" class="block text-xs font-semibold text-slate-700 mb-1">Observações internas (saúde, alergias, etc.)</label>
+              <label for="st-obs" class="block text-xs font-semibold text-slate-700 mb-1">Observações internas (opcional — não informe dados médicos/sensíveis)</label>
               <textarea id="st-obs" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none"></textarea>
             </div>
             <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2 border-t border-slate-100">
@@ -3050,6 +3082,9 @@
           <a href="https://www.instagram.com/arte_e_raca_oficial/" target="_blank" rel="noopener noreferrer" class="hover:text-pink-400 transition-colors inline-flex items-center gap-1">
             <i data-lucide="instagram" class="w-3.5 h-3.5"></i> Instagram
           </a>
+          <button id="open-privacy-modal-btn" type="button" class="open-privacy-modal-trigger hover:text-white transition-colors inline-flex items-center gap-1">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Política de Privacidade (LGPD)
+          </button>
           <button id="open-admin-modal-btn" type="button" class="inline-flex items-center gap-1 text-slate-500 hover:text-yellow-400 transition-colors">
             <i data-lucide="lock" class="w-3.5 h-3.5"></i> Área do Responsável
           </button>
@@ -3065,6 +3100,62 @@
       </div>
     </div>
   </footer>
+
+  <!-- Modal Política de Privacidade (LGPD) -->
+  <div id="privacy-policy-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-red-700 shrink-0"></i>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Política de Privacidade (LGPD)</h2>
+        </div>
+        <button id="close-privacy-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <p>
+          A <strong class="text-slate-900">Associação de Capoeira Arte e Raça</strong> (Curitiba/PR) respeita a sua privacidade e trata os dados pessoais em conformidade com a <strong class="text-slate-900">Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD)</strong>.
+        </p>
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">1. Quais dados coletamos e para quê</h3>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Cadastro de Membros / Matrícula:</strong> nome, apelido, data de nascimento, WhatsApp, núcleo, professor, categoria, graduação e, para menores, nome e WhatsApp do responsável legal — usados exclusivamente para organização das turmas, batizados e comunicação da associação.</li>
+            <li><strong>Pedidos de Uniformes:</strong> nome, apelido, WhatsApp, núcleo, itens escolhidos e comprovante Pix — usados exclusivamente para conferência de pagamento e entrega do pedido.</li>
+            <li><strong>Não coletamos dados sensíveis pelo site:</strong> não solicitamos informações médicas, de saúde ou bancárias (além do comprovante Pix enviado voluntariamente para validação do pedido).</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">2. Crianças e Adolescentes (Art. 14 da LGPD)</h3>
+          <p>
+            O cadastro de alunos menores de 18 anos é realizado exclusivamente mediante ciência e autorização expressa de pai, mãe ou responsável legal, no melhor interesse do(a) aluno(a) para participação nas atividades culturais e esportivas.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">3. Armazenamento e Segurança</h3>
+          <p>
+            Os dados são armazenados em infraestrutura segura em nuvem (Supabase), com controle de acesso por nível de permissão (RLS) restrito aos responsáveis autorizados da associação. Os comprovantes Pix ficam em armazenamento privado e nunca são expostos publicamente. Não vendemos nem compartilhamos dados com terceiros para fins comerciais.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">4. Seus Direitos e Canal de Contato (Art. 18 da LGPD)</h3>
+          <p>
+            A qualquer momento, você (ou o responsável legal) pode solicitar confirmação, acesso, correção ou exclusão dos dados cadastrados entrando em contato com a coordenação da Associação:
+          </p>
+          <p id="privacy-contact-info" class="mt-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 text-xs">
+            E-mail oficial: carregando...
+          </p>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button id="privacy-modal-ok-btn" type="button" class="w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-bold transition-colors">
+          Entendi
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // ==================== CONFIGURAÇÃO SUPABASE & ADMIN ====================
@@ -3456,6 +3547,8 @@
         teacherRole: r.teacher_role || '',
         bio: r.bio || '',
         showPublic: Boolean(r.show_public),
+        lgpdConsent: Boolean(r.lgpd_consent),
+        lgpdConsentAt: r.lgpd_consent_at || '',
         status: r.status || 'pendente',
         createdAt: r.created_at || ''
       };
@@ -4030,6 +4123,8 @@
           teacher_role: s.teacherRole || '',
           bio: s.bio || '',
           show_public: Boolean(s.showPublic),
+          lgpd_consent: Boolean(s.lgpdConsent),
+          lgpd_consent_at: s.lgpdConsentAt || null,
           status: s.status || 'pendente'
         });
         if (error) { showToast('Erro ao salvar cadastro do membro: ' + error.message); return false; }
@@ -5955,6 +6050,10 @@
           : '<i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Pedido Simples • Sem Login';
       }
       if (rememberWrap) rememberWrap.classList.toggle('hidden', isAdm);
+      const orderLgpdWrap = document.getElementById('order-lgpd-wrap');
+      const orderLgpdChk = document.getElementById('order-lgpd-consent');
+      if (orderLgpdWrap) orderLgpdWrap.classList.toggle('hidden', isAdm);
+      if (orderLgpdChk) orderLgpdChk.required = !isAdm;
       if (isAdm) {
         if (clearSavedBtn) clearSavedBtn.classList.add('hidden');
       } else {
@@ -7540,12 +7639,53 @@
         if (el) el.addEventListener('input', (e) => { e.target.value = formatWhatsAppInput(e.target.value); });
       });
 
+      const syncMatriculaMinorConsent = () => {
+        const cat = document.getElementById('mat-categoria').value;
+        const age = calcAgeFromBirth(document.getElementById('mat-nascimento').value);
+        const isMinor = cat === 'Infantil' || (age !== null && age < 18);
+        const wrap = document.getElementById('mat-minor-consent-wrap');
+        const chk = document.getElementById('mat-minor-consent');
+        if (wrap) wrap.classList.toggle('hidden', !isMinor);
+        if (chk) {
+          chk.required = isMinor;
+          if (!isMinor) chk.checked = false;
+        }
+      };
+
       document.getElementById('mat-categoria').addEventListener('change', (e) => {
         populateGraduationSelect('mat-graduacao', e.target.value);
+        syncMatriculaMinorConsent();
       });
+      document.getElementById('mat-nascimento').addEventListener('change', syncMatriculaMinorConsent);
+      syncMatriculaMinorConsent();
+
       document.getElementById('st-categoria').addEventListener('change', (e) => {
         populateGraduationSelect('st-graduacao', e.target.value);
       });
+
+      // Modal Política de Privacidade (LGPD)
+      const openPrivacyModal = () => {
+        const infoEl = document.getElementById('privacy-contact-info');
+        if (infoEl) {
+          const email = (state.contactConfig && state.contactConfig.email) || 'contato@arteeraca.com.br';
+          const whats = (state.contactConfig && state.contactConfig.whatsapp) || '';
+          infoEl.innerHTML = `E-mail: <strong>${escapeHtml(email)}</strong>` +
+            (whats ? ` &nbsp;•&nbsp; WhatsApp: <strong>${escapeHtml(formatWhatsAppInput(whats) || whats)}</strong>` : '');
+        }
+        document.getElementById('privacy-policy-modal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      };
+      const closePrivacyModal = () => {
+        document.getElementById('privacy-policy-modal').classList.add('hidden');
+      };
+      document.querySelectorAll('.open-privacy-modal-trigger').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          openPrivacyModal();
+        });
+      });
+      document.getElementById('close-privacy-modal-btn').addEventListener('click', closePrivacyModal);
+      document.getElementById('privacy-modal-ok-btn').addEventListener('click', closePrivacyModal);
 
       document.getElementById('matricula-form').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -7560,15 +7700,25 @@
         const guardianName = document.getElementById('mat-resp-nome').value.trim();
         const guardianPhone = document.getElementById('mat-resp-tel').value.trim();
         const obs = document.getElementById('mat-obs').value.trim();
+        const lgpdOk = document.getElementById('mat-lgpd-consent').checked;
 
         if (!name || !whatsapp || whatsapp.replace(/\D/g, '').length < 8) {
           showToast('Preencha o nome completo e um WhatsApp válido.');
           return;
         }
+        if (!lgpdOk) {
+          showToast('É necessário aceitar a Política de Privacidade (LGPD) para enviar a ficha.');
+          return;
+        }
         const age = calcAgeFromBirth(birthDate);
-        if ((category === 'Infantil' || (age !== null && age < 18)) && !guardianName) {
+        const isMinor = category === 'Infantil' || (age !== null && age < 18);
+        if (isMinor && !guardianName) {
           showToast('Para alunos menores de 18 anos, informe o nome do responsável legal.');
           document.getElementById('mat-resp-nome').focus();
+          return;
+        }
+        if (isMinor && !document.getElementById('mat-minor-consent').checked) {
+          showToast('Confirme a autorização do responsável legal (Art. 14 da LGPD).');
           return;
         }
 
@@ -7589,6 +7739,8 @@
             graduation,
             startDate: new Date().toISOString().slice(0, 10),
             obs,
+            lgpdConsent: true,
+            lgpdConsentAt: new Date().toISOString(),
             status: 'pendente'
           };
           const ok = await db.insertStudent(newStudent);
