@@ -114,7 +114,7 @@
     html.dark .text-red-700, html.dark .text-red-800 { color: #fca5a5; }
     html.dark .text-red-600 { color: #f87171; }
     html.dark .hover\:text-red-600:hover, html.dark .hover\:text-red-700:hover, html.dark .hover\:text-red-800:hover { color: #fecaca; }
-    html.dark .border-red-200, html.dark .border-red-200\/80, html.dark .border-red-300 { border-color: rgba(248, 113, 113, 0.45); }
+    html.dark .border-red-100, html.dark .border-red-200, html.dark .border-red-200\/80, html.dark .border-red-300 { border-color: rgba(248, 113, 113, 0.45); }
     html.dark .bg-emerald-50, html.dark .bg-emerald-50\/50 { background-color: rgba(16, 185, 129, 0.14); }
     html.dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.22); }
     html.dark .hover\:bg-emerald-50:hover { background-color: rgba(16, 185, 129, 0.20); }
@@ -137,7 +137,8 @@
     html.dark .border-indigo-200, html.dark .border-indigo-200\/80 { border-color: rgba(129, 140, 248, 0.35); }
     html.dark .bg-purple-50, html.dark .bg-purple-100 { background-color: rgba(168, 85, 247, 0.18); }
     html.dark .hover\:bg-purple-50:hover { background-color: rgba(168, 85, 247, 0.24); }
-    html.dark .text-purple-700, html.dark .text-purple-800 { color: #d8b4fe; }
+    html.dark .text-purple-700, html.dark .text-purple-800, html.dark .text-purple-900 { color: #d8b4fe; }
+    html.dark .border-purple-200, html.dark .border-purple-300 { border-color: rgba(192, 132, 252, 0.35); }
     html.dark .bg-amber-50, html.dark .bg-yellow-50 { background-color: rgba(245, 158, 11, 0.14); }
     html.dark .bg-amber-100, html.dark .bg-yellow-100 { background-color: rgba(245, 158, 11, 0.22); }
     html.dark .hover\:bg-amber-50:hover { background-color: rgba(245, 158, 11, 0.20); }
@@ -304,12 +305,13 @@
         <div id="edit-adm-perms-section">
           <p class="text-xs font-semibold text-slate-700 mb-2">Permissões de Acesso:</p>
           <div class="grid grid-cols-2 gap-2 text-xs text-slate-700 p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="nucleos" class="accent-red-700"> Núcleos e Prof.</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="nucleos" class="accent-red-700"> Espaços / Núcleos</label>
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="eventos" class="accent-red-700"> Eventos</label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="graduacao" class="accent-red-700"> Graduação</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="graduacao" class="accent-red-700"> Graduação (Cordas)</label>
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="vitrine" class="accent-red-700"> Loja / Produtos</label>
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="pedidos" class="accent-red-700"> Pedidos & Pix</label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="admins" class="accent-red-700"> Gerenciar ADM</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="alunos" class="accent-red-700"> Membros e Prof.</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="edit-perm" value="admins" class="accent-red-700"> ADM e Contatos</label>
           </div>
         </div>
         <p id="edit-adm-primary-note" class="hidden text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
@@ -344,6 +346,31 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Unsaved Changes / Open Form Navigation Guard Modal -->
+  <div id="unsaved-nav-modal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Sair sem salvar?</h2>
+          <p id="unsaved-nav-message" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+            Você está com uma edição aberta. Se mudar de página agora, as alterações não salvas serão perdidas.
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="unsaved-nav-stay-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition-colors">
+          Continuar Editando
+        </button>
+        <button id="unsaved-nav-leave-btn" type="button" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-bold transition-colors">
+          Descartar e Sair
+        </button>
+      </div>
     </div>
   </div>
 
@@ -625,21 +652,22 @@
         <span id="admin-logged-email" class="text-slate-300 font-medium truncate max-w-full"></span>
       </div>
       <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
-        <button id="admin-goto-config-btn" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-yellow-300 font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
-          <i data-lucide="settings" class="w-3.5 h-3.5 shrink-0"></i>
-          <span class="truncate">Config.</span>
-        </button>
-        <button id="admin-goto-orders-btn" type="button" data-admin-perm="pedidos" class="admin-perm-el px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
-          <i data-lucide="table" class="w-3.5 h-3.5 shrink-0"></i>
+        <button id="admin-goto-orders-btn" type="button" data-admin-nav="admin-pedidos" data-admin-perm="pedidos" class="admin-bar-btn admin-perm-el px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="clipboard-check" class="w-3.5 h-3.5 shrink-0"></i>
           <span class="truncate">Pedidos</span>
         </button>
-        <button id="admin-change-pass-btn" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
-          <i data-lucide="key-round" class="w-3.5 h-3.5 shrink-0"></i>
-          <span class="truncate">Minha Senha</span>
+        <button id="admin-goto-members-btn" type="button" data-admin-nav="admin-alunos" data-admin-perm="alunos" class="admin-bar-btn admin-perm-el px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="users" class="w-3.5 h-3.5 shrink-0"></i>
+          <span class="truncate">Membros</span>
+          <span id="nav-students-pending-badge" class="hidden bg-amber-400 text-slate-900 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">0</span>
         </button>
-        <button id="admin-logout-btn" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition-colors text-center truncate">
-          <span class="sm:hidden">Sair</span>
-          <span class="hidden sm:inline">Sair</span>
+        <button id="admin-goto-config-btn" type="button" data-admin-nav="configuracoes" class="admin-bar-btn px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="settings" class="w-3.5 h-3.5 shrink-0"></i>
+          <span class="truncate">Configurações</span>
+        </button>
+        <button id="admin-logout-btn" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg bg-slate-800 hover:bg-red-700 text-slate-200 hover:text-white font-semibold transition-colors inline-flex items-center justify-center gap-1">
+          <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Sair</span>
         </button>
       </div>
     </div>
@@ -682,17 +710,9 @@
           <button type="button" data-nav="vitrine" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap">
             Loja
           </button>
-          <button type="button" data-nav="configuracoes" class="admin-only hidden nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap flex items-center gap-1.5">
-            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
-            <span>Configurações</span>
-          </button>
           <button type="button" data-nav="pedido" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap flex items-center gap-2">
             <span>Fazer Pedido</span>
             <span id="nav-order-badge" class="hidden bg-yellow-400 text-slate-900 text-xs font-bold px-2 py-0.5 rounded-full">1</span>
-          </button>
-          <button type="button" data-nav="admin-pedidos" data-admin-perm="pedidos" class="nav-btn admin-perm-el hidden px-3 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap flex items-center gap-1.5">
-            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-            <span>Pedidos (ADM)</span>
           </button>
         </nav>
 
@@ -728,17 +748,25 @@
         <button type="button" data-nav="vitrine" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold">
           Loja
         </button>
-        <button type="button" data-nav="configuracoes" class="admin-only hidden nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold">
-          Configurações (ADM)
-        </button>
         <button type="button" data-nav="pedido" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center justify-between">
           <span>Fazer Pedido (Pix)</span>
           <span id="mobile-order-badge" class="hidden bg-yellow-400 text-slate-900 text-xs font-bold px-2 py-0.5 rounded-full">1</span>
         </button>
-        <button type="button" data-nav="admin-pedidos" data-admin-perm="pedidos" class="nav-btn-mobile admin-perm-el hidden w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2">
-          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-          <span>Acompanhar Pedidos (ADM)</span>
-        </button>
+        <div class="admin-only hidden pt-2 mt-2 border-t border-slate-200 space-y-1">
+          <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Área Administrativa</p>
+          <button type="button" data-nav="admin-pedidos" data-admin-perm="pedidos" class="nav-btn-mobile admin-perm-el hidden w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2">
+            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+            <span>Pedidos (ADM)</span>
+          </button>
+          <button type="button" data-nav="admin-alunos" data-admin-perm="alunos" class="nav-btn-mobile admin-perm-el hidden w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i><span>Membros</span></span>
+            <span id="mobile-students-pending-badge" class="hidden bg-amber-400 text-slate-900 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+          </button>
+          <button type="button" data-nav="configuracoes" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span>Configurações</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -1174,6 +1202,18 @@
           </div>
         </div>
 
+        <!-- Equipe de Professores (preenchida automaticamente pelo Cadastro de Membros) -->
+        <div id="sobre-equipe-section" class="hidden space-y-5">
+          <div class="text-center max-w-2xl mx-auto">
+            <span class="text-xs font-bold uppercase tracking-wider text-red-700">Quem Conduz os Treinos</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Nossa Equipe de Professores</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Estagiários, monitores, instrutores, professores e mestres que levam a capoeira Arte e Raça adiante nos núcleos.
+            </p>
+          </div>
+          <div id="sobre-equipe-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+        </div>
+
         <!-- Acompanhe e Participe -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -1224,7 +1264,7 @@
       </div>
 
       <!-- Admin-only: Formulário de Cadastro de Núcleo -->
-      <div id="nucleo-form-panel" class="hidden mb-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 fade-in">
+      <div id="nucleo-form-panel" class="hidden mb-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-8 fade-in">
         <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
           <h2 id="nucleo-form-title" class="text-lg font-bold text-slate-900">Cadastrar Novo Espaço / Núcleo</h2>
           <button id="close-nucleo-form-btn" type="button" class="text-slate-400 hover:text-slate-600">
@@ -1239,27 +1279,57 @@
           </div>
           <div>
             <label for="nuc-prof" class="block text-xs font-semibold text-slate-700 mb-1">Professor(a) Responsável *</label>
-            <input id="nuc-prof" type="text" required placeholder="Ex.: Prof. Chorão / Mestra Gaivota"
-                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+            <select id="nuc-prof" required
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none">
+              <option value="">Selecione o professor...</option>
+            </select>
           </div>
           <div>
             <label for="nuc-whats" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp de Contato *</label>
-            <input id="nuc-whats" type="tel" required placeholder="(41) 99999-9999"
+            <input id="nuc-whats" type="tel" required maxlength="15" inputmode="numeric" placeholder="(41) 99999-9999"
+                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+          </div>
+
+          <div>
+            <label for="nuc-rua" class="block text-xs font-semibold text-slate-700 mb-1">Rua e Número *</label>
+            <input id="nuc-rua" type="text" required placeholder="Ex.: Rua Francisco José Lobo, 320"
                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
           </div>
           <div>
-            <label for="nuc-endereco" class="block text-xs font-semibold text-slate-700 mb-1">Endereço Completo *</label>
-            <input id="nuc-endereco" type="text" required placeholder="Rua..., Bairro, Curitiba - PR"
+            <label for="nuc-bairro" class="block text-xs font-semibold text-slate-700 mb-1">Bairro *</label>
+            <input id="nuc-bairro" type="text" required placeholder="Ex.: Sítio Cercado"
                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
           </div>
+          <div>
+            <label for="nuc-cidade" class="block text-xs font-semibold text-slate-700 mb-1">Cidade / UF *</label>
+            <input id="nuc-cidade" type="text" required placeholder="Ex.: Curitiba - PR" value="Curitiba - PR"
+                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+          </div>
+
+          <!-- Dias e Horários Padronizados -->
+          <div class="sm:col-span-2 lg:col-span-3 rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-slate-800 uppercase tracking-wide">Dias e Horários de Treino *</p>
+                <p class="text-[11px] text-slate-500">Selecione os dias da semana e o horário para manter o padrão exibido no site.</p>
+              </div>
+              <button id="add-nuc-schedule-row-btn" type="button"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Adicionar outro horário / turma
+              </button>
+            </div>
+            <div id="nuc-schedule-rows" class="space-y-2.5"></div>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 text-xs">
+              <span class="font-semibold text-slate-500">Prévia no site:</span>
+              <span id="nuc-schedule-preview" class="font-semibold text-slate-800">Selecione pelo menos um dia e o horário de treino.</span>
+            </div>
+            <input id="nuc-horarios" type="hidden" />
+          </div>
+
           <div>
             <label for="nuc-maps" class="block text-xs font-semibold text-slate-700 mb-1">Link do Google Maps (opcional)</label>
             <input id="nuc-maps" type="url" placeholder="https://maps.google.com/..."
-                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
-          </div>
-          <div>
-            <label for="nuc-horarios" class="block text-xs font-semibold text-slate-700 mb-1">Dias e Horários *</label>
-            <input id="nuc-horarios" type="text" required placeholder="Seg, Qua e Sex • 19h às 20h30"
                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
           </div>
           <div>
@@ -1267,13 +1337,14 @@
             <input id="nuc-insta" type="text" placeholder="https://instagram.com/..."
                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
           </div>
-          <div class="sm:col-span-2">
-            <label for="nuc-fotos" class="block text-xs font-semibold text-slate-700 mb-1">Fotos do Núcleo (selecione uma ou várias)</label>
+          <div>
+            <label for="nuc-fotos" class="block text-xs font-semibold text-slate-700 mb-1">Fotos do Núcleo (padrão 4:3 — até 3 fotos)</label>
             <input id="nuc-fotos" type="file" accept="image/*" multiple
                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 cursor-pointer" />
+            <div id="nuc-fotos-preview" class="hidden mt-2 flex flex-wrap items-center gap-2"></div>
           </div>
           <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-3 pt-2">
-            <button id="nucleo-form-submit-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold transition-colors">
+            <button id="nucleo-form-submit-btn" type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold transition-colors">
               Salvar Núcleo na Lista
             </button>
           </div>
@@ -1283,6 +1354,55 @@
       <!-- Lista de Núcleos -->
       <div id="nucleos-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         <!-- Populated by JS -->
+      </div>
+
+      <!-- Modal de Recorte / Enquadramento 4:3 para Fotos de Núcleos -->
+      <div id="nucleo-crop-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Enquadrar Foto do Espaço (4:3)</h2>
+              <p id="nucleo-crop-step-label" class="text-xs text-slate-500">Foto 1 de 1 • Padrão 960×720</p>
+            </div>
+            <button id="nucleo-crop-close-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="nucleo-crop-mode-fit" type="button" class="px-3 py-2.5 sm:py-2 rounded-xl text-xs font-bold border transition-colors bg-red-700 text-white border-red-700">
+              Encaixar Inteira (sem cortar)
+            </button>
+            <button id="nucleo-crop-mode-cover" type="button" class="px-3 py-2.5 sm:py-2 rounded-xl text-xs font-bold border transition-colors bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+              Recortar / Preencher (arraste)
+            </button>
+          </div>
+
+          <div class="relative rounded-xl overflow-hidden bg-slate-900 border border-slate-200">
+            <canvas id="nucleo-crop-canvas" width="960" height="720" class="w-full aspect-[4/3] block select-none touch-none"></canvas>
+          </div>
+
+          <div id="nucleo-crop-zoom-controls" class="hidden flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+            <span class="text-xs font-semibold text-slate-600 shrink-0">Zoom</span>
+            <input id="nucleo-crop-zoom" type="range" min="1" max="2.5" step="0.02" value="1" class="flex-1 accent-red-700 cursor-pointer" />
+            <button id="nucleo-crop-reset-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors">
+              Centralizar
+            </button>
+          </div>
+
+          <p id="nucleo-crop-hint" class="text-[11px] text-slate-500">
+            Ideal para cartazes, flyers e logos: mantém a imagem 100% inteira com fundo desfocado no padrão 4:3.
+          </p>
+
+          <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <button id="nucleo-crop-cancel-btn" type="button" class="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition-colors">
+              Cancelar
+            </button>
+            <button id="nucleo-crop-confirm-btn" type="button" class="px-5 py-2.5 sm:py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-bold transition-colors">
+              Usar Foto Enquadrada
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1354,6 +1474,22 @@
             </button>
           </div>
         </form>
+      </div>
+
+      <!-- Abas: Próximos Eventos vs Eventos Realizados -->
+      <div class="flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap gap-2 mb-6" role="tablist" aria-label="Filtrar eventos por data">
+        <button type="button" data-event-tab="proximos" class="event-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-2 border transition-colors">
+          <span>Próximos Eventos</span>
+          <span id="ev-tab-cnt-proximos" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-100 text-red-800">0</span>
+        </button>
+        <button type="button" data-event-tab="passados" class="event-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-2 border transition-colors">
+          <span>Eventos Realizados</span>
+          <span id="ev-tab-cnt-passados" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700">0</span>
+        </button>
+        <button type="button" data-event-tab="todos" class="event-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-2 border transition-colors">
+          <span>Todos</span>
+          <span id="ev-tab-cnt-todos" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700">0</span>
+        </button>
       </div>
 
       <!-- Lista de Eventos -->
@@ -2162,6 +2298,460 @@
     </section>
 
 
+    <!-- ==================== PÁGINA OCULTA (LINK DIRETO #matricula): FICHA DE CADASTRO DE ALUNO ==================== -->
+    <section id="view-matricula" class="hidden fade-in max-w-3xl mx-auto px-3 sm:px-6 py-6 sm:py-10">
+      <div class="mb-6">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-700">
+          <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+          Cadastro Oficial • Sem Login
+        </span>
+        <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Ficha de Cadastro de Aluno</h1>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Preencha os dados abaixo para registrar o aluno na Associação de Capoeira Arte e Raça. Após o envio, o professor responsável fará a aprovação.
+        </p>
+      </div>
+
+      <!-- Card de Sucesso após envio da Ficha -->
+      <div id="matricula-success-card" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-sm p-6 sm:p-8 text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 inline-flex items-center justify-center mx-auto">
+          <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+        </div>
+        <div>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900">Cadastro enviado com sucesso!</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5 max-w-md mx-auto">
+            Os dados de <strong id="matricula-success-name" class="text-slate-900"></strong> foram recebidos e estão aguardando aprovação do professor no painel da associação.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
+          <button id="matricula-new-btn" type="button"
+                  class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-bold transition-colors">
+            Cadastrar Outro Aluno
+          </button>
+          <button id="matricula-go-home-btn" type="button"
+                  class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition-colors">
+            Ir para o Site
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulário Público da Ficha de Cadastro -->
+      <form id="matricula-form" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-7 space-y-5">
+        <div class="space-y-4">
+          <h2 class="text-sm font-extrabold text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-red-700 text-white text-[11px] font-extrabold inline-flex items-center justify-center">1</span>
+            Dados Pessoais do Aluno
+          </h2>
+          <div class="grid sm:grid-cols-2 gap-3.5 sm:gap-4">
+            <div>
+              <label for="mat-nome" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Nome Completo *</label>
+              <input id="mat-nome" type="text" required autocomplete="name" placeholder="Ex.: João Pedro Silva"
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label for="mat-apelido" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Apelido na Capoeira</label>
+              <input id="mat-apelido" type="text" placeholder="Se ainda não tiver, deixe em branco"
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label for="mat-nascimento" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Data de Nascimento *</label>
+              <input id="mat-nascimento" type="date" required
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label for="mat-whatsapp" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">WhatsApp *</label>
+              <input id="mat-whatsapp" type="tel" inputmode="tel" required placeholder="(41) 99999-9999"
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4 pt-2 border-t border-slate-100">
+          <h2 class="text-sm font-extrabold text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-[11px] font-extrabold inline-flex items-center justify-center">2</span>
+            Na Capoeira (Núcleo e Graduação)
+          </h2>
+          <div class="grid sm:grid-cols-2 gap-3.5 sm:gap-4">
+            <div>
+              <label for="mat-nucleo" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Núcleo onde treina *</label>
+              <select id="mat-nucleo" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none"></select>
+            </div>
+            <div>
+              <label for="mat-professor" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Professor(a) Responsável *</label>
+              <select id="mat-professor" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none"></select>
+            </div>
+            <div>
+              <label for="mat-categoria" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Categoria *</label>
+              <select id="mat-categoria" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                <option value="Adulto">Adulto</option>
+                <option value="Infantil">Infantil / Juvenil</option>
+              </select>
+            </div>
+            <div>
+              <label for="mat-graduacao" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Corda / Graduação Atual</label>
+              <select id="mat-graduacao" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                <option value="Sem corda (Iniciante)">Sem corda (Iniciante)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="mat-guardian-box" class="space-y-3 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold inline-flex items-center justify-center">3</span>
+              Responsável Legal
+            </h2>
+            <span id="mat-guardian-hint" class="text-[11px] font-semibold text-slate-500">Obrigatório para menores de 18 anos</span>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3.5 sm:gap-4">
+            <div>
+              <label for="mat-resp-nome" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Nome do Pai / Mãe / Responsável</label>
+              <input id="mat-resp-nome" type="text" placeholder="Ex.: Maria Silva"
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label for="mat-resp-tel" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">WhatsApp do Responsável</label>
+              <input id="mat-resp-tel" type="tel" inputmode="tel" placeholder="(41) 99999-9999"
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+          <label for="mat-obs" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Observações de Saúde / Emergência (opcional)</label>
+          <textarea id="mat-obs" rows="2" placeholder="Ex.: alergias, asma, restrição médica ou contato alternativo..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none"></textarea>
+        </div>
+
+        <button id="mat-submit-btn" type="submit"
+                class="w-full py-3.5 px-6 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white font-bold text-sm shadow-md shadow-red-700/20 flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Enviar Ficha de Cadastro</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== PÁGINA (ADM): GESTÃO DE MEMBROS (ALUNOS & PROFESSORES) ==================== -->
+    <section id="view-admin-alunos" class="hidden fade-in max-w-6xl mx-auto px-3 sm:px-6 py-6 sm:py-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 sm:mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-red-700">Área do Responsável • Gestão Unificada</span>
+          <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Cadastro de Membros</h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Gerencie alunos e professores em um só lugar. Quem for marcado como <strong>Professor / Estagiário</strong> aparece automaticamente nos núcleos e formulários.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
+          <button id="copy-matricula-link-btn" type="button" class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="link" class="w-4 h-4 shrink-0"></i>
+            <span>Copiar Link de Cadastro</span>
+          </button>
+          <button id="add-student-btn" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm">
+            <i data-lucide="user-plus" class="w-4 h-4 shrink-0"></i>
+            <span>Novo Membro</span>
+          </button>
+          <button id="export-students-csv-btn" type="button" class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+            <span>Exportar CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Banner de migração de professores antigos (exibido só se houver professores ainda fora de Membros) -->
+      <div id="legacy-teachers-sync-banner" class="hidden mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm text-amber-900">
+          <p class="font-bold">Professores antigos encontrados para unificar</p>
+          <p id="legacy-teachers-sync-text" class="text-xs text-amber-800 mt-0.5">Importe os professores já cadastrados para a lista unificada de Membros com 1 clique.</p>
+        </div>
+        <button id="sync-legacy-teachers-btn" type="button" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 transition-colors">
+          Importar Professores para Membros
+        </button>
+      </div>
+
+      <!-- 4 Cards de Resumo -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-5">
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-emerald-200/80 shadow-sm">
+          <span class="block text-[11px] text-emerald-700 font-bold uppercase tracking-wide">Membros Ativos</span>
+          <span id="stat-students-active" class="block text-xl sm:text-2xl font-extrabold text-emerald-800 mt-1">0</span>
+          <span id="stat-students-split" class="block text-[10px] text-slate-500 mt-0.5">0 infantil • 0 adulto</span>
+        </div>
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-purple-200 shadow-sm">
+          <span class="block text-[11px] text-purple-700 font-bold uppercase tracking-wide">Professores / Estag.</span>
+          <span id="stat-students-teachers" class="block text-xl sm:text-2xl font-extrabold text-purple-800 mt-1">0</span>
+          <span class="block text-[10px] text-slate-500 mt-0.5">Ativos dando aulas</span>
+        </div>
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-amber-200 shadow-sm">
+          <span class="block text-[11px] text-amber-700 font-bold uppercase tracking-wide">Pendentes</span>
+          <span id="stat-students-pending" class="block text-xl sm:text-2xl font-extrabold text-amber-800 mt-1">0</span>
+          <span class="block text-[10px] text-slate-500 mt-0.5">Enviados pelo link</span>
+        </div>
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <span class="block text-[11px] text-slate-600 font-bold uppercase tracking-wide">Total Cadastrados</span>
+          <span id="stat-students-total" class="block text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0</span>
+          <span id="stat-students-inactive-note" class="block text-[10px] text-slate-500 mt-0.5">0 inativos</span>
+        </div>
+      </div>
+
+      <!-- Painel Principal de Membros -->
+      <div id="admin-students-panel" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3.5">
+          <!-- Abas Rápidas -->
+          <div class="flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap gap-1.5" role="tablist" aria-label="Filtrar membros">
+            <button type="button" data-student-tab="ativo" class="student-tab-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors">
+              <span>Todos Ativos</span>
+              <span id="stab-cnt-ativo" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">0</span>
+            </button>
+            <button type="button" data-student-tab="alunos" class="student-tab-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors">
+              <span>Alunos</span>
+              <span id="stab-cnt-alunos" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800">0</span>
+            </button>
+            <button type="button" data-student-tab="professores" class="student-tab-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors">
+              <span>Professores</span>
+              <span id="stab-cnt-professores" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-800">0</span>
+            </button>
+            <button type="button" data-student-tab="pendente" class="student-tab-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors">
+              <span>Pendentes (Link)</span>
+              <span id="stab-cnt-pendente" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">0</span>
+            </button>
+            <button type="button" data-student-tab="inativo" class="student-tab-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors">
+              <span>Inativos</span>
+              <span id="stab-cnt-inativo" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700">0</span>
+            </button>
+            <button type="button" data-student-tab="todos" class="student-tab-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors">
+              <span>Todos</span>
+              <span id="stab-cnt-todos" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700">0</span>
+            </button>
+          </div>
+
+          <!-- Busca + Filtros -->
+          <div class="space-y-2.5">
+            <input id="filter-student-search" type="text" placeholder="Buscar por nome, apelido, cargo, responsável ou WhatsApp..."
+                   class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50/70 focus:bg-white outline-none" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div>
+                <label for="filter-student-nucleo" class="block text-[11px] font-semibold text-slate-500 mb-1">Núcleo</label>
+                <select id="filter-student-nucleo" class="w-full px-2.5 py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white outline-none">
+                  <option value="todos">Todos os núcleos</option>
+                </select>
+              </div>
+              <div>
+                <label for="filter-student-professor" class="block text-[11px] font-semibold text-slate-500 mb-1">Professor(a)</label>
+                <select id="filter-student-professor" class="w-full px-2.5 py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white outline-none">
+                  <option value="todos">Todos os professores</option>
+                </select>
+              </div>
+              <div>
+                <label for="filter-student-categoria" class="block text-[11px] font-semibold text-slate-500 mb-1">Categoria</label>
+                <select id="filter-student-categoria" class="w-full px-2.5 py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white outline-none">
+                  <option value="todos">Todas as categorias</option>
+                  <option value="Infantil">Infantil / Juvenil</option>
+                  <option value="Adulto">Adulto</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <button id="clear-student-filters-btn" type="button" class="w-full py-2 px-3 rounded-xl sm:rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+                  Limpar Filtros
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Cards -->
+        <div id="students-mobile-list" class="md:hidden divide-y divide-slate-200 bg-slate-50/40"></div>
+
+        <!-- Desktop Table -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full min-w-[940px] table-fixed text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-semibold w-[22%]">Membro</th>
+                <th class="py-2.5 px-2.5 font-semibold w-[12%]">Cargo / Ensino</th>
+                <th class="py-2.5 px-2.5 font-semibold w-[15%]">Contato / Resp.</th>
+                <th class="py-2.5 px-2.5 font-semibold w-[16%]">Núcleo / Prof.</th>
+                <th class="py-2.5 px-2.5 font-semibold w-[16%]">Corda / Categoria</th>
+                <th class="py-2.5 px-2.5 font-semibold w-[9%]">Status</th>
+                <th class="py-2.5 px-3 font-semibold text-right w-[10%]">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="students-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <!-- Paginação Membros -->
+        <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <span id="students-page-info" class="text-slate-600 font-medium">Mostrando 0 de 0 membros</span>
+          <div class="flex items-center justify-between sm:justify-end gap-2">
+            <button id="students-page-prev" type="button"
+                    class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 disabled:opacity-45 disabled:cursor-not-allowed border border-slate-300 text-slate-700 font-semibold inline-flex items-center gap-1 transition-colors">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i><span>Anterior</span>
+            </button>
+            <span id="students-page-label" class="font-bold text-slate-700 px-1.5 whitespace-nowrap">Página 1 de 1</span>
+            <button id="students-page-next" type="button"
+                    class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 disabled:opacity-45 disabled:cursor-not-allowed border border-slate-300 text-slate-700 font-semibold inline-flex items-center gap-1 transition-colors">
+              <span>Próxima</span><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Cadastrar / Editar Membro (ADM) -->
+      <div id="student-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[94vh] overflow-y-auto">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <h2 id="student-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900">Cadastrar Novo Membro</h2>
+            <button id="close-student-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <form id="student-admin-form" class="space-y-4 text-xs sm:text-sm">
+            <!-- Foto do Membro -->
+            <div class="flex flex-wrap items-center gap-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="w-16 h-16 rounded-full bg-slate-200 border border-slate-300 overflow-hidden flex items-center justify-center shrink-0">
+                <img id="st-foto-preview" src="" alt="Foto do membro" class="hidden w-full h-full object-cover" />
+                <i id="st-foto-placeholder" data-lucide="user" class="w-7 h-7 text-slate-400"></i>
+              </div>
+              <div class="flex-1 min-w-[200px]">
+                <label for="st-foto" class="block text-xs font-semibold text-slate-700 mb-1">Foto do Membro (opcional)</label>
+                <input id="st-foto" type="file" accept="image/*"
+                       class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 cursor-pointer" />
+                <button id="st-foto-remove-btn" type="button" class="hidden mt-1.5 text-[11px] font-semibold text-red-600 hover:text-red-700">
+                  Remover foto atual
+                </button>
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="st-nome" class="block text-xs font-semibold text-slate-700 mb-1">Nome Completo *</label>
+                <input id="st-nome" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="st-apelido" class="block text-xs font-semibold text-slate-700 mb-1">Apelido na Capoeira</label>
+                <input id="st-apelido" type="text" placeholder="Ex.: Mestre Emílio, Chorão..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="st-nascimento" class="block text-xs font-semibold text-slate-700 mb-1">Data de Nascimento</label>
+                <input id="st-nascimento" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="st-whatsapp" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp *</label>
+                <input id="st-whatsapp" type="tel" inputmode="tel" maxlength="15" required placeholder="(41) 99999-9999" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="st-email" class="block text-xs font-semibold text-slate-700 mb-1">E-mail (opcional)</label>
+                <input id="st-email" type="email" placeholder="email@exemplo.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="st-instagram" class="block text-xs font-semibold text-slate-700 mb-1">Instagram (opcional)</label>
+                <input id="st-instagram" type="text" placeholder="@usuario ou link" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="st-nucleo" class="block text-xs font-semibold text-slate-700 mb-1">Núcleo *</label>
+                <select id="st-nucleo" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none"></select>
+              </div>
+              <div>
+                <label for="st-professor" class="block text-xs font-semibold text-slate-700 mb-1">Professor(a) Responsável</label>
+                <select id="st-professor" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none"></select>
+              </div>
+              <div>
+                <label for="st-categoria" class="block text-xs font-semibold text-slate-700 mb-1">Categoria *</label>
+                <select id="st-categoria" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                  <option value="Adulto">Adulto</option>
+                  <option value="Infantil">Infantil / Juvenil</option>
+                </select>
+              </div>
+              <div>
+                <label for="st-graduacao" class="block text-xs font-semibold text-slate-700 mb-1">Corda / Graduação</label>
+                <select id="st-graduacao" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                  <option value="Sem corda (Iniciante)">Sem corda (Iniciante)</option>
+                </select>
+              </div>
+              <div>
+                <label for="st-resp-nome" class="block text-xs font-semibold text-slate-700 mb-1">Responsável (se menor)</label>
+                <input id="st-resp-nome" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="st-resp-tel" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp do Responsável</label>
+                <input id="st-resp-tel" type="tel" inputmode="tel" maxlength="15" placeholder="(41) 99999-9999" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="st-inicio" class="block text-xs font-semibold text-slate-700 mb-1">Data de Início</label>
+                <input id="st-inicio" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="st-status" class="block text-xs font-semibold text-slate-700 mb-1">Status *</label>
+                <select id="st-status" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                  <option value="ativo">Ativo</option>
+                  <option value="pendente">Pendente</option>
+                  <option value="inativo">Inativo</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Seção Professor / Estagiário (a partir do 1º Estágio) -->
+            <div class="rounded-xl bg-purple-50 border border-purple-200 p-4 space-y-3">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="st-is-teacher" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-purple-300 text-purple-700 focus:ring-purple-600" />
+                <span>
+                  <span class="block text-xs sm:text-sm font-bold text-purple-900">Atua dando aulas (Professor / Estagiário / Instrutor / Mestre)</span>
+                  <span class="block text-[11px] text-purple-700">Membros ativos com esta opção marcada aparecem automaticamente na lista de professores, nos núcleos e formulários.</span>
+                </span>
+              </label>
+
+              <div id="st-teacher-fields" class="hidden pt-2 border-t border-purple-200 space-y-3">
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="st-teacher-role" class="block text-xs font-semibold text-slate-700 mb-1">Cargo / Estágio de Ensino *</label>
+                    <select id="st-teacher-role" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                      <option value="1º Estágio">1º Estágio</option>
+                      <option value="2º Estágio">2º Estágio</option>
+                      <option value="3º Estágio">3º Estágio</option>
+                      <option value="Monitor">Monitor</option>
+                      <option value="Monitora">Monitora</option>
+                      <option value="Instrutor">Instrutor</option>
+                      <option value="Instrutora">Instrutora</option>
+                      <option value="Formado">Formado</option>
+                      <option value="Formada">Formada</option>
+                      <option value="Professor">Professor</option>
+                      <option value="Professora">Professora</option>
+                      <option value="Contramestre">Contramestre</option>
+                      <option value="Contramestra">Contramestra</option>
+                      <option value="Mestre">Mestre</option>
+                      <option value="Mestra">Mestra</option>
+                    </select>
+                  </div>
+                  <div class="flex items-end pb-1">
+                    <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                      <input id="st-show-public" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-red-700 focus:ring-red-600" />
+                      <span>Exibir na página "Sobre Nós" (Nossa Equipe)</span>
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <label for="st-bio" class="block text-xs font-semibold text-slate-700 mb-1">Mini Bio / Apresentação (opcional)</label>
+                  <textarea id="st-bio" rows="2" placeholder="Breve história na capoeira, turmas que acompanha..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="st-obs" class="block text-xs font-semibold text-slate-700 mb-1">Observações internas (saúde, alergias, etc.)</label>
+              <textarea id="st-obs" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none"></textarea>
+            </div>
+            <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <button id="cancel-student-modal-btn" type="button" class="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition-colors">
+                Cancelar
+              </button>
+              <button id="student-modal-submit-btn" type="submit" class="px-5 py-2.5 sm:py-2 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-xs sm:text-sm font-bold transition-colors">
+                Salvar Membro
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== PÁGINA 7: CONFIGURAÇÕES (ADMIN — POR CATEGORIA) ==================== -->
     <section id="view-configuracoes" class="hidden fade-in max-w-6xl mx-auto px-3 sm:px-6 py-6 sm:py-12">
       <div class="mb-5 sm:mb-7">
@@ -2184,7 +2774,7 @@
           <i data-lucide="contact" class="w-4 h-4 shrink-0"></i>
           <span>Contatos do Site</span>
         </button>
-        <button type="button" data-cfg-tab="teachers" data-admin-perm="nucleos"
+        <button type="button" data-cfg-tab="teachers" data-admin-perm="alunos"
                 class="cfg-tab-btn admin-perm-el px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center sm:justify-start gap-2 transition-colors border">
           <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
           <span>Professores</span>
@@ -2262,60 +2852,33 @@
         </div>
       </div>
 
-      <!-- CATEGORIA 2: PROFESSORES DOS NÚCLEOS -->
+      <!-- CATEGORIA 2: PROFESSORES DOS NÚCLEOS (UNIFICADO COM MEMBROS) -->
       <div id="cfg-panel-teachers" class="cfg-panel hidden fade-in">
         <div class="grid lg:grid-cols-12 gap-6 items-start">
-          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-            <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
-              <div class="flex items-center gap-2 text-slate-900 font-bold text-base sm:text-lg">
-                <i data-lucide="user-check" class="w-5 h-5 text-red-700"></i>
-                <span id="teacher-form-title">Cadastrar Professor</span>
-              </div>
-              <button id="cancel-teacher-edit-btn" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800">
-                Cancelar edição
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex items-center gap-2 text-slate-900 font-bold text-base sm:text-lg pb-3 border-b border-slate-100">
+              <i data-lucide="user-check" class="w-5 h-5 text-red-700"></i>
+              <span>Cadastro Unificado em Membros</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              O cadastro de professores agora é integrado ao <strong>Cadastro de Membros</strong>. Qualquer membro ativo (a partir do <strong>1º Estágio</strong>) marcado como professor aparece automaticamente aqui, nos núcleos e nos formulários do site.
+            </p>
+            <div class="space-y-2">
+              <button id="goto-members-teachers-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>Ver Professores em Membros</span>
+              </button>
+              <button id="add-teacher-from-cfg-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>+ Cadastrar Novo Professor / Estagiário</span>
               </button>
             </div>
-
-            <form id="teacher-form" class="space-y-3">
-              <div>
-                <label for="prof-nome" class="block text-xs font-semibold text-slate-700 mb-1">Nome / Apelido *</label>
-                <input id="prof-nome" type="text" required placeholder="Ex.: Mestre Emílio / Prof. Chorão"
-                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none" />
-              </div>
-              <div>
-                <label for="prof-graduacao" class="block text-xs font-semibold text-slate-700 mb-1">Graduação *</label>
-                <select id="prof-graduacao" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none">
-                  <option value="Mestre">Mestre</option>
-                  <option value="Mestra">Mestra</option>
-                  <option value="Contramestre">Contramestre</option>
-                  <option value="Professor">Professor</option>
-                  <option value="Professora">Professora</option>
-                  <option value="Monitor">Monitor</option>
-                  <option value="Formado">Formado</option>
-                  <option value="Estagiário">Estagiário</option>
-                  <option value="Graduado">Graduado</option>
-                </select>
-              </div>
-              <div>
-                <label for="prof-telefone" class="block text-xs font-semibold text-slate-700 mb-1">Telefone / WhatsApp *</label>
-                <input id="prof-telefone" type="tel" required placeholder="(41) 99999-9999"
-                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none" />
-              </div>
-              <div>
-                <label for="prof-nucleo" class="block text-xs font-semibold text-slate-700 mb-1">Núcleo Vinculado</label>
-                <input id="prof-nucleo" type="text" placeholder="Ex.: Sítio Cercado"
-                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none" />
-              </div>
-              <button id="teacher-form-submit-btn" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-bold transition-colors">
-                Cadastrar Professor
-              </button>
-            </form>
           </div>
 
           <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-1">Professores Cadastrados</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-1">Professores & Estagiários Ativos</h2>
             <p class="text-xs text-slate-500 mb-4 pb-3 border-b border-slate-100">
-              Estes professores aparecem como opção para os alunos no formulário de pedido.
+              Estes nomes aparecem automaticamente nos espaços/núcleos, ficha de matrícula e pedidos de uniforme.
             </p>
             <div id="teachers-list" class="space-y-2.5">
               <!-- Populated by JS -->
@@ -2361,12 +2924,13 @@
               <div>
                 <p class="text-xs font-semibold text-slate-700 mb-2">Permissões de acesso:</p>
                 <div class="grid grid-cols-2 gap-2 text-xs text-slate-700 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="nucleos" checked class="accent-red-700"> Núcleos e Prof.</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="nucleos" checked class="accent-red-700"> Espaços / Núcleos</label>
                   <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="eventos" checked class="accent-red-700"> Eventos</label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="graduacao" checked class="accent-red-700"> Graduação</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="graduacao" checked class="accent-red-700"> Graduação (Cordas)</label>
                   <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="vitrine" checked class="accent-red-700"> Loja / Produtos</label>
                   <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="pedidos" checked class="accent-red-700"> Pedidos & Pix</label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="admins" class="accent-red-700"> Gerenciar ADM</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="alunos" checked class="accent-red-700"> Membros e Prof.</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="admins" class="accent-red-700"> ADM e Contatos</label>
                 </div>
               </div>
               <button id="add-admin-submit-btn" type="submit" class="w-full py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-xs sm:text-sm font-bold transition-colors">
@@ -2516,14 +3080,15 @@
     // Fallback legado (só utilizado se SUPABASE_URL e SUPABASE_ANON_KEY estiverem vazios)
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwCf16TexzRpAH1Ko04doYvmqYqdt2QSWD4Zqc18CDLZfDoWOgb3RpYSM3Vt3PslB8/exec';
 
-    const ALL_PERMS = ['nucleos', 'eventos', 'graduacao', 'vitrine', 'pedidos', 'admins'];
+    const ALL_PERMS = ['nucleos', 'eventos', 'graduacao', 'vitrine', 'pedidos', 'alunos', 'admins'];
     const PERM_LABELS = {
-      nucleos: 'Núcleos',
+      nucleos: 'Espaços / Núcleos',
       eventos: 'Eventos',
       graduacao: 'Graduação',
       vitrine: 'Loja',
-      pedidos: 'Pedidos/Pix',
-      admins: 'ADM'
+      pedidos: 'Pedidos & Pix',
+      alunos: 'Membros e Prof.',
+      admins: 'ADM e Contatos'
     };
 
     const DEFAULT_ADMINS = [
@@ -2869,6 +3434,33 @@
       };
     }
 
+    function mapStudentFromDb(r) {
+      return {
+        id: r.id,
+        name: r.name,
+        nickname: r.nickname || '',
+        birthDate: r.birth_date || '',
+        whatsapp: r.whatsapp || '',
+        email: r.email || '',
+        instagram: r.instagram || '',
+        photo: r.photo || '',
+        guardianName: r.guardian_name || '',
+        guardianPhone: r.guardian_phone || '',
+        nucleo: r.nucleo || '',
+        teacher: r.teacher || '',
+        category: r.category || 'Adulto',
+        graduation: r.graduation || 'Sem corda (Iniciante)',
+        startDate: r.start_date || '',
+        obs: r.obs || '',
+        isTeacher: Boolean(r.is_teacher),
+        teacherRole: r.teacher_role || '',
+        bio: r.bio || '',
+        showPublic: Boolean(r.show_public),
+        status: r.status || 'pendente',
+        createdAt: r.created_at || ''
+      };
+    }
+
     function mapOrderFromDb(r) {
       return {
         id: r.id,
@@ -3008,7 +3600,16 @@
         }
         if (!teachersRes.error && Array.isArray(teachersRes.data) && teachersRes.data.length > 0) {
           state.teachers = teachersRes.data.map(t => ({
-            id: t.id, name: t.name, graduation: t.graduation, phone: t.phone, nucleo: t.nucleo || ''
+            id: t.id,
+            name: t.name,
+            fullName: t.full_name || '',
+            graduation: t.graduation,
+            phone: t.phone,
+            nucleo: t.nucleo || '',
+            instagram: t.instagram || '',
+            photo: t.photo || '',
+            bio: t.bio || '',
+            showPublic: Boolean(t.show_public)
           }));
         }
         if (!nucleosRes.error && Array.isArray(nucleosRes.data) && nucleosRes.data.length > 0) {
@@ -3029,6 +3630,7 @@
         renderNucleos();
         renderEvents();
         renderProducts();
+        renderAboutTeam();
         updateOrderSummary();
       },
 
@@ -3047,6 +3649,14 @@
           state.orders = [];
         }
         renderSheetsPreview();
+
+        const studentsRes = await sb.from('students').select('*').order('created_at', { ascending: false });
+        if (!studentsRes.error && Array.isArray(studentsRes.data)) {
+          state.students = studentsRes.data.map(mapStudentFromDb);
+        } else {
+          state.students = [];
+        }
+        if (typeof renderStudentsPanel === 'function') renderStudentsPanel();
         return true;
       },
 
@@ -3218,9 +3828,18 @@
       async upsertTeacher(t) {
         if (!USE_SUPABASE) return saveStorage('arte_raca_teachers_v1', state.teachers);
         const { error } = await sb.from('teachers').upsert({
-          id: t.id, name: t.name, graduation: t.graduation, phone: t.phone, nucleo: t.nucleo || ''
+          id: t.id,
+          name: t.name,
+          full_name: t.fullName || '',
+          graduation: t.graduation,
+          phone: t.phone,
+          nucleo: t.nucleo || '',
+          instagram: t.instagram || '',
+          photo: t.photo || '',
+          bio: t.bio || '',
+          show_public: Boolean(t.showPublic)
         });
-        if (error) { showToast('Erro ao salvar professor: ' + error.message); return false; }
+        if (error) { showToast('Erro ao sincronizar professor: ' + error.message); return false; }
         return true;
       },
 
@@ -3386,6 +4005,70 @@
         const { error } = await sb.from('orders').delete().in('id', ids);
         if (error) { showToast('Erro ao excluir pedidos em lote: ' + error.message); return false; }
         return true;
+      },
+
+      async insertStudent(s) {
+        if (!USE_SUPABASE) return saveStorage('arte_raca_students_v1', state.students);
+        const { error } = await sb.from('students').insert({
+          id: s.id,
+          name: s.name,
+          nickname: s.nickname || '',
+          birth_date: s.birthDate || '',
+          whatsapp: s.whatsapp,
+          email: s.email || '',
+          instagram: s.instagram || '',
+          photo: s.photo || '',
+          guardian_name: s.guardianName || '',
+          guardian_phone: s.guardianPhone || '',
+          nucleo: s.nucleo,
+          teacher: s.teacher || '',
+          category: s.category || 'Adulto',
+          graduation: s.graduation || 'Sem corda (Iniciante)',
+          start_date: s.startDate || '',
+          obs: s.obs || '',
+          is_teacher: Boolean(s.isTeacher),
+          teacher_role: s.teacherRole || '',
+          bio: s.bio || '',
+          show_public: Boolean(s.showPublic),
+          status: s.status || 'pendente'
+        });
+        if (error) { showToast('Erro ao salvar cadastro do membro: ' + error.message); return false; }
+        return true;
+      },
+
+      async updateStudent(s) {
+        if (!USE_SUPABASE) return saveStorage('arte_raca_students_v1', state.students);
+        const { error } = await sb.from('students').update({
+          name: s.name,
+          nickname: s.nickname || '',
+          birth_date: s.birthDate || '',
+          whatsapp: s.whatsapp,
+          email: s.email || '',
+          instagram: s.instagram || '',
+          photo: s.photo || '',
+          guardian_name: s.guardianName || '',
+          guardian_phone: s.guardianPhone || '',
+          nucleo: s.nucleo,
+          teacher: s.teacher || '',
+          category: s.category || 'Adulto',
+          graduation: s.graduation || 'Sem corda (Iniciante)',
+          start_date: s.startDate || '',
+          obs: s.obs || '',
+          is_teacher: Boolean(s.isTeacher),
+          teacher_role: s.teacherRole || '',
+          bio: s.bio || '',
+          show_public: Boolean(s.showPublic),
+          status: s.status || 'ativo'
+        }).eq('id', s.id);
+        if (error) { showToast('Erro ao atualizar membro: ' + error.message); return false; }
+        return true;
+      },
+
+      async deleteStudent(id) {
+        if (!USE_SUPABASE) return saveStorage('arte_raca_students_v1', state.students);
+        const { error } = await sb.from('students').delete().eq('id', id);
+        if (error) { showToast('Erro ao excluir membro: ' + error.message); return false; }
+        return true;
       }
     };
 
@@ -3430,6 +4113,10 @@
       orderPage: 1,
       orderPageSize: 20,
       openActionsMenuOrderId: null,
+      students: USE_SUPABASE ? [] : loadStorage('arte_raca_students_v1', [], true),
+      studentFilter: 'ativo',
+      studentPage: 1,
+      editingStudentId: null,
       teachers: loadStorage('arte_raca_teachers_v1', DEFAULT_TEACHERS, false),
       selectedSize: 'M',
       orderFilter: 'todos',
@@ -3518,6 +4205,7 @@
       if (!state.isAdmin || !hasPerm('eventos')) document.getElementById('event-form-panel').classList.add('hidden');
       if (!state.isAdmin || !hasPerm('vitrine')) document.getElementById('product-form-panel').classList.add('hidden');
       if (state.currentPage === 'admin-pedidos' && (!state.isAdmin || !hasPerm('pedidos'))) navigateTo('apresentacao');
+      if (state.currentPage === 'admin-alunos' && (!state.isAdmin || !hasPerm('alunos'))) navigateTo('apresentacao');
       if (!state.isAdmin && state.currentPage === 'configuracoes') {
         navigateTo('apresentacao');
       }
@@ -3527,6 +4215,7 @@
       renderAdminsList();
       renderTeachersList();
       populateTeacherSelect();
+      if (typeof renderStudentsPanel === 'function') renderStudentsPanel();
       document.getElementById('cfg-pix-key').value = state.pixConfig.key;
       document.getElementById('cfg-pix-receiver').value = state.pixConfig.receiver;
       document.getElementById('cfg-contact-email').value = state.contactConfig.email || '';
@@ -3773,9 +4462,125 @@
     }
 
     // ==================== NAVEGAÇÃO ====================
-    function navigateTo(page) {
+    let pendingNavigationPage = null;
+
+    function getOpenAdminFormInfo(targetPage) {
+      const checks = [
+        { id: 'nucleo-form-panel', label: 'Cadastro / Edição de Espaço' },
+        { id: 'event-form-panel', label: 'Cadastro / Edição de Evento' },
+        { id: 'product-form-panel', label: 'Cadastro / Edição de Produto' },
+        { id: 'student-modal', label: 'Cadastro / Edição de Membro' },
+        { id: 'edit-admin-modal', label: 'Edição de Administrador' }
+      ];
+      for (const item of checks) {
+        const el = document.getElementById(item.id);
+        if (el && !el.classList.contains('hidden')) {
+          return item;
+        }
+      }
+      // Proteção inteligente no Carrinho (Opção 2):
+      // Permite ir/voltar para a Loja livremente; avisa apenas se tiver comprovante anexado ou lançamento ADM preenchido
+      if (state.currentPage === 'pedido' && targetPage !== 'vitrine') {
+        const receiptInput = document.getElementById('pedido-comprovante');
+        const hasReceipt = Boolean(receiptInput && receiptInput.files && receiptInput.files.length > 0);
+        const admHasDraft = typeof isOrderAdminMode === 'function' && isOrderAdminMode() && (
+          Boolean((document.getElementById('aluno-nome')?.value || '').trim()) ||
+          Boolean((document.getElementById('pedido-obs')?.value || '').trim())
+        );
+        if (hasReceipt || admHasDraft) {
+          return {
+            id: 'view-pedido',
+            label: hasReceipt ? 'Pedido com comprovante anexado' : 'Lançamento de Pedido (ADM)',
+            isCartOrder: true
+          };
+        }
+      }
+      return null;
+    }
+
+    function clearPendingOrderDraft() {
+      const receiptInput = document.getElementById('pedido-comprovante');
+      if (receiptInput) receiptInput.value = '';
+      const previewBox = document.getElementById('comprovante-preview-box');
+      const dropzone = document.getElementById('comprovante-dropzone');
+      const imgEl = document.getElementById('comprovante-preview-img');
+      const pdfEl = document.getElementById('comprovante-preview-pdf');
+      if (imgEl) { imgEl.src = ''; imgEl.classList.add('hidden'); }
+      if (pdfEl) pdfEl.classList.add('hidden');
+      if (previewBox) previewBox.classList.add('hidden');
+      if (dropzone) dropzone.classList.remove('hidden', 'border-red-500', 'bg-red-50/40');
+      if (typeof isOrderAdminMode === 'function' && isOrderAdminMode()) {
+        ['aluno-nome', 'aluno-apelido', 'aluno-whats', 'pedido-obs'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+      }
+    }
+
+    function closeAllOpenAdminForms() {
+      const hideAndReset = (panelId, formId) => {
+        const panel = document.getElementById(panelId);
+        if (panel) panel.classList.add('hidden');
+        const form = formId ? document.getElementById(formId) : null;
+        if (form && typeof form.reset === 'function') form.reset();
+      };
+      hideAndReset('nucleo-form-panel', 'nucleo-form');
+      hideAndReset('nucleo-crop-modal', null);
+      const nucPrev = document.getElementById('nuc-fotos-preview');
+      if (nucPrev) { nucPrev.innerHTML = ''; nucPrev.classList.add('hidden'); }
+      state.editingNucleoId = null;
+
+      hideAndReset('event-form-panel', 'event-form');
+      state.editingEventId = null;
+
+      hideAndReset('product-form-panel', 'product-form');
+      state.editingProductId = null;
+
+      hideAndReset('student-modal', 'student-admin-form');
+      state.editingStudentId = null;
+
+      hideAndReset('edit-admin-modal', 'edit-admin-form');
+    }
+
+    function navigateTo(page, opts) {
+      const force = Boolean(opts && opts.force);
+      if (page === 'admin-pedidos' && (!state.isAdmin || !hasPerm('pedidos'))) {
+        showToast('Você não tem permissão para acessar Pedidos (ADM).');
+        return;
+      }
+      if (page === 'admin-alunos' && (!state.isAdmin || !hasPerm('alunos'))) {
+        showToast('Você não tem permissão para acessar Membros.');
+        return;
+      }
+      if (page === 'configuracoes' && !state.isAdmin) {
+        showToast('Acesso restrito a administradores.');
+        return;
+      }
+      if (page === state.currentPage && !force) {
+        document.getElementById('mobile-menu').classList.add('hidden');
+        return;
+      }
+
+      if (!force) {
+        const openForm = getOpenAdminFormInfo(page);
+        if (openForm) {
+          pendingNavigationPage = page;
+          document.getElementById('mobile-menu').classList.add('hidden');
+          const msgEl = document.getElementById('unsaved-nav-message');
+          if (msgEl) {
+            msgEl.textContent = openForm.isCartOrder
+              ? `Você está com "${openForm.label}" sem finalizar. Se sair agora, o comprovante/preenchimento atual será descartado (os itens do carrinho continuam salvos).`
+              : `Você está com "${openForm.label}" aberto. Se mudar de página agora, todos os dados não salvos serão perdidos.`;
+          }
+          document.getElementById('unsaved-nav-modal').classList.remove('hidden');
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+      }
+
+      closeAllOpenAdminForms();
       state.currentPage = page;
-      const pages = ['apresentacao', 'sobre', 'nucleos', 'eventos', 'graduacao', 'vitrine', 'pedido', 'admin-pedidos', 'configuracoes'];
+      const pages = ['apresentacao', 'sobre', 'nucleos', 'eventos', 'graduacao', 'vitrine', 'pedido', 'admin-pedidos', 'matricula', 'admin-alunos', 'configuracoes'];
       pages.forEach(p => {
         const el = document.getElementById('view-' + p);
         if (el) el.classList.toggle('hidden', p !== page);
@@ -3798,58 +4603,427 @@
         btn.classList.toggle('hover:bg-slate-100', !isActive);
       });
 
+      document.querySelectorAll('.admin-bar-btn').forEach(btn => {
+        const isActive = btn.dataset.adminNav === page;
+        btn.classList.toggle('bg-yellow-400', isActive);
+        btn.classList.toggle('text-slate-900', isActive);
+        btn.classList.toggle('bg-slate-800', !isActive);
+        btn.classList.toggle('text-white', !isActive);
+        btn.classList.toggle('hover:bg-slate-700', !isActive);
+      });
+
       document.getElementById('mobile-menu').classList.add('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // ==================== PROFESSORES DOS NÚCLEOS ====================
     function populateTeacherSelect() {
-      const sel = document.getElementById('aluno-professor');
-      const current = sel.value;
-      sel.innerHTML = state.teachers.map(t => {
+      const optionsHtml = state.teachers.map(t => {
         const label = `${t.name} (${t.graduation})`;
         const safeLabel = escapeHtml(label);
         return `<option value="${safeLabel}">${safeLabel}</option>`;
       }).join('') + '<option value="Outro / Não informado">Outro / Não informado</option>';
-      if (current && Array.from(sel.options).some(o => o.value === current)) {
-        sel.value = current;
+
+      ['aluno-professor', 'mat-professor', 'st-professor'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const current = sel.value;
+        sel.innerHTML = optionsHtml;
+        if (current && Array.from(sel.options).some(o => o.value === current)) {
+          sel.value = current;
+        }
+      });
+
+      const nucProfSel = document.getElementById('nuc-prof');
+      if (nucProfSel) {
+        const current = nucProfSel.value;
+        nucProfSel.innerHTML = '<option value="">Selecione o professor...</option>' +
+          state.teachers.map(t => {
+            const label = t.graduation ? `${t.name} • ${t.graduation}` : t.name;
+            return `<option value="${escapeHtml(t.name)}">${escapeHtml(label)}</option>`;
+          }).join('');
+        if (current) {
+          setNucleoProfessorSelectValue(current);
+        }
       }
+    }
+
+    function setNucleoProfessorSelectValue(profName) {
+      const sel = document.getElementById('nuc-prof');
+      if (!sel) return;
+      const clean = (profName || '').trim();
+      if (!clean) {
+        sel.value = '';
+        return;
+      }
+      const exists = Array.from(sel.options).some(o => o.value === clean);
+      if (!exists) {
+        const opt = document.createElement('option');
+        opt.value = clean;
+        opt.textContent = clean + ' (atual)';
+        sel.appendChild(opt);
+      }
+      sel.value = clean;
+    }
+
+    const NUC_WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+    const NUC_TURMAS = ['Geral', 'Infantil', 'Juvenil', 'Adulto', 'Mista', 'Roda'];
+
+    function formatNucleoAddress(rua, bairro, cidade) {
+      const r = (rua || '').trim();
+      const b = (bairro || '').trim();
+      const c = (cidade || '').trim();
+      const loc = [b, c].filter(Boolean).join(', ');
+      if (r && loc) return `${r} — ${loc}`;
+      return r || loc;
+    }
+
+    function parseNucleoAddress(address) {
+      const raw = (address || '').trim();
+      if (!raw) return { rua: '', bairro: '', cidade: 'Curitiba - PR' };
+      const dashParts = raw.split(/\s+[—–-]\s+/);
+      if (dashParts.length >= 2) {
+        const rua = dashParts[0].trim();
+        const rest = dashParts.slice(1).join(' - ').trim();
+        const commaIdx = rest.lastIndexOf(',');
+        if (commaIdx !== -1) {
+          return {
+            rua,
+            bairro: rest.slice(0, commaIdx).trim(),
+            cidade: rest.slice(commaIdx + 1).trim()
+          };
+        }
+        return { rua, bairro: '', cidade: rest };
+      }
+      const commaParts = raw.split(',').map(s => s.trim()).filter(Boolean);
+      if (commaParts.length >= 3) {
+        return {
+          rua: commaParts.slice(0, -2).join(', '),
+          bairro: commaParts[commaParts.length - 2],
+          cidade: commaParts[commaParts.length - 1]
+        };
+      }
+      if (commaParts.length === 2) {
+        return { rua: commaParts[0], bairro: '', cidade: commaParts[1] };
+      }
+      return { rua: raw, bairro: '', cidade: '' };
+    }
+
+    function formatNucleoTimeLabel(hhmm) {
+      const clean = (hhmm || '').trim();
+      if (!clean) return '';
+      const m = clean.match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) return clean;
+      return `${m[1].padStart(2, '0')}h${m[2]}`;
+    }
+
+    function formatNucleoDaysList(days) {
+      const ordered = NUC_WEEKDAYS.filter(d => days.includes(d));
+      if (ordered.length === 0) return '';
+      if (ordered.length === 1) return ordered[0];
+      const indices = ordered.map(d => NUC_WEEKDAYS.indexOf(d));
+      const isContiguous = indices.length >= 3 && indices.every((v, i) => i === 0 || v === indices[i - 1] + 1);
+      if (isContiguous) return `${ordered[0]} a ${ordered[ordered.length - 1]}`;
+      return ordered.slice(0, -1).join(', ') + ' e ' + ordered[ordered.length - 1];
+    }
+
+    function buildNucleoScheduleString() {
+      const container = document.getElementById('nuc-schedule-rows');
+      const hiddenInput = document.getElementById('nuc-horarios');
+      const previewEl = document.getElementById('nuc-schedule-preview');
+      if (!container) return '';
+      const rows = Array.from(container.querySelectorAll('.nuc-schedule-row'));
+      const parts = [];
+      rows.forEach(row => {
+        const selectedDays = Array.from(row.querySelectorAll('.nuc-day-btn[data-active="true"]')).map(b => b.dataset.day);
+        const start = (row.querySelector('.nuc-time-start')?.value || '').trim();
+        const end = (row.querySelector('.nuc-time-end')?.value || '').trim();
+        const turma = (row.querySelector('.nuc-turma-select')?.value || 'Geral').trim();
+        if (selectedDays.length === 0 || !start) return;
+        const daysLabel = formatNucleoDaysList(selectedDays);
+        const startLbl = formatNucleoTimeLabel(start);
+        const endLbl = end ? formatNucleoTimeLabel(end) : '';
+        const timeRange = endLbl ? `${startLbl} às ${endLbl}` : startLbl;
+        const turmaSuffix = turma && turma !== 'Geral' ? ` (${turma})` : '';
+        parts.push(`${daysLabel} • ${timeRange}${turmaSuffix}`);
+      });
+      const result = parts.join(' | ');
+      if (hiddenInput) hiddenInput.value = result;
+      if (previewEl) {
+        previewEl.textContent = result || 'Selecione pelo menos um dia e o horário de início.';
+      }
+      return result;
+    }
+
+    function updateNucleoScheduleRemoveButtons() {
+      const container = document.getElementById('nuc-schedule-rows');
+      if (!container) return;
+      const rows = container.querySelectorAll('.nuc-schedule-row');
+      rows.forEach(row => {
+        const btn = row.querySelector('.remove-nuc-schedule-row-btn');
+        if (btn) btn.classList.toggle('hidden', rows.length <= 1);
+      });
+    }
+
+    function addNucleoScheduleRow(preset) {
+      const container = document.getElementById('nuc-schedule-rows');
+      if (!container) return;
+      const p = preset || { days: [], start: '19:00', end: '20:30', turma: 'Geral' };
+      const row = document.createElement('div');
+      row.className = 'nuc-schedule-row bg-white border border-slate-200 rounded-xl p-3 flex flex-col lg:flex-row lg:items-center gap-3';
+      row.innerHTML = `
+        <div class="grid grid-cols-7 sm:flex sm:flex-wrap items-center gap-1 sm:gap-1.5 flex-1">
+          ${NUC_WEEKDAYS.map(day => {
+            const active = Array.isArray(p.days) && p.days.includes(day);
+            return `<button type="button" data-day="${day}" data-active="${active ? 'true' : 'false'}"
+                            class="nuc-day-btn px-1 sm:px-2.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold border text-center transition-colors ${active ? 'bg-red-700 text-white border-red-700' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">${day}</button>`;
+          }).join('')}
+        </div>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+          <div class="col-span-2 sm:col-span-1 grid grid-cols-2 sm:flex items-center gap-1.5">
+            <label class="flex items-center gap-1.5 bg-slate-50 sm:bg-transparent px-2 sm:px-0 py-1 sm:py-0 rounded-lg border border-slate-200 sm:border-0">
+              <span class="text-[11px] font-semibold text-slate-500">Das</span>
+              <input type="time" value="${escapeHtml(p.start || '')}" class="nuc-time-start w-full sm:w-auto px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none" />
+            </label>
+            <label class="flex items-center gap-1.5 bg-slate-50 sm:bg-transparent px-2 sm:px-0 py-1 sm:py-0 rounded-lg border border-slate-200 sm:border-0">
+              <span class="text-[11px] font-semibold text-slate-500">às</span>
+              <input type="time" value="${escapeHtml(p.end || '')}" class="nuc-time-end w-full sm:w-auto px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none" />
+            </label>
+          </div>
+          <div class="col-span-2 sm:col-span-1 flex items-center gap-2">
+            <select class="nuc-turma-select flex-1 sm:flex-none px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none">
+              ${NUC_TURMAS.map(t => `<option value="${t}" ${p.turma === t ? 'selected' : ''}>Turma: ${t}</option>`).join('')}
+            </select>
+            <button type="button" title="Remover horário" class="remove-nuc-schedule-row-btn p-2 sm:p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `;
+
+      row.querySelectorAll('.nuc-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const isNowActive = btn.dataset.active !== 'true';
+          btn.dataset.active = isNowActive ? 'true' : 'false';
+          if (isNowActive) {
+            btn.className = 'nuc-day-btn px-1 sm:px-2.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold border text-center transition-colors bg-red-700 text-white border-red-700';
+          } else {
+            btn.className = 'nuc-day-btn px-1 sm:px-2.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold border text-center transition-colors bg-white text-slate-600 border-slate-300 hover:bg-slate-100';
+          }
+          buildNucleoScheduleString();
+        });
+      });
+
+      row.querySelectorAll('.nuc-time-start, .nuc-time-end, .nuc-turma-select').forEach(el => {
+        el.addEventListener('change', buildNucleoScheduleString);
+        el.addEventListener('input', buildNucleoScheduleString);
+      });
+
+      row.querySelector('.remove-nuc-schedule-row-btn').addEventListener('click', () => {
+        row.remove();
+        updateNucleoScheduleRemoveButtons();
+        buildNucleoScheduleString();
+      });
+
+      container.appendChild(row);
+      updateNucleoScheduleRemoveButtons();
+      buildNucleoScheduleString();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function parseNucleoScheduleToRows(scheduleStr) {
+      const container = document.getElementById('nuc-schedule-rows');
+      if (!container) return;
+      container.innerHTML = '';
+      const raw = (scheduleStr || '').trim();
+      if (!raw) {
+        addNucleoScheduleRow({ days: ['Seg', 'Qua', 'Sex'], start: '19:00', end: '20:30', turma: 'Geral' });
+        return;
+      }
+      const normalizeDayToken = (token) => {
+        const t = token.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (t.startsWith('seg')) return 'Seg';
+        if (t.startsWith('ter')) return 'Ter';
+        if (t.startsWith('qua')) return 'Qua';
+        if (t.startsWith('qui')) return 'Qui';
+        if (t.startsWith('sex')) return 'Sex';
+        if (t.startsWith('sab')) return 'Sáb';
+        if (t.startsWith('dom')) return 'Dom';
+        return null;
+      };
+      const segments = raw.split(/\s*\|\s*/).filter(Boolean);
+      let added = 0;
+      segments.forEach(seg => {
+        const turmaMatch = seg.match(/\((Infantil|Juvenil|Adulto|Mista|Roda|Geral)\)/i);
+        const turma = turmaMatch ? NUC_TURMAS.find(t => t.toLowerCase() === turmaMatch[1].toLowerCase()) || 'Geral' : 'Geral';
+        const cleanSeg = seg.replace(/\([^)]*\)/g, '').trim();
+        const bulletParts = cleanSeg.split(/\s*[•-]\s*/);
+        const daysPart = bulletParts[0] || '';
+        const timesPart = bulletParts.slice(1).join(' ') || cleanSeg;
+
+        const days = [];
+        const rangeMatch = daysPart.match(/(seg|ter|qua|qui|sex|s[aá]b|dom)\w*\s+a\s+(seg|ter|qua|qui|sex|s[aá]b|dom)\w*/i);
+        if (rangeMatch) {
+          const d1 = normalizeDayToken(rangeMatch[1]);
+          const d2 = normalizeDayToken(rangeMatch[2]);
+          const i1 = NUC_WEEKDAYS.indexOf(d1);
+          const i2 = NUC_WEEKDAYS.indexOf(d2);
+          if (i1 !== -1 && i2 !== -1 && i2 >= i1) {
+            for (let i = i1; i <= i2; i++) days.push(NUC_WEEKDAYS[i]);
+          }
+        } else {
+          const tokens = daysPart.match(/(seg|ter|qua|qui|sex|s[aá]b|dom)\w*/gi) || [];
+          tokens.forEach(tk => {
+            const d = normalizeDayToken(tk);
+            if (d && !days.includes(d)) days.push(d);
+          });
+        }
+
+        const timeMatches = Array.from(timesPart.matchAll(/(\d{1,2})[h:](\d{2})?/gi)).map(m => {
+          return `${m[1].padStart(2, '0')}:${(m[2] || '00').padStart(2, '0')}`;
+        });
+        const start = timeMatches[0] || '19:00';
+        const end = timeMatches[1] || '';
+
+        if (days.length > 0 || timeMatches.length > 0) {
+          addNucleoScheduleRow({ days, start, end, turma });
+          added++;
+        }
+      });
+
+      if (added === 0) {
+        addNucleoScheduleRow({ days: [], start: '19:00', end: '20:30', turma: 'Geral' });
+      }
+    }
+
+    async function syncTeacherFromMember(member) {
+      if (!member || !member.id) return;
+      const shouldBeTeacher = Boolean(member.isTeacher && member.status === 'ativo');
+      const existingIdx = state.teachers.findIndex(t => t.id === member.id);
+
+      if (shouldBeTeacher) {
+        const displayName = (member.nickname || '').trim() || (member.name || '').trim();
+        const teacherRec = {
+          id: member.id,
+          name: displayName,
+          fullName: (member.name || '').trim(),
+          graduation: member.teacherRole || '1º Estágio',
+          phone: member.whatsapp || '',
+          nucleo: member.nucleo || '',
+          instagram: member.instagram || '',
+          photo: member.photo || '',
+          bio: member.bio || '',
+          showPublic: Boolean(member.showPublic)
+        };
+        const ok = await db.upsertTeacher(teacherRec);
+        if (!ok) return;
+        if (existingIdx >= 0) {
+          state.teachers[existingIdx] = teacherRec;
+        } else {
+          state.teachers.push(teacherRec);
+        }
+      } else if (existingIdx >= 0) {
+        await db.deleteTeacher(member.id);
+        state.teachers.splice(existingIdx, 1);
+      }
+
+      if (!USE_SUPABASE) saveStorage('arte_raca_teachers_v1', state.teachers);
+      populateTeacherSelect();
+      renderTeachersList();
+      renderAboutTeam();
+    }
+
+    function renderAboutTeam() {
+      const section = document.getElementById('sobre-equipe-section');
+      const grid = document.getElementById('sobre-equipe-grid');
+      if (!section || !grid) return;
+
+      const publicTeam = state.teachers.filter(t => t.showPublic);
+      if (publicTeam.length === 0) {
+        section.classList.add('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+
+      section.classList.remove('hidden');
+      grid.innerHTML = publicTeam.map(t => {
+        const photoUrl = safeUrl(t.photo, true);
+        const instaUrl = safeUrl(normalizeInstaUrl(t.instagram));
+        const initials = String(t.name || 'AR').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+              ${photoUrl
+                ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(t.name)}" class="w-16 h-16 rounded-full object-cover border-2 border-red-100 shrink-0" />`
+                : `<div class="w-16 h-16 rounded-full bg-red-50 border-2 border-red-100 text-red-700 font-extrabold text-lg flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>`
+              }
+              <div class="min-w-0">
+                <span class="inline-block px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-[10px] font-bold uppercase tracking-wide mb-1">${escapeHtml(t.graduation)}</span>
+                <h3 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(t.name)}</h3>
+                ${t.nucleo ? `<p class="text-xs text-slate-500 truncate">${escapeHtml(t.nucleo)}</p>` : ''}
+              </div>
+            </div>
+            ${t.bio ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(t.bio)}</p>` : ''}
+            ${instaUrl ? `
+              <div class="pt-2 border-t border-slate-100">
+                <a href="${escapeHtml(instaUrl)}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 text-xs font-semibold text-pink-600 hover:text-pink-700">
+                  <i data-lucide="instagram" class="w-3.5 h-3.5"></i>
+                  <span>Instagram</span>
+                </a>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderTeachersList() {
       const container = document.getElementById('teachers-list');
       if (!container) return;
-      container.innerHTML = state.teachers.map(t => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-sm">
-          <div class="min-w-0">
-            <p class="font-bold text-slate-900 truncate">${escapeHtml(t.name)} <span class="text-xs font-semibold text-red-700">• ${escapeHtml(t.graduation)}</span></p>
-            <p class="text-xs text-slate-500 truncate">${escapeHtml(t.phone)}${t.nucleo ? ' • ' + escapeHtml(t.nucleo) : ''}</p>
+      if (state.teachers.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">Nenhum professor ativo cadastrado ainda. Cadastre em Membros marcando "Atua dando aulas".</p>';
+        return;
+      }
+      container.innerHTML = state.teachers.map(t => {
+        const photoUrl = safeUrl(t.photo, true);
+        const linkedMember = state.students.find(s => s.id === t.id);
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              ${photoUrl
+                ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(t.name)}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />`
+                : `<div class="w-10 h-10 rounded-full bg-purple-100 text-purple-800 font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(String(t.name || 'P').slice(0, 2).toUpperCase())}</div>`
+              }
+              <div class="min-w-0">
+                <p class="font-bold text-slate-900 truncate">${escapeHtml(t.name)} <span class="text-xs font-semibold text-purple-700">• ${escapeHtml(t.graduation)}</span></p>
+                <p class="text-xs text-slate-500 truncate">${escapeHtml(formatWhatsAppInput(t.phone) || t.phone)}${t.nucleo ? ' • ' + escapeHtml(t.nucleo) : ''}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${linkedMember ? `
+                <button type="button" data-open-member-teacher="${escapeHtml(t.id)}" title="Editar em Membros"
+                        class="open-member-teacher-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors">
+                  Editar
+                </button>
+              ` : `
+                <button type="button" data-del-teacher="${escapeHtml(t.id)}" title="Remover professor antigo"
+                        class="del-teacher-btn text-slate-400 hover:text-red-600 p-1 rounded transition-colors">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              `}
+            </div>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" data-edit-teacher="${escapeHtml(t.id)}" title="Editar professor"
-                    class="edit-teacher-btn text-slate-400 hover:text-blue-600 p-1 rounded transition-colors">
-              <i data-lucide="pencil" class="w-4 h-4"></i>
-            </button>
-            <button type="button" data-del-teacher="${escapeHtml(t.id)}" title="Excluir professor"
-                    class="del-teacher-btn text-slate-400 hover:text-red-600 p-1 rounded transition-colors">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
-      container.querySelectorAll('.edit-teacher-btn').forEach(btn => {
+      container.querySelectorAll('.open-member-teacher-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const t = state.teachers.find(x => x.id === btn.dataset.editTeacher);
-          if (!t) return;
-          state.editingTeacherId = t.id;
-          document.getElementById('teacher-form-title').textContent = 'Editar Professor';
-          document.getElementById('teacher-form-submit-btn').textContent = 'Salvar Alterações';
-          document.getElementById('cancel-teacher-edit-btn').classList.remove('hidden');
-          document.getElementById('prof-nome').value = t.name;
-          document.getElementById('prof-graduacao').value = t.graduation;
-          document.getElementById('prof-telefone').value = t.phone;
-          document.getElementById('prof-nucleo').value = t.nucleo || '';
+          const member = state.students.find(s => s.id === btn.dataset.openMemberTeacher);
+          if (!member) return;
+          navigateTo('admin-alunos');
+          openStudentModal(member);
         });
       });
 
@@ -3868,6 +5042,7 @@
             if (!USE_SUPABASE) saveStorage('arte_raca_teachers_v1', state.teachers);
             renderTeachersList();
             populateTeacherSelect();
+            renderAboutTeam();
             showToast('Professor removido.');
           });
         });
@@ -3909,20 +5084,24 @@
         return;
       }
 
-      const todayIso = new Date().toISOString().slice(0, 10);
-      const sorted = state.events.slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-      const nextEv = sorted.find(ev => (ev.date || '') >= todayIso) || sorted[0];
+      const todayIso = getLocalTodayIso();
+      const upcoming = state.events.filter(ev => (ev.date || '') >= todayIso).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const past = state.events.filter(ev => (ev.date || '') < todayIso).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (evStat) evStat.textContent = String(upcoming.length);
+
+      const isUpcomingHighlight = upcoming.length > 0;
+      const nextEv = isUpcomingHighlight ? upcoming[0] : past[0];
       const imgUrl = safeUrl(nextEv.image, true);
       const mapsUrl = safeUrl(buildMapsUrl(nextEv.mapsUrl, nextEv.location));
 
       box.innerHTML = `
-        <div class="bg-white rounded-2xl border border-red-200/80 shadow-sm overflow-hidden grid md:grid-cols-12 items-stretch">
+        <div class="bg-white rounded-2xl border ${isUpcomingHighlight ? 'border-red-200/80' : 'border-slate-200'} shadow-sm overflow-hidden grid md:grid-cols-12 items-stretch">
           ${imgUrl ? `
             <div class="md:col-span-4 h-56 sm:h-64 md:h-[260px] bg-slate-900 overflow-hidden relative flex items-center justify-center">
               <img src="${escapeHtml(imgUrl)}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-45" />
               <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(nextEv.title)}" class="relative z-[1] max-w-full max-h-full object-contain" />
-              <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-red-700 text-white text-[11px] font-extrabold uppercase tracking-wide shadow">
-                Próximo Evento
+              <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full ${isUpcomingHighlight ? 'bg-red-700 text-white' : 'bg-slate-800 text-slate-100'} text-[11px] font-extrabold uppercase tracking-wide shadow">
+                ${isUpcomingHighlight ? 'Próximo Evento' : 'Evento Realizado'}
               </span>
             </div>
           ` : ''}
@@ -4007,8 +5186,9 @@
               </div>
             ` : ''}
             ${coverPhoto ? `
-              <div class="aspect-[4/3] bg-slate-100 overflow-hidden">
-                <img src="${escapeHtml(coverPhoto)}" alt="Capa - ${safeName}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+              <div class="relative aspect-[4/3] bg-slate-900 overflow-hidden flex items-center justify-center">
+                <img src="${escapeHtml(coverPhoto)}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-45 pointer-events-none" />
+                <img src="${escapeHtml(coverPhoto)}" alt="Capa - ${safeName}" class="relative z-[1] w-full h-full object-contain transition-transform duration-300 hover:scale-[1.02]" />
               </div>
             ` : ''}
             <div class="p-6 flex-1 flex flex-col justify-between">
@@ -4017,7 +5197,9 @@
                 ${extraPhotos.length > 0 ? `
                   <div class="grid grid-cols-3 gap-1.5 mb-4">
                     ${extraPhotos.map((src, idx) => `
-                      <img src="${escapeHtml(src)}" alt="Foto ${idx + 2} - ${safeName}" class="w-full h-16 object-cover rounded-lg border border-slate-200" />
+                      <div class="aspect-[4/3] rounded-lg border border-slate-200 bg-slate-900 overflow-hidden">
+                        <img src="${escapeHtml(src)}" alt="Foto ${idx + 2} - ${safeName}" class="w-full h-full object-contain" />
+                      </div>
                     `).join('')}
                   </div>
                 ` : ''}
@@ -4029,7 +5211,12 @@
                 </p>
                 <p class="flex items-start gap-2">
                   <i data-lucide="clock" class="w-4 h-4 text-yellow-600 shrink-0 mt-0.5"></i>
-                  <span><strong class="text-slate-800">Horários:</strong> ${escapeHtml(nuc.schedule)}</span>
+                  <span class="min-w-0">
+                    <strong class="text-slate-800">Horários:</strong>
+                    ${String(nuc.schedule || '').includes(' | ')
+                      ? `<span class="block mt-0.5 space-y-0.5">${String(nuc.schedule).split(/\s*\|\s*/).map(s => `<span class="block">${escapeHtml(s)}</span>`).join('')}</span>`
+                      : ` ${escapeHtml(nuc.schedule)}`}
+                  </span>
                 </p>
                 <p class="flex items-start gap-2">
                   <i data-lucide="map-pin" class="w-4 h-4 text-blue-700 shrink-0 mt-0.5"></i>
@@ -4037,7 +5224,7 @@
                 </p>
                 <p class="flex items-start gap-2">
                   <i data-lucide="phone" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
-                  <span><strong class="text-slate-800">WhatsApp:</strong> ${escapeHtml(nuc.whatsapp)}</span>
+                  <span><strong class="text-slate-800">WhatsApp:</strong> ${escapeHtml(formatWhatsAppInput(nuc.whatsapp) || nuc.whatsapp)}</span>
                 </p>
               </div>
             </div>
@@ -4078,11 +5265,15 @@
             document.getElementById('nucleo-form-title').textContent = 'Editar Espaço / Núcleo';
             document.getElementById('nucleo-form-submit-btn').textContent = 'Salvar Alterações';
             document.getElementById('nuc-nome').value = nuc.name || '';
-            document.getElementById('nuc-prof').value = nuc.professor || '';
-            document.getElementById('nuc-whats').value = nuc.whatsapp || '';
-            document.getElementById('nuc-endereco').value = nuc.address || '';
+            populateTeacherSelect();
+            setNucleoProfessorSelectValue(nuc.professor || '');
+            document.getElementById('nuc-whats').value = formatWhatsAppInput(nuc.whatsapp || '') || (nuc.whatsapp || '');
+            const parsedAddr = parseNucleoAddress(nuc.address || '');
+            document.getElementById('nuc-rua').value = parsedAddr.rua;
+            document.getElementById('nuc-bairro').value = parsedAddr.bairro;
+            document.getElementById('nuc-cidade').value = parsedAddr.cidade;
             document.getElementById('nuc-maps').value = nuc.mapsUrl || '';
-            document.getElementById('nuc-horarios').value = nuc.schedule || '';
+            parseNucleoScheduleToRows(nuc.schedule || '');
             document.getElementById('nuc-insta').value = nuc.instagram || '';
             document.getElementById('nuc-fotos').value = '';
             const panel = document.getElementById('nucleo-form-panel');
@@ -4125,35 +5316,36 @@
     }
 
     function populateNucleoSelect(selectedName) {
-      const sel = document.getElementById('aluno-nucleo');
-      const current = selectedName || sel.value;
-      sel.innerHTML = state.nucleos.map(n => `<option value="${escapeHtml(n.name)}">${escapeHtml(n.name)}</option>`).join('') +
+      const optionsHtml = state.nucleos.map(n => `<option value="${escapeHtml(n.name)}">${escapeHtml(n.name)}</option>`).join('') +
         '<option value="Outro / Combinar com o Mestre">Outro / Combinar com o Mestre</option>';
-      if (current && Array.from(sel.options).some(o => o.value === current)) {
-        sel.value = current;
-      }
+
+      ['aluno-nucleo', 'mat-nucleo', 'st-nucleo'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const current = (id === 'aluno-nucleo' && selectedName) ? selectedName : sel.value;
+        sel.innerHTML = optionsHtml;
+        if (current && Array.from(sel.options).some(o => o.value === current)) {
+          sel.value = current;
+        }
+      });
     }
 
     // ==================== EVENTOS ====================
-    function renderEvents() {
-      const grid = document.getElementById('eventos-grid');
-      if (state.events.length === 0) {
-        grid.innerHTML = `
-          <div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-            Nenhum evento cadastrado no momento.
-          </div>
-        `;
-        return;
-      }
+    function getLocalTodayIso() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
 
-      const sorted = state.events.slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-      grid.innerHTML = sorted.map(ev => {
-        const mapsUrl = safeUrl(buildMapsUrl(ev.mapsUrl, ev.location));
-        const imgUrl = safeUrl(ev.image, true);
-        const safeId = escapeHtml(ev.id);
-        const safeTitle = escapeHtml(ev.title);
-        return `
-        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow relative">
+    function renderEventCardHtml(ev, isPast) {
+      const mapsUrl = safeUrl(buildMapsUrl(ev.mapsUrl, ev.location));
+      const imgUrl = safeUrl(ev.image, true);
+      const safeId = escapeHtml(ev.id);
+      const safeTitle = escapeHtml(ev.title);
+      return `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow relative ${isPast ? 'opacity-90' : ''}">
           ${hasPerm('eventos') ? `
             <div class="absolute top-3 right-3 z-10 flex items-center gap-1 bg-white/90 backdrop-blur rounded-full px-1.5 py-1 shadow">
               <button type="button" data-edit-event="${safeId}" title="Editar evento"
@@ -4170,15 +5362,21 @@
             <div class="aspect-[4/3] bg-slate-900 overflow-hidden relative flex items-center justify-center">
               <img src="${escapeHtml(imgUrl)}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-45" />
               <img src="${escapeHtml(imgUrl)}" alt="${safeTitle}" class="relative z-[1] max-w-full max-h-full object-contain hover:scale-105 transition-transform duration-300" />
+              ${isPast ? `
+                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-slate-900/85 text-slate-100 text-[10px] font-extrabold uppercase tracking-wide shadow">
+                  Realizado
+                </span>
+              ` : ''}
             </div>
           ` : ''}
           <div class="p-6 flex-1 flex flex-col justify-between">
             <div>
-              <div class="mb-3">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-700 text-xs font-bold">
+              <div class="mb-3 flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${isPast ? 'bg-slate-100 text-slate-700' : 'bg-red-50 text-red-700'} text-xs font-bold">
                   <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
                   ${escapeHtml(formatDateBR(ev.date))} • ${escapeHtml(ev.time)}
                 </span>
+                ${isPast && !imgUrl ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold uppercase">Realizado</span>` : ''}
               </div>
               <h2 class="text-lg font-bold text-slate-900 mb-2">${safeTitle}</h2>
               <p class="text-sm text-slate-600 leading-relaxed mb-4">${escapeHtml(ev.description)}</p>
@@ -4199,7 +5397,80 @@
           </div>
         </article>
       `;
-      }).join('');
+    }
+
+    function renderEvents() {
+      const grid = document.getElementById('eventos-grid');
+      const todayIso = getLocalTodayIso();
+      const upcoming = state.events.filter(ev => (ev.date || '') >= todayIso).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const past = state.events.filter(ev => (ev.date || '') < todayIso).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+      setTxt('ev-tab-cnt-proximos', upcoming.length);
+      setTxt('ev-tab-cnt-passados', past.length);
+      setTxt('ev-tab-cnt-todos', state.events.length);
+
+      const activeTab = state.eventFilter || 'proximos';
+      document.querySelectorAll('.event-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.eventTab === activeTab;
+        btn.classList.toggle('bg-slate-900', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('border-slate-900', isActive);
+        btn.classList.toggle('bg-white', !isActive);
+        btn.classList.toggle('text-slate-700', !isActive);
+        btn.classList.toggle('border-slate-200', !isActive);
+        btn.classList.toggle('hover:bg-slate-50', !isActive);
+      });
+
+      if (state.events.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+            Nenhum evento cadastrado no momento.
+          </div>
+        `;
+        renderHomeHighlights();
+        return;
+      }
+
+      if (activeTab === 'proximos') {
+        if (upcoming.length === 0) {
+          grid.innerHTML = `
+            <div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3">
+              <p class="text-sm text-slate-600 font-medium">Nenhum próximo evento agendado no momento.</p>
+              ${past.length > 0 ? `
+                <button type="button" id="goto-past-events-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors">
+                  Ver ${past.length} ${past.length === 1 ? 'evento realizado' : 'eventos realizados'}
+                </button>
+              ` : ''}
+            </div>
+          `;
+          const goPast = document.getElementById('goto-past-events-btn');
+          if (goPast) goPast.addEventListener('click', () => { state.eventFilter = 'passados'; renderEvents(); });
+        } else {
+          grid.innerHTML = upcoming.map(ev => renderEventCardHtml(ev, false)).join('');
+        }
+      } else if (activeTab === 'passados') {
+        if (past.length === 0) {
+          grid.innerHTML = `
+            <div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+              Nenhum evento realizado registrado ainda.
+            </div>
+          `;
+        } else {
+          grid.innerHTML = past.map(ev => renderEventCardHtml(ev, true)).join('');
+        }
+      } else {
+        let html = '';
+        if (upcoming.length > 0) {
+          html += `<div class="md:col-span-2 flex items-center gap-2 pt-1"><span class="text-xs font-extrabold uppercase tracking-wider text-red-700">Próximos Eventos (${upcoming.length})</span><span class="flex-1 h-px bg-slate-200"></span></div>`;
+          html += upcoming.map(ev => renderEventCardHtml(ev, false)).join('');
+        }
+        if (past.length > 0) {
+          html += `<div class="md:col-span-2 flex items-center gap-2 pt-3"><span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Eventos Realizados (${past.length})</span><span class="flex-1 h-px bg-slate-200"></span></div>`;
+          html += past.map(ev => renderEventCardHtml(ev, true)).join('');
+        }
+        grid.innerHTML = html;
+      }
 
       if (hasPerm('eventos')) {
         grid.querySelectorAll('.edit-event-btn').forEach(btn => {
@@ -5727,6 +6998,457 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    // ==================== ALUNOS & FICHA DE MATRÍCULA (#matricula) ====================
+    function getMatriculaDirectUrl() {
+      return window.location.origin + window.location.pathname + '#matricula';
+    }
+
+    function populateGraduationSelect(selectId, category, preferredVal) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const list = category === 'Infantil' ? GRADUACAO_INFANTIL : GRADUACAO_ADULTO;
+      const prev = preferredVal !== undefined ? preferredVal : sel.value;
+      const opts = ['Sem corda (Iniciante)', ...list.map(g => `${g.nivel} — ${g.nome}`)];
+      sel.innerHTML = opts.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      if (prev && opts.includes(prev)) sel.value = prev;
+      else sel.value = 'Sem corda (Iniciante)';
+    }
+
+    function calcAgeFromBirth(birthDateStr) {
+      if (!birthDateStr) return null;
+      const d = new Date(birthDateStr + 'T12:00:00');
+      if (isNaN(d.getTime())) return null;
+      const now = new Date();
+      let age = now.getFullYear() - d.getFullYear();
+      const m = now.getMonth() - d.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+      return age;
+    }
+
+    function populateStudentFilterOptions() {
+      const nucSel = document.getElementById('filter-student-nucleo');
+      const profSel = document.getElementById('filter-student-professor');
+      if (nucSel) {
+        const prev = nucSel.value;
+        const names = Array.from(new Set([
+          ...state.nucleos.map(n => n.name),
+          ...state.students.map(s => s.nucleo).filter(Boolean)
+        ]));
+        nucSel.innerHTML = '<option value="todos">Todos os núcleos</option>' +
+          names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        if (Array.from(nucSel.options).some(o => o.value === prev)) nucSel.value = prev;
+      }
+      if (profSel) {
+        const prev = profSel.value;
+        const names = Array.from(new Set([
+          ...state.teachers.map(t => `${t.name} (${t.graduation})`),
+          ...state.students.map(s => s.teacher).filter(Boolean)
+        ]));
+        profSel.innerHTML = '<option value="todos">Todos os professores</option>' +
+          names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        if (Array.from(profSel.options).some(o => o.value === prev)) profSel.value = prev;
+      }
+    }
+
+    function matchesStudentSecondaryFilters(s) {
+      const nucEl = document.getElementById('filter-student-nucleo');
+      const profEl = document.getElementById('filter-student-professor');
+      const catEl = document.getElementById('filter-student-categoria');
+      const searchEl = document.getElementById('filter-student-search');
+      const nuc = nucEl ? nucEl.value : 'todos';
+      const prof = profEl ? profEl.value : 'todos';
+      const cat = catEl ? catEl.value : 'todos';
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+
+      if (nuc !== 'todos' && s.nucleo !== nuc) return false;
+      if (prof !== 'todos' && (s.teacher || '') !== prof) return false;
+      if (cat !== 'todos' && (s.category || 'Adulto') !== cat) return false;
+      if (q) {
+        const hay = `${s.name || ''} ${s.nickname || ''} ${s.whatsapp || ''} ${s.guardianName || ''} ${s.graduation || ''} ${s.teacher || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function getLegacyUnlinkedTeachers() {
+      return state.teachers.filter(t => {
+        const tNameLow = String(t.name || '').trim().toLowerCase();
+        return !state.students.some(s =>
+          s.id === t.id ||
+          (s.isTeacher && (String(s.nickname || '').trim().toLowerCase() === tNameLow || String(s.name || '').trim().toLowerCase() === tNameLow))
+        );
+      });
+    }
+
+    function getFilteredStudents() {
+      const tab = state.studentFilter || 'ativo';
+      return state.students.filter(s => {
+        if (!matchesStudentSecondaryFilters(s)) return false;
+        if (tab === 'todos') return true;
+        if (tab === 'alunos') return (s.status || 'pendente') === 'ativo' && !s.isTeacher;
+        if (tab === 'professores') return (s.status || 'pendente') === 'ativo' && Boolean(s.isTeacher);
+        return (s.status || 'pendente') === tab;
+      });
+    }
+
+    function getStudentStatusBadge(status) {
+      const base = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0';
+      if (status === 'ativo') return `<span class="${base} bg-emerald-100 text-emerald-800"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Ativo</span>`;
+      if (status === 'inativo') return `<span class="${base} bg-slate-200 text-slate-700"><span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>Inativo</span>`;
+      return `<span class="${base} bg-amber-100 text-amber-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Pendente</span>`;
+    }
+
+    function renderStudentsPanel() {
+      populateStudentFilterOptions();
+
+      const legacyTeachers = getLegacyUnlinkedTeachers();
+      const syncBanner = document.getElementById('legacy-teachers-sync-banner');
+      const syncText = document.getElementById('legacy-teachers-sync-text');
+      if (syncBanner) {
+        syncBanner.classList.toggle('hidden', legacyTeachers.length === 0);
+        if (syncText && legacyTeachers.length > 0) {
+          syncText.textContent = `Encontramos ${legacyTeachers.length} ${legacyTeachers.length === 1 ? 'professor cadastrado' : 'professores cadastrados'} anteriormente (${legacyTeachers.map(t => t.name).join(', ')}). Clique para importar para Membros.`;
+        }
+      }
+
+      const allPendingCount = state.students.filter(s => s.status === 'pendente').length;
+      ['nav-students-pending-badge', 'mobile-students-pending-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = String(allPendingCount);
+        el.classList.toggle('hidden', allPendingCount === 0);
+      });
+
+      const base = state.students.filter(matchesStudentSecondaryFilters);
+      const activeList = base.filter(s => s.status === 'ativo');
+      const activeAlunosList = activeList.filter(s => !s.isTeacher);
+      const activeTeachersList = activeList.filter(s => s.isTeacher);
+      const pendingList = base.filter(s => s.status === 'pendente');
+      const inactiveList = base.filter(s => s.status === 'inativo');
+      const kidsActive = activeList.filter(s => s.category === 'Infantil').length;
+      const adultsActive = activeList.filter(s => s.category !== 'Infantil').length;
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+      setTxt('stat-students-active', activeList.length);
+      setTxt('stat-students-teachers', activeTeachersList.length);
+      setTxt('stat-students-pending', pendingList.length);
+      setTxt('stat-students-split', `${kidsActive} infantil • ${adultsActive} adulto`);
+      setTxt('stat-students-total', base.length);
+      setTxt('stat-students-inactive-note', `${inactiveList.length} ${inactiveList.length === 1 ? 'inativo' : 'inativos'}`);
+
+      setTxt('stab-cnt-ativo', activeList.length);
+      setTxt('stab-cnt-alunos', activeAlunosList.length);
+      setTxt('stab-cnt-professores', activeTeachersList.length);
+      setTxt('stab-cnt-pendente', pendingList.length);
+      setTxt('stab-cnt-inativo', inactiveList.length);
+      setTxt('stab-cnt-todos', base.length);
+
+      document.querySelectorAll('.student-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.studentTab === state.studentFilter;
+        btn.classList.toggle('bg-slate-900', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('border-slate-900', isActive);
+        btn.classList.toggle('bg-white', !isActive);
+        btn.classList.toggle('text-slate-700', !isActive);
+        btn.classList.toggle('border-slate-200', !isActive);
+        btn.classList.toggle('hover:bg-slate-50', !isActive);
+      });
+
+      const filtered = getFilteredStudents();
+      const pageSize = 20;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (state.studentPage > totalPages) state.studentPage = totalPages;
+      if (state.studentPage < 1) state.studentPage = 1;
+      const startIdx = (state.studentPage - 1) * pageSize;
+      const endIdx = Math.min(filtered.length, startIdx + pageSize);
+      const paged = filtered.slice(startIdx, endIdx);
+
+      setTxt('students-page-info', filtered.length === 0
+        ? 'Mostrando 0 de 0 membros'
+        : `Mostrando ${startIdx + 1}–${endIdx} de ${filtered.length} ${filtered.length === 1 ? 'membro' : 'membros'}`);
+      setTxt('students-page-label', `Página ${state.studentPage} de ${totalPages}`);
+      const prevBtn = document.getElementById('students-page-prev');
+      const nextBtn = document.getElementById('students-page-next');
+      if (prevBtn) prevBtn.disabled = state.studentPage <= 1;
+      if (nextBtn) nextBtn.disabled = state.studentPage >= totalPages;
+
+      const tbody = document.getElementById('students-table-body');
+      const mobileList = document.getElementById('students-mobile-list');
+      if (!tbody) return;
+
+      if (paged.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Nenhum membro encontrado neste filtro.</td></tr>';
+        if (mobileList) mobileList.innerHTML = '<div class="py-8 px-4 text-center text-slate-400 text-xs">Nenhum membro encontrado neste filtro.</div>';
+        return;
+      }
+
+      tbody.innerHTML = paged.map(s => {
+        const age = calcAgeFromBirth(s.birthDate);
+        const waUrl = buildWhatsAppUrl(s.whatsapp, `Olá ${s.name}! Contato da Associação de Capoeira Arte e Raça.`);
+        const fullName = s.nickname ? `${s.name} (${s.nickname})` : s.name;
+        const contactInfo = s.guardianName ? `${s.whatsapp} • Resp.: ${s.guardianName}` : s.whatsapp;
+        const photoUrl = safeUrl(s.photo, true);
+        const roleLabel = s.isTeacher ? (s.teacherRole || '1º Estágio') : 'Aluno';
+        const roleBadge = s.isTeacher
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[11px] font-bold whitespace-nowrap">${escapeHtml(roleLabel)}</span>`
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold whitespace-nowrap">Aluno</span>`;
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-3" title="${escapeHtml(fullName)}${s.obs ? ' — Obs.: ' + escapeHtml(s.obs) : ''}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${photoUrl
+                  ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(s.name)}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0" />`
+                  : `<div class="w-8 h-8 rounded-full ${s.isTeacher ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-600'} font-bold text-[11px] flex items-center justify-center shrink-0">${escapeHtml(String(s.name || 'M').slice(0, 2).toUpperCase())}</div>`
+                }
+                <div class="min-w-0">
+                  <p class="font-semibold text-slate-900 truncate">${escapeHtml(s.name)}</p>
+                  <p class="text-[11px] text-slate-500 truncate">
+                    ${s.nickname ? `(${escapeHtml(s.nickname)})` : ''}${s.nickname && age !== null ? ' • ' : ''}${age !== null ? age + ' anos' : ''}
+                  </p>
+                </div>
+              </div>
+            </td>
+            <td class="py-2.5 px-2.5 whitespace-nowrap" title="${escapeHtml(roleLabel)}">
+              ${roleBadge}
+            </td>
+            <td class="py-2.5 px-2.5" title="${escapeHtml(contactInfo)}">
+              <p class="font-medium text-slate-800 truncate">${escapeHtml(formatWhatsAppInput(s.whatsapp) || s.whatsapp)}</p>
+              ${s.guardianName ? `<p class="text-[11px] text-slate-500 truncate">Resp.: ${escapeHtml(s.guardianName)}</p>` : (s.email ? `<p class="text-[11px] text-slate-500 truncate">${escapeHtml(s.email)}</p>` : '')}
+            </td>
+            <td class="py-2.5 px-2.5" title="${escapeHtml(s.nucleo)} • ${escapeHtml(s.teacher || '-')}">
+              <p class="font-medium text-slate-800 truncate">${escapeHtml(s.nucleo)}</p>
+              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(s.teacher || '-')}</p>
+            </td>
+            <td class="py-2.5 px-2.5" title="${escapeHtml(s.graduation || 'Sem corda')} • ${escapeHtml(s.category)}">
+              <p class="font-medium text-slate-800 truncate">${escapeHtml(s.graduation || 'Sem corda (Iniciante)')}</p>
+              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(s.category)}</p>
+            </td>
+            <td class="py-2.5 px-2.5 whitespace-nowrap">${getStudentStatusBadge(s.status)}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center justify-end gap-1">
+                ${s.status === 'pendente' ? `
+                  <button type="button" data-approve-student="${escapeHtml(s.id)}" title="Aprovar cadastro"
+                          class="approve-student-btn px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors">
+                    Aprovar
+                  </button>
+                ` : ''}
+                ${waUrl ? `
+                  <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" title="WhatsApp"
+                     class="w-7 h-7 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 inline-flex items-center justify-center transition-colors">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  </a>
+                ` : ''}
+                <button type="button" data-edit-student="${escapeHtml(s.id)}" title="Editar membro"
+                        class="edit-student-btn w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center transition-colors">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-del-student="${escapeHtml(s.id)}" title="Excluir membro"
+                        class="del-student-btn w-7 h-7 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 inline-flex items-center justify-center transition-colors">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (mobileList) {
+        mobileList.innerHTML = paged.map(s => {
+          const age = calcAgeFromBirth(s.birthDate);
+          const waUrl = buildWhatsAppUrl(s.whatsapp, `Olá ${s.name}! Contato da Associação de Capoeira Arte e Raça.`);
+          const photoUrl = safeUrl(s.photo, true);
+          return `
+            <article class="p-4 bg-white space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${photoUrl
+                    ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(s.name)}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />`
+                    : `<div class="w-10 h-10 rounded-full ${s.isTeacher ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-600'} font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(String(s.name || 'M').slice(0, 2).toUpperCase())}</div>`
+                  }
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-slate-900 break-words">
+                      ${escapeHtml(s.name)} ${s.nickname ? `<span class="text-xs font-medium text-slate-500">(${escapeHtml(s.nickname)})</span>` : ''}
+                    </p>
+                    <p class="text-[11px] text-slate-500">
+                      ${s.isTeacher ? `<span class="inline-block px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-800 font-bold mr-1">${escapeHtml(s.teacherRole || 'Professor')}</span>` : ''}
+                      ${escapeHtml(s.category)}${age !== null ? ' • ' + age + ' anos' : ''} • ${escapeHtml(s.graduation || 'Sem corda')}
+                    </p>
+                  </div>
+                </div>
+                ${getStudentStatusBadge(s.status)}
+              </div>
+              <div class="text-xs text-slate-600 space-y-1">
+                <p><strong>WhatsApp:</strong> ${escapeHtml(formatWhatsAppInput(s.whatsapp) || s.whatsapp)}${s.guardianName ? ` • <strong>Resp.:</strong> ${escapeHtml(s.guardianName)}` : ''}</p>
+                <p><strong>Núcleo:</strong> ${escapeHtml(s.nucleo)}${s.teacher ? ' • ' + escapeHtml(s.teacher) : ''}</p>
+                ${s.obs ? `<p class="text-[11px] text-slate-500"><strong>Obs.:</strong> ${escapeHtml(s.obs)}</p>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                ${s.status === 'pendente' ? `
+                  <button type="button" data-approve-student="${escapeHtml(s.id)}"
+                          class="approve-student-btn flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                    Aprovar Membro
+                  </button>
+                ` : ''}
+                ${waUrl ? `
+                  <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer"
+                     class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold inline-flex items-center gap-1 transition-colors">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>WhatsApp
+                  </a>
+                ` : ''}
+                <button type="button" data-edit-student="${escapeHtml(s.id)}"
+                        class="edit-student-btn py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors">
+                  Editar
+                </button>
+                <button type="button" data-del-student="${escapeHtml(s.id)}"
+                        class="del-student-btn py-2 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition-colors">
+                  Excluir
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      [tbody, mobileList].forEach(rootEl => {
+        if (!rootEl) return;
+        rootEl.querySelectorAll('.approve-student-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const target = state.students.find(st => st.id === btn.dataset.approveStudent);
+            if (!target) return;
+            const updated = { ...target, status: 'ativo', startDate: target.startDate || new Date().toISOString().slice(0, 10) };
+            const ok = await db.updateStudent(updated);
+            if (!ok) return;
+            Object.assign(target, updated);
+            if (!USE_SUPABASE) saveStorage('arte_raca_students_v1', state.students);
+            await syncTeacherFromMember(target);
+            renderStudentsPanel();
+            showToast(`Cadastro de "${target.name}" aprovado!`);
+          });
+        });
+        rootEl.querySelectorAll('.edit-student-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = state.students.find(st => st.id === btn.dataset.editStudent);
+            if (target) openStudentModal(target);
+          });
+        });
+        rootEl.querySelectorAll('.del-student-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delStudent;
+            const target = state.students.find(st => st.id === id);
+            askDeleteConfirmation(`Tem certeza que deseja excluir o cadastro de "${target ? target.name : ''}"?`, async () => {
+              const ok = await db.deleteStudent(id);
+              if (!ok) return;
+              state.students = state.students.filter(st => st.id !== id);
+              if (!USE_SUPABASE) saveStorage('arte_raca_students_v1', state.students);
+              if (target && target.isTeacher) {
+                await syncTeacherFromMember({ ...target, isTeacher: false });
+              }
+              renderStudentsPanel();
+              showToast('Membro removido.');
+            });
+          });
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    let pendingMemberPhotoState = { currentUrl: '', removed: false };
+
+    function updateMemberPhotoPreview(url) {
+      const img = document.getElementById('st-foto-preview');
+      const placeholder = document.getElementById('st-foto-placeholder');
+      const removeBtn = document.getElementById('st-foto-remove-btn');
+      const safe = safeUrl(url, true);
+      if (img && placeholder && removeBtn) {
+        if (safe) {
+          img.src = safe;
+          img.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+          removeBtn.classList.remove('hidden');
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+          placeholder.classList.remove('hidden');
+          removeBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function openStudentModal(studentObj, presetTeacher) {
+      state.editingStudentId = studentObj ? studentObj.id : null;
+      document.getElementById('student-modal-title').textContent = studentObj ? 'Editar Cadastro do Membro' : 'Cadastrar Novo Membro';
+      document.getElementById('student-modal-submit-btn').textContent = studentObj ? 'Salvar Alterações' : 'Salvar Membro';
+      document.getElementById('student-admin-form').reset();
+      document.getElementById('st-foto').value = '';
+
+      const cat = studentObj ? (studentObj.category || 'Adulto') : 'Adulto';
+      document.getElementById('st-categoria').value = cat;
+      populateGraduationSelect('st-graduacao', cat, studentObj ? studentObj.graduation : 'Sem corda (Iniciante)');
+
+      pendingMemberPhotoState = { currentUrl: studentObj ? (studentObj.photo || '') : '', removed: false };
+      updateMemberPhotoPreview(pendingMemberPhotoState.currentUrl);
+
+      if (studentObj) {
+        document.getElementById('st-nome').value = studentObj.name || '';
+        document.getElementById('st-apelido').value = studentObj.nickname || '';
+        document.getElementById('st-nascimento').value = studentObj.birthDate || '';
+        document.getElementById('st-whatsapp').value = formatWhatsAppInput(studentObj.whatsapp || '') || (studentObj.whatsapp || '');
+        document.getElementById('st-email').value = studentObj.email || '';
+        document.getElementById('st-instagram').value = studentObj.instagram || '';
+        document.getElementById('st-nucleo').value = studentObj.nucleo || '';
+        document.getElementById('st-professor').value = studentObj.teacher || '';
+        document.getElementById('st-resp-nome').value = studentObj.guardianName || '';
+        document.getElementById('st-resp-tel').value = formatWhatsAppInput(studentObj.guardianPhone || '') || (studentObj.guardianPhone || '');
+        document.getElementById('st-inicio').value = studentObj.startDate || '';
+        document.getElementById('st-status').value = studentObj.status || 'ativo';
+        document.getElementById('st-obs').value = studentObj.obs || '';
+        document.getElementById('st-is-teacher').checked = Boolean(studentObj.isTeacher);
+        document.getElementById('st-teacher-role').value = studentObj.teacherRole || '1º Estágio';
+        document.getElementById('st-bio').value = studentObj.bio || '';
+        document.getElementById('st-show-public').checked = Boolean(studentObj.showPublic);
+      } else {
+        document.getElementById('st-status').value = 'ativo';
+        document.getElementById('st-inicio').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('st-is-teacher').checked = Boolean(presetTeacher);
+        document.getElementById('st-teacher-role').value = '1º Estágio';
+        document.getElementById('st-show-public').checked = Boolean(presetTeacher);
+      }
+
+      document.getElementById('st-teacher-fields').classList.toggle('hidden', !document.getElementById('st-is-teacher').checked);
+      document.getElementById('student-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeStudentModal() {
+      state.editingStudentId = null;
+      document.getElementById('student-modal').classList.add('hidden');
+    }
+
+    function exportStudentsCSV() {
+      const header = ['Nome', 'Apelido', 'Professor', 'Cargo Ensino', 'Nascimento', 'WhatsApp', 'Email', 'Instagram', 'Responsavel', 'WhatsApp Responsavel', 'Nucleo', 'Prof Responsavel', 'Categoria', 'Graduacao', 'Inicio', 'Status', 'Observacoes'];
+      const rows = getFilteredStudents().map(s => [
+        s.name, s.nickname || '', s.isTeacher ? 'Sim' : 'Nao', s.isTeacher ? (s.teacherRole || '1º Estágio') : '', s.birthDate || '', s.whatsapp || '', s.email || '', s.instagram || '', s.guardianName || '', s.guardianPhone || '', s.nucleo || '', s.teacher || '', s.category || '', s.graduation || '', s.startDate || '', s.status || '', s.obs || ''
+      ]);
+      const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'membros_arte_e_raca.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Lista de membros (CSV) exportada!');
+    }
+
+    function isDirectMatriculaRoute() {
+      const h = (window.location.hash || '').toLowerCase();
+      const params = new URLSearchParams(window.location.search || '');
+      const pg = (params.get('pagina') || '').toLowerCase();
+      return h === '#matricula' || pg === 'matricula';
+    }
+
     function copyToClipboard(text, successMsg, failMsg) {
       const doneMsg = successMsg || 'Copiado para a área de transferência!';
       const errMsg = failMsg || 'Não foi possível copiar automaticamente.';
@@ -5803,8 +7525,273 @@
       renderProducts();
       updateOrderSummary();
       renderSheetsPreview();
+      populateGraduationSelect('mat-graduacao', 'Adulto');
+      populateGraduationSelect('st-graduacao', 'Adulto');
+      renderStudentsPanel();
       syncAdminUI();
-      navigateTo('apresentacao');
+      navigateTo(isDirectMatriculaRoute() ? 'matricula' : 'apresentacao');
+      window.addEventListener('hashchange', () => {
+        if (isDirectMatriculaRoute()) navigateTo('matricula');
+      });
+
+      // Ficha Pública de Cadastro de Aluno (#matricula)
+      ['mat-whatsapp', 'mat-resp-tel', 'st-whatsapp', 'st-resp-tel'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', (e) => { e.target.value = formatWhatsAppInput(e.target.value); });
+      });
+
+      document.getElementById('mat-categoria').addEventListener('change', (e) => {
+        populateGraduationSelect('mat-graduacao', e.target.value);
+      });
+      document.getElementById('st-categoria').addEventListener('change', (e) => {
+        populateGraduationSelect('st-graduacao', e.target.value);
+      });
+
+      document.getElementById('matricula-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('mat-nome').value.trim();
+        const nickname = document.getElementById('mat-apelido').value.trim();
+        const birthDate = document.getElementById('mat-nascimento').value;
+        const whatsapp = document.getElementById('mat-whatsapp').value.trim();
+        const nucleo = document.getElementById('mat-nucleo').value;
+        const teacher = document.getElementById('mat-professor').value;
+        const category = document.getElementById('mat-categoria').value;
+        const graduation = document.getElementById('mat-graduacao').value;
+        const guardianName = document.getElementById('mat-resp-nome').value.trim();
+        const guardianPhone = document.getElementById('mat-resp-tel').value.trim();
+        const obs = document.getElementById('mat-obs').value.trim();
+
+        if (!name || !whatsapp || whatsapp.replace(/\D/g, '').length < 8) {
+          showToast('Preencha o nome completo e um WhatsApp válido.');
+          return;
+        }
+        const age = calcAgeFromBirth(birthDate);
+        if ((category === 'Infantil' || (age !== null && age < 18)) && !guardianName) {
+          showToast('Para alunos menores de 18 anos, informe o nome do responsável legal.');
+          document.getElementById('mat-resp-nome').focus();
+          return;
+        }
+
+        const btn = document.getElementById('mat-submit-btn');
+        btn.disabled = true;
+        try {
+          const newStudent = {
+            id: 'stu-' + Date.now(),
+            name,
+            nickname,
+            birthDate,
+            whatsapp,
+            guardianName,
+            guardianPhone,
+            nucleo,
+            teacher,
+            category,
+            graduation,
+            startDate: new Date().toISOString().slice(0, 10),
+            obs,
+            status: 'pendente'
+          };
+          const ok = await db.insertStudent(newStudent);
+          if (!ok) return;
+          if (!USE_SUPABASE || (state.isAdmin && hasPerm('alunos'))) {
+            state.students.unshift(newStudent);
+            if (!USE_SUPABASE) saveStorage('arte_raca_students_v1', state.students);
+            renderStudentsPanel();
+          }
+          document.getElementById('matricula-form').reset();
+          populateGraduationSelect('mat-graduacao', 'Adulto');
+          document.getElementById('matricula-success-name').textContent = name;
+          document.getElementById('matricula-form').classList.add('hidden');
+          document.getElementById('matricula-success-card').classList.remove('hidden');
+          showToast('Ficha de cadastro enviada!');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('matricula-new-btn').addEventListener('click', () => {
+        document.getElementById('matricula-success-card').classList.add('hidden');
+        document.getElementById('matricula-form').classList.remove('hidden');
+        document.getElementById('mat-nome').focus();
+      });
+      document.getElementById('matricula-go-home-btn').addEventListener('click', () => {
+        try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
+        navigateTo('apresentacao');
+      });
+
+      // Painel ADM de Alunos
+      document.getElementById('copy-matricula-link-btn').addEventListener('click', () => {
+        const link = getMatriculaDirectUrl();
+        copyToClipboard(link, 'Link de cadastro copiado! Cole no WhatsApp dos alunos.', 'Copie o link: ' + link);
+      });
+      document.getElementById('add-student-btn').addEventListener('click', () => openStudentModal(null));
+      document.getElementById('close-student-modal-btn').addEventListener('click', closeStudentModal);
+      document.getElementById('cancel-student-modal-btn').addEventListener('click', closeStudentModal);
+      document.getElementById('export-students-csv-btn').addEventListener('click', exportStudentsCSV);
+
+      document.querySelectorAll('.student-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.studentFilter = btn.dataset.studentTab;
+          state.studentPage = 1;
+          renderStudentsPanel();
+        });
+      });
+      ['filter-student-nucleo', 'filter-student-professor', 'filter-student-categoria'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          state.studentPage = 1;
+          renderStudentsPanel();
+        });
+      });
+      document.getElementById('filter-student-search').addEventListener('input', () => {
+        state.studentPage = 1;
+        renderStudentsPanel();
+      });
+      document.getElementById('clear-student-filters-btn').addEventListener('click', () => {
+        state.studentFilter = 'ativo';
+        state.studentPage = 1;
+        document.getElementById('filter-student-nucleo').value = 'todos';
+        document.getElementById('filter-student-professor').value = 'todos';
+        document.getElementById('filter-student-categoria').value = 'todos';
+        document.getElementById('filter-student-search').value = '';
+        renderStudentsPanel();
+      });
+      document.getElementById('students-page-prev').addEventListener('click', () => {
+        if (state.studentPage > 1) { state.studentPage -= 1; renderStudentsPanel(); }
+      });
+      document.getElementById('students-page-next').addEventListener('click', () => {
+        state.studentPage += 1; renderStudentsPanel();
+      });
+
+      document.getElementById('st-is-teacher').addEventListener('change', (e) => {
+        document.getElementById('st-teacher-fields').classList.toggle('hidden', !e.target.checked);
+      });
+
+      document.getElementById('st-foto').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingMemberPhotoState.removed = false;
+          updateMemberPhotoPreview(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('st-foto-remove-btn').addEventListener('click', () => {
+        document.getElementById('st-foto').value = '';
+        pendingMemberPhotoState = { currentUrl: '', removed: true };
+        updateMemberPhotoPreview('');
+      });
+
+      document.getElementById('sync-legacy-teachers-btn').addEventListener('click', async () => {
+        const legacy = getLegacyUnlinkedTeachers();
+        if (legacy.length === 0) return;
+        const btn = document.getElementById('sync-legacy-teachers-btn');
+        btn.disabled = true;
+        let imported = 0;
+        try {
+          for (const t of legacy) {
+            const member = {
+              id: t.id,
+              name: t.fullName || t.name,
+              nickname: t.name,
+              birthDate: '',
+              whatsapp: formatWhatsAppInput(t.phone || '') || (t.phone || '(41) 99999-0000'),
+              email: '',
+              instagram: t.instagram || '',
+              photo: t.photo || '',
+              guardianName: '',
+              guardianPhone: '',
+              nucleo: t.nucleo || (state.nucleos[0] ? state.nucleos[0].name : 'Sede Sítio Cercado — Curitiba'),
+              teacher: '',
+              category: 'Adulto',
+              graduation: t.graduation || 'Professor',
+              startDate: '',
+              obs: '',
+              isTeacher: true,
+              teacherRole: t.graduation || 'Professor',
+              bio: t.bio || '',
+              showPublic: Boolean(t.showPublic),
+              status: 'ativo'
+            };
+            const ok = await db.insertStudent(member);
+            if (ok) {
+              state.students.unshift(member);
+              imported++;
+            }
+          }
+          if (!USE_SUPABASE) saveStorage('arte_raca_students_v1', state.students);
+          renderStudentsPanel();
+          renderTeachersList();
+          showToast(`${imported} ${imported === 1 ? 'professor importado' : 'professores importados'} para Membros!`);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('student-admin-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('st-nome').value.trim();
+        const whatsapp = formatWhatsAppInput(document.getElementById('st-whatsapp').value.trim()) || document.getElementById('st-whatsapp').value.trim();
+        if (!name || !whatsapp) {
+          showToast('Preencha nome completo e WhatsApp do membro.');
+          return;
+        }
+        const btn = document.getElementById('student-modal-submit-btn');
+        btn.disabled = true;
+        try {
+          let photoUrl = pendingMemberPhotoState.removed ? '' : (pendingMemberPhotoState.currentUrl || '');
+          const photoFile = document.getElementById('st-foto').files && document.getElementById('st-foto').files[0];
+          if (photoFile) {
+            photoUrl = await db.uploadMediaImage(photoFile, 'teachers', 600, 0.82);
+          }
+
+          const isTeacher = document.getElementById('st-is-teacher').checked;
+          const payload = {
+            id: state.editingStudentId || ('stu-' + Date.now()),
+            name,
+            nickname: document.getElementById('st-apelido').value.trim(),
+            birthDate: document.getElementById('st-nascimento').value,
+            whatsapp,
+            email: document.getElementById('st-email').value.trim(),
+            instagram: document.getElementById('st-instagram').value.trim(),
+            photo: photoUrl,
+            guardianName: document.getElementById('st-resp-nome').value.trim(),
+            guardianPhone: formatWhatsAppInput(document.getElementById('st-resp-tel').value.trim()) || document.getElementById('st-resp-tel').value.trim(),
+            nucleo: document.getElementById('st-nucleo').value,
+            teacher: document.getElementById('st-professor').value,
+            category: document.getElementById('st-categoria').value,
+            graduation: document.getElementById('st-graduacao').value,
+            startDate: document.getElementById('st-inicio').value,
+            obs: document.getElementById('st-obs').value.trim(),
+            isTeacher,
+            teacherRole: isTeacher ? document.getElementById('st-teacher-role').value : '',
+            bio: isTeacher ? document.getElementById('st-bio').value.trim() : '',
+            showPublic: isTeacher ? document.getElementById('st-show-public').checked : false,
+            status: document.getElementById('st-status').value
+          };
+          if (state.editingStudentId) {
+            const ok = await db.updateStudent(payload);
+            if (!ok) return;
+            const idx = state.students.findIndex(s => s.id === payload.id);
+            if (idx >= 0) state.students[idx] = payload;
+            showToast('Dados do membro atualizados!');
+          } else {
+            const ok = await db.insertStudent(payload);
+            if (!ok) return;
+            state.students.unshift(payload);
+            showToast(`Membro "${name}" cadastrado!`);
+          }
+          if (!USE_SUPABASE) saveStorage('arte_raca_students_v1', state.students);
+          await syncTeacherFromMember(payload);
+          closeStudentModal();
+          renderStudentsPanel();
+        } catch (err) {
+          showToast('Erro ao salvar membro: ' + (err && err.message ? err.message : 'tente novamente.'));
+        } finally {
+          btn.disabled = false;
+        }
+      });
 
       function showAuthError(msg) {
         const errEl = document.getElementById('admin-pin-error');
@@ -5977,11 +7964,14 @@
         document.getElementById('change-password-form').reset();
       };
 
-      document.getElementById('admin-change-pass-btn').addEventListener('click', () => {
-        document.getElementById('change-pass-error').classList.add('hidden');
-        document.getElementById('change-password-form').reset();
-        document.getElementById('change-password-modal').classList.remove('hidden');
-      });
+      const adminChangePassBtn = document.getElementById('admin-change-pass-btn');
+      if (adminChangePassBtn) {
+        adminChangePassBtn.addEventListener('click', () => {
+          document.getElementById('change-pass-error').classList.add('hidden');
+          document.getElementById('change-password-form').reset();
+          document.getElementById('change-password-modal').classList.remove('hidden');
+        });
+      }
       document.getElementById('close-change-pass-modal-btn').addEventListener('click', closeChangePassModal);
       document.getElementById('cancel-change-pass-btn').addEventListener('click', closeChangePassModal);
 
@@ -6072,13 +8062,265 @@
         renderNucleos();
       });
 
-      // Núcleo form (Admin) with create + edit + multiple photos & Google Maps
+      // Núcleo form (Admin) with create + edit + interactive 4:3 cropper & Google Maps
+      let pendingNucleoCroppedFiles = [];
+      let pendingNucleoPreviewUrls = [];
+
+      function clearNucleoCroppedPhotos() {
+        pendingNucleoPreviewUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+        pendingNucleoPreviewUrls = [];
+        pendingNucleoCroppedFiles = [];
+        const prev = document.getElementById('nuc-fotos-preview');
+        if (prev) {
+          prev.innerHTML = '';
+          prev.classList.add('hidden');
+        }
+        const inp = document.getElementById('nuc-fotos');
+        if (inp) inp.value = '';
+      }
+
+      function renderNucleoCroppedPreviews() {
+        const prev = document.getElementById('nuc-fotos-preview');
+        if (!prev) return;
+        if (pendingNucleoCroppedFiles.length === 0) {
+          prev.innerHTML = '';
+          prev.classList.add('hidden');
+          return;
+        }
+        prev.classList.remove('hidden');
+        prev.innerHTML = pendingNucleoPreviewUrls.map((url, idx) => `
+          <div class="relative w-16 aspect-[4/3] rounded-lg overflow-hidden border border-slate-300 bg-slate-900">
+            <img src="${url}" alt="Prévia ${idx + 1}" class="w-full h-full object-cover" />
+          </div>
+        `).join('') + `
+          <button type="button" id="clear-nuc-cropped-btn" class="text-[11px] font-semibold text-red-600 hover:text-red-700 ml-1">
+            Limpar (${pendingNucleoCroppedFiles.length})
+          </button>
+        `;
+        const clearBtn = document.getElementById('clear-nuc-cropped-btn');
+        if (clearBtn) clearBtn.addEventListener('click', clearNucleoCroppedPhotos);
+      }
+
+      // Interactive 4:3 Cropper / Framer Modal
+      const cropModalState = {
+        queue: [],
+        index: 0,
+        results: [],
+        img: null,
+        mode: 'fit', // 'fit' | 'cover'
+        zoom: 1,
+        offsetX: 0,
+        offsetY: 0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0
+      };
+
+      function drawNucleoCropCanvas() {
+        const canvas = document.getElementById('nucleo-crop-canvas');
+        if (!canvas || !cropModalState.img) return;
+        const ctx = canvas.getContext('2d');
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const img = cropModalState.img;
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, cw, ch);
+
+        if (cropModalState.mode === 'fit') {
+          const coverScale = Math.max(cw / img.width, ch / img.height) * 1.1;
+          const bw = img.width * coverScale;
+          const bh = img.height * coverScale;
+          ctx.save();
+          ctx.filter = 'blur(22px) brightness(0.45)';
+          ctx.drawImage(img, (cw - bw) / 2, (ch - bh) / 2, bw, bh);
+          ctx.restore();
+
+          const fitScale = Math.min(cw / img.width, ch / img.height);
+          const fw = img.width * fitScale;
+          const fh = img.height * fitScale;
+          ctx.drawImage(img, (cw - fw) / 2, (ch - fh) / 2, fw, fh);
+        } else {
+          const baseScale = Math.max(cw / img.width, ch / img.height);
+          const scale = baseScale * cropModalState.zoom;
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          const maxOffX = Math.max(0, (dw - cw) / 2);
+          const maxOffY = Math.max(0, (dh - ch) / 2);
+          cropModalState.offsetX = Math.max(-maxOffX, Math.min(maxOffX, cropModalState.offsetX));
+          cropModalState.offsetY = Math.max(-maxOffY, Math.min(maxOffY, cropModalState.offsetY));
+          ctx.drawImage(img, (cw - dw) / 2 + cropModalState.offsetX, (ch - dh) / 2 + cropModalState.offsetY, dw, dh);
+        }
+      }
+
+      function setNucleoCropMode(mode) {
+        cropModalState.mode = mode;
+        const fitBtn = document.getElementById('nucleo-crop-mode-fit');
+        const coverBtn = document.getElementById('nucleo-crop-mode-cover');
+        const zoomWrap = document.getElementById('nucleo-crop-zoom-controls');
+        const hint = document.getElementById('nucleo-crop-hint');
+        const canvas = document.getElementById('nucleo-crop-canvas');
+        const isFit = mode === 'fit';
+
+        fitBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold border transition-colors ' +
+          (isFit ? 'bg-red-700 text-white border-red-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50');
+        coverBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold border transition-colors ' +
+          (!isFit ? 'bg-red-700 text-white border-red-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50');
+        zoomWrap.classList.toggle('hidden', isFit);
+        canvas.style.cursor = isFit ? 'default' : 'grab';
+        hint.textContent = isFit
+          ? 'Ideal para cartazes, flyers e logos: mantém a imagem 100% inteira com fundo desfocado no padrão 4:3.'
+          : 'Arraste a imagem para enquadrar o foco e use o zoom para preencher todo o card 4:3.';
+        drawNucleoCropCanvas();
+      }
+
+      function loadCurrentCropQueueImage() {
+        const file = cropModalState.queue[cropModalState.index];
+        if (!file) return;
+        const stepLabel = document.getElementById('nucleo-crop-step-label');
+        if (stepLabel) stepLabel.textContent = `Foto ${cropModalState.index + 1} de ${cropModalState.queue.length} • Padrão 960×720`;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            cropModalState.img = img;
+            cropModalState.zoom = 1;
+            cropModalState.offsetX = 0;
+            cropModalState.offsetY = 0;
+            document.getElementById('nucleo-crop-zoom').value = '1';
+            // Default to 'cover' for landscape photos close to 4:3, 'fit' for vertical/square posters
+            const ratio = img.width / img.height;
+            setNucleoCropMode(ratio >= 1.15 && ratio <= 1.65 ? 'cover' : 'fit');
+            document.getElementById('nucleo-crop-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function closeNucleoCropModal(cancelled) {
+        document.getElementById('nucleo-crop-modal').classList.add('hidden');
+        cropModalState.queue = [];
+        cropModalState.img = null;
+        if (cancelled) {
+          document.getElementById('nuc-fotos').value = '';
+        }
+      }
+
+      document.getElementById('nucleo-crop-mode-fit').addEventListener('click', () => setNucleoCropMode('fit'));
+      document.getElementById('nucleo-crop-mode-cover').addEventListener('click', () => setNucleoCropMode('cover'));
+      document.getElementById('nucleo-crop-zoom').addEventListener('input', (e) => {
+        cropModalState.zoom = parseFloat(e.target.value) || 1;
+        drawNucleoCropCanvas();
+      });
+      document.getElementById('nucleo-crop-reset-btn').addEventListener('click', () => {
+        cropModalState.zoom = 1;
+        cropModalState.offsetX = 0;
+        cropModalState.offsetY = 0;
+        document.getElementById('nucleo-crop-zoom').value = '1';
+        drawNucleoCropCanvas();
+      });
+      document.getElementById('nucleo-crop-close-btn').addEventListener('click', () => closeNucleoCropModal(true));
+      document.getElementById('nucleo-crop-cancel-btn').addEventListener('click', () => closeNucleoCropModal(true));
+
+      const cropCanvasEl = document.getElementById('nucleo-crop-canvas');
+      const startCropDrag = (clientX, clientY) => {
+        if (cropModalState.mode !== 'cover') return;
+        cropModalState.dragging = true;
+        cropModalState.lastX = clientX;
+        cropModalState.lastY = clientY;
+        cropCanvasEl.style.cursor = 'grabbing';
+      };
+      const moveCropDrag = (clientX, clientY) => {
+        if (!cropModalState.dragging) return;
+        const rect = cropCanvasEl.getBoundingClientRect();
+        const scaleX = cropCanvasEl.width / (rect.width || 1);
+        const scaleY = cropCanvasEl.height / (rect.height || 1);
+        cropModalState.offsetX += (clientX - cropModalState.lastX) * scaleX;
+        cropModalState.offsetY += (clientY - cropModalState.lastY) * scaleY;
+        cropModalState.lastX = clientX;
+        cropModalState.lastY = clientY;
+        drawNucleoCropCanvas();
+      };
+      const endCropDrag = () => {
+        if (!cropModalState.dragging) return;
+        cropModalState.dragging = false;
+        cropCanvasEl.style.cursor = cropModalState.mode === 'cover' ? 'grab' : 'default';
+      };
+      cropCanvasEl.addEventListener('pointerdown', (e) => {
+        if (cropCanvasEl.setPointerCapture) cropCanvasEl.setPointerCapture(e.pointerId);
+        startCropDrag(e.clientX, e.clientY);
+      });
+      cropCanvasEl.addEventListener('pointermove', (e) => moveCropDrag(e.clientX, e.clientY));
+      cropCanvasEl.addEventListener('pointerup', endCropDrag);
+      cropCanvasEl.addEventListener('pointercancel', endCropDrag);
+
+      document.getElementById('nucleo-crop-confirm-btn').addEventListener('click', () => {
+        cropCanvasEl.toBlob((blob) => {
+          if (!blob) return;
+          const orig = cropModalState.queue[cropModalState.index];
+          const baseName = (orig && orig.name ? orig.name.replace(/\.[^.]+$/, '') : 'nucleo') + '-4x3.jpg';
+          const croppedFile = new File([blob], baseName, { type: 'image/jpeg' });
+          cropModalState.results.push(croppedFile);
+
+          if (cropModalState.index + 1 < cropModalState.queue.length) {
+            cropModalState.index += 1;
+            loadCurrentCropQueueImage();
+          } else {
+            pendingNucleoPreviewUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+            pendingNucleoCroppedFiles = cropModalState.results.slice();
+            pendingNucleoPreviewUrls = pendingNucleoCroppedFiles.map(f => URL.createObjectURL(f));
+            renderNucleoCroppedPreviews();
+            closeNucleoCropModal(false);
+            showToast(`${pendingNucleoCroppedFiles.length} ${pendingNucleoCroppedFiles.length === 1 ? 'foto enquadrada' : 'fotos enquadradas'} no padrão 4:3!`);
+          }
+        }, 'image/jpeg', 0.86);
+      });
+
+      document.getElementById('nuc-fotos').addEventListener('change', (e) => {
+        const selected = Array.from(e.target.files || []).slice(0, 3);
+        if (selected.length === 0) return;
+        cropModalState.queue = selected;
+        cropModalState.index = 0;
+        cropModalState.results = [];
+        loadCurrentCropQueueImage();
+      });
+
       function resetNucleoFormMode() {
         state.editingNucleoId = null;
         document.getElementById('nucleo-form').reset();
+        clearNucleoCroppedPhotos();
+        populateTeacherSelect();
+        document.getElementById('nuc-prof').value = '';
+        document.getElementById('nuc-cidade').value = 'Curitiba - PR';
+        const schedContainer = document.getElementById('nuc-schedule-rows');
+        if (schedContainer) {
+          schedContainer.innerHTML = '';
+          addNucleoScheduleRow({ days: ['Seg', 'Qua', 'Sex'], start: '19:00', end: '20:30', turma: 'Geral' });
+        }
         document.getElementById('nucleo-form-title').textContent = 'Cadastrar Novo Espaço / Núcleo';
         document.getElementById('nucleo-form-submit-btn').textContent = 'Salvar Núcleo na Lista';
       }
+
+      document.getElementById('nuc-whats').addEventListener('input', (e) => {
+        e.target.value = formatWhatsAppInput(e.target.value);
+      });
+
+      document.getElementById('nuc-prof').addEventListener('change', (e) => {
+        const selectedName = e.target.value;
+        const whatsInput = document.getElementById('nuc-whats');
+        if (!selectedName || !whatsInput || whatsInput.value.trim()) return;
+        const teacher = state.teachers.find(t => t.name === selectedName);
+        if (teacher && teacher.phone) {
+          whatsInput.value = formatWhatsAppInput(teacher.phone);
+        }
+      });
+
+      document.getElementById('add-nuc-schedule-row-btn').addEventListener('click', () => {
+        addNucleoScheduleRow({ days: [], start: '19:00', end: '20:30', turma: 'Geral' });
+      });
 
       document.getElementById('toggle-nucleo-form-btn').addEventListener('click', () => {
         const panel = document.getElementById('nucleo-form-panel');
@@ -6101,15 +8343,28 @@
         e.preventDefault();
         const name = document.getElementById('nuc-nome').value.trim();
         const professor = document.getElementById('nuc-prof').value.trim();
-        const whatsapp = document.getElementById('nuc-whats').value.trim();
-        const address = document.getElementById('nuc-endereco').value.trim();
+        const whatsapp = formatWhatsAppInput(document.getElementById('nuc-whats').value.trim());
+        const rua = document.getElementById('nuc-rua').value.trim();
+        const bairro = document.getElementById('nuc-bairro').value.trim();
+        const cidade = document.getElementById('nuc-cidade').value.trim();
+        const address = formatNucleoAddress(rua, bairro, cidade);
         const mapsUrl = document.getElementById('nuc-maps').value.trim();
-        const schedule = document.getElementById('nuc-horarios').value.trim();
+        const schedule = buildNucleoScheduleString();
         const instagram = document.getElementById('nuc-insta').value.trim();
-        const files = Array.from(document.getElementById('nuc-fotos').files || []).slice(0, 3);
+        const files = pendingNucleoCroppedFiles.length > 0
+          ? pendingNucleoCroppedFiles.slice(0, 3)
+          : Array.from(document.getElementById('nuc-fotos').files || []).slice(0, 3);
 
-        if (!name || !professor || !whatsapp || !address || !schedule) {
-          showToast('Preencha todos os campos obrigatórios do núcleo.');
+        if (!name || !professor || !whatsapp || !rua || !bairro || !cidade) {
+          showToast('Preencha nome, professor, WhatsApp, rua, bairro e cidade do espaço.');
+          return;
+        }
+        if (whatsapp.replace(/\D/g, '').length < 10) {
+          showToast('Informe um WhatsApp válido com DDD (Ex.: (41) 99999-9999).');
+          return;
+        }
+        if (!schedule) {
+          showToast('Selecione pelo menos um dia da semana e o horário de treino.');
           return;
         }
 
@@ -6166,6 +8421,14 @@
             .then(saveNucleoWithPhotos)
             .catch(() => showToast('Erro ao enviar as fotos selecionadas.'));
         }
+      });
+
+      // Eventos: abas Próximos / Realizados / Todos
+      document.querySelectorAll('.event-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.eventFilter = btn.dataset.eventTab;
+          renderEvents();
+        });
       });
 
       // Eventos form (Admin) with create + edit
@@ -6659,52 +8922,43 @@
         }
       });
 
-      // Configurações: Teacher Form (Create + Edit)
-      function resetTeacherForm() {
-        state.editingTeacherId = null;
-        document.getElementById('teacher-form').reset();
-        document.getElementById('teacher-form-title').textContent = 'Professores dos Núcleos';
-        document.getElementById('teacher-form-submit-btn').textContent = 'Cadastrar Professor';
-        document.getElementById('cancel-teacher-edit-btn').classList.add('hidden');
-      }
-
-      document.getElementById('cancel-teacher-edit-btn').addEventListener('click', resetTeacherForm);
-
-      document.getElementById('teacher-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const name = document.getElementById('prof-nome').value.trim();
-        const graduation = document.getElementById('prof-graduacao').value;
-        const phone = document.getElementById('prof-telefone').value.trim();
-        const nucleo = document.getElementById('prof-nucleo').value.trim();
-        if (!name || !phone) {
-          showToast('Preencha nome e telefone do professor.');
-          return;
-        }
-        const isEditing = Boolean(state.editingTeacherId);
-        if (isEditing) {
-          const idx = state.teachers.findIndex(t => t.id === state.editingTeacherId);
-          if (idx !== -1) {
-            const updated = { ...state.teachers[idx], name, graduation, phone, nucleo };
-            const ok = await db.upsertTeacher(updated);
-            if (!ok) return;
-            state.teachers[idx] = updated;
-          }
-        } else {
-          const created = { id: 'prof-' + Date.now(), name, graduation, phone, nucleo };
-          const ok = await db.upsertTeacher(created);
-          if (!ok) return;
-          state.teachers.push(created);
-        }
-        if (!USE_SUPABASE) saveStorage('arte_raca_teachers_v1', state.teachers);
-        renderTeachersList();
-        populateTeacherSelect();
-        resetTeacherForm();
-        showToast(isEditing ? 'Professor atualizado!' : 'Professor cadastrado!');
+      // Configurações: Atalhos para Professores dentro do Cadastro Unificado de Membros
+      document.getElementById('goto-members-teachers-btn').addEventListener('click', () => {
+        state.studentFilter = 'professores';
+        state.studentPage = 1;
+        navigateTo('admin-alunos');
       });
 
-      // Admin shortcut to Orders Tab
+      document.getElementById('add-teacher-from-cfg-btn').addEventListener('click', () => {
+        state.studentFilter = 'professores';
+        state.studentPage = 1;
+        navigateTo('admin-alunos');
+        openStudentModal(null, true);
+      });
+
+      renderAboutTeam();
+
+      // Unsaved form navigation guard modal
+      document.getElementById('unsaved-nav-stay-btn').addEventListener('click', () => {
+        pendingNavigationPage = null;
+        document.getElementById('unsaved-nav-modal').classList.add('hidden');
+      });
+      document.getElementById('unsaved-nav-leave-btn').addEventListener('click', () => {
+        const targetPage = pendingNavigationPage;
+        pendingNavigationPage = null;
+        document.getElementById('unsaved-nav-modal').classList.add('hidden');
+        closeAllOpenAdminForms();
+        if (state.currentPage === 'pedido') clearPendingOrderDraft();
+        if (typeof clearNucleoCroppedPhotos === 'function') clearNucleoCroppedPhotos();
+        if (targetPage) navigateTo(targetPage, { force: true });
+      });
+
+      // Admin shortcut to Orders & Members Tabs
       document.getElementById('admin-goto-orders-btn').addEventListener('click', () => {
         navigateTo('admin-pedidos');
+      });
+      document.getElementById('admin-goto-members-btn').addEventListener('click', () => {
+        navigateTo('admin-alunos');
       });
 
       // Order Detail Modal Close

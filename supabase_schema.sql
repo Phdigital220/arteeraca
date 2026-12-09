@@ -25,15 +25,26 @@ CREATE TABLE IF NOT EXISTS public.admins (
 
 ALTER TABLE public.admins ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT true;
 
--- Professores dos núcleos
+-- Professores dos núcleos (sincronizado automaticamente com Membros marcados como Professor)
 CREATE TABLE IF NOT EXISTS public.teachers (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
+  full_name TEXT DEFAULT '',
   graduation TEXT NOT NULL,
   phone TEXT NOT NULL,
   nucleo TEXT DEFAULT '',
+  instagram TEXT DEFAULT '',
+  photo TEXT DEFAULT '',
+  bio TEXT DEFAULT '',
+  show_public BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.teachers ADD COLUMN IF NOT EXISTS full_name TEXT DEFAULT '';
+ALTER TABLE public.teachers ADD COLUMN IF NOT EXISTS instagram TEXT DEFAULT '';
+ALTER TABLE public.teachers ADD COLUMN IF NOT EXISTS photo TEXT DEFAULT '';
+ALTER TABLE public.teachers ADD COLUMN IF NOT EXISTS bio TEXT DEFAULT '';
+ALTER TABLE public.teachers ADD COLUMN IF NOT EXISTS show_public BOOLEAN NOT NULL DEFAULT false;
 
 -- Núcleos e horários
 CREATE TABLE IF NOT EXISTS public.nucleos (
@@ -110,8 +121,42 @@ ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS supplier_requested_at TIMESTA
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS delivered BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS delivered_at TIMESTAMPTZ;
 
+CREATE TABLE IF NOT EXISTS public.students (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  nickname TEXT DEFAULT '',
+  birth_date TEXT DEFAULT '',
+  whatsapp TEXT NOT NULL,
+  email TEXT DEFAULT '',
+  instagram TEXT DEFAULT '',
+  photo TEXT DEFAULT '',
+  guardian_name TEXT DEFAULT '',
+  guardian_phone TEXT DEFAULT '',
+  nucleo TEXT NOT NULL,
+  teacher TEXT DEFAULT '',
+  category TEXT NOT NULL DEFAULT 'Adulto',
+  graduation TEXT DEFAULT 'Sem corda (Iniciante)',
+  start_date TEXT DEFAULT '',
+  obs TEXT DEFAULT '',
+  is_teacher BOOLEAN NOT NULL DEFAULT false,
+  teacher_role TEXT DEFAULT '',
+  bio TEXT DEFAULT '',
+  show_public BOOLEAN NOT NULL DEFAULT false,
+  status TEXT NOT NULL DEFAULT 'pendente',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS email TEXT DEFAULT '';
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS instagram TEXT DEFAULT '';
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS photo TEXT DEFAULT '';
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS is_teacher BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS teacher_role TEXT DEFAULT '';
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS bio TEXT DEFAULT '';
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS show_public BOOLEAN NOT NULL DEFAULT false;
+
 CREATE INDEX IF NOT EXISTS idx_orders_created_at ON public.orders (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_events_date ON public.events (date ASC);
+CREATE INDEX IF NOT EXISTS idx_students_created_at ON public.students (created_at DESC);
 
 -- 2. FUNÇÕES DE AUTORIZAÇÃO (SECURITY DEFINER)
 -- ----------------------------------------------------------------------------
@@ -254,6 +299,7 @@ ALTER TABLE public.nucleos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.students ENABLE ROW LEVEL SECURITY;
 
 -- Limpa políticas anteriores para permitir reexecução segura
 DO $$
@@ -264,7 +310,7 @@ BEGIN
     SELECT policyname, tablename
     FROM pg_policies
     WHERE schemaname = 'public'
-      AND tablename IN ('site_config','admins','teachers','nucleos','events','products','orders')
+      AND tablename IN ('site_config','admins','teachers','nucleos','events','products','orders','students')
   LOOP
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', pol.policyname, pol.tablename);
   END LOOP;
@@ -382,6 +428,17 @@ CREATE POLICY "orders_admin_update"
 CREATE POLICY "orders_admin_delete"
   ON public.orders FOR DELETE
   USING (public.is_admin_with_perm('pedidos'));
+
+-- students: visitante com o link direto (#matricula) pode APENAS enviar ficha como 'pendente';
+-- somente ADM com permissão 'alunos' lê, aprova, cadastra, edita ou exclui alunos
+CREATE POLICY "students_public_insert"
+  ON public.students FOR INSERT
+  WITH CHECK (status = 'pendente');
+
+CREATE POLICY "students_admin_all"
+  ON public.students FOR ALL
+  USING (public.is_admin_with_perm('alunos'))
+  WITH CHECK (public.is_admin_with_perm('alunos'));
 
 -- 4. STORAGE BUCKETS & POLÍTICAS DE ARQUIVOS
 -- ----------------------------------------------------------------------------
