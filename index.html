@@ -150,6 +150,9 @@
     html.dark .bg-yellow-400.text-slate-900, html.dark .bg-yellow-300.text-slate-900,
     html.dark .bg-yellow-400 .text-slate-900 { color: #0f172a; }
     html.dark .hover\:bg-yellow-300:hover { background-color: #fde047; }
+    /* Palco branco suave para logos de patrocinadores continuarem legíveis no tema escuro */
+    .sponsor-logo-stage { background-color: #ffffff; }
+    html.dark .sponsor-logo-stage { background-color: #f8fafc; border-color: #334155; }
     /* Campos de formulario */
     html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
     html.dark select, html.dark textarea {
@@ -1495,6 +1498,97 @@
       <!-- Lista de Eventos -->
       <div id="eventos-grid" class="grid md:grid-cols-2 gap-6">
         <!-- Populated by JS -->
+      </div>
+
+      <!-- Seção Dedicada: Patrocinadores & Apoiadores (Mobile-First) -->
+      <div id="eventos-sponsors-section" class="hidden mt-10 sm:mt-14 pt-8 sm:pt-10 border-t border-slate-200 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-red-700">Apoio Cultural & Parcerias</span>
+            <h2 id="sponsors-section-title" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-0.5">
+              Patrocinadores do Último Evento
+            </h2>
+            <p id="sponsors-section-subtitle" class="text-xs sm:text-sm text-slate-600 mt-1">
+              Empresas e apoiadores que fortaleceram nosso último encontro de capoeira.
+            </p>
+          </div>
+          <button id="toggle-sponsors-form-btn" type="button" data-admin-perm="eventos"
+                  class="admin-only hidden inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors w-full sm:w-auto shrink-0">
+            <i data-lucide="handshake" class="w-4 h-4"></i>
+            <span>Gerenciar Patrocinadores</span>
+          </button>
+        </div>
+
+        <!-- Admin-only: Painel de Gestão de Patrocinadores -->
+        <div id="sponsors-form-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5 fade-in">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Gerenciar Patrocinadores & Apoiadores</h3>
+            <button id="close-sponsors-form-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <!-- Editar Título / Evento de Referência -->
+          <div class="grid sm:grid-cols-12 gap-3 pb-4 border-b border-slate-100 items-end">
+            <div class="sm:col-span-5">
+              <label for="sponsors-title-input" class="block text-xs font-semibold text-slate-700 mb-1">Título da Seção</label>
+              <input id="sponsors-title-input" type="text" placeholder="Ex.: Patrocinadores do 33º Encontro"
+                     class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-red-600" />
+            </div>
+            <div class="sm:col-span-5">
+              <label for="sponsors-subtitle-input" class="block text-xs font-semibold text-slate-700 mb-1">Subtítulo / Mensagem</label>
+              <input id="sponsors-subtitle-input" type="text" placeholder="Ex.: Obrigado aos parceiros que fortaleceram nosso evento!"
+                     class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-red-600" />
+            </div>
+            <div class="sm:col-span-2">
+              <button id="save-sponsors-meta-btn" type="button"
+                      class="w-full py-2.5 sm:py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-colors">
+                Salvar Texto
+              </button>
+            </div>
+          </div>
+
+          <!-- Adicionar / Editar Patrocinador -->
+          <div class="flex items-center justify-between gap-2">
+            <h4 id="sponsor-form-mode-title" class="text-xs font-bold uppercase tracking-wider text-slate-600">Adicionar Novo Patrocinador</h4>
+            <button id="cancel-sponsor-edit-btn" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800">
+              Cancelar edição
+            </button>
+          </div>
+          <form id="sponsor-add-form" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 items-end">
+            <div>
+              <label for="sponsor-name" class="block text-xs font-semibold text-slate-700 mb-1">Nome do Patrocinador *</label>
+              <input id="sponsor-name" type="text" required placeholder="Ex.: Academia / Padaria / Empresa"
+                     class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-red-600" />
+            </div>
+            <div>
+              <label for="sponsor-url" class="block text-xs font-semibold text-slate-700 mb-1">Instagram ou Site (opcional)</label>
+              <input id="sponsor-url" type="text" placeholder="@empresa ou https://..."
+                     class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-red-600" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-1">
+              <label id="sponsor-logo-label" for="sponsor-logo" class="block text-xs font-semibold text-slate-700 mb-1">Logo do Patrocinador *</label>
+              <input id="sponsor-logo" type="file" accept="image/*"
+                     class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 cursor-pointer" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-3 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2 pt-1">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                <input id="sponsor-active" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-red-700 accent-red-700" />
+                <span>Visível neste evento (desmarque para guardar como inativo)</span>
+              </label>
+              <button id="sponsor-add-submit-btn" type="submit"
+                      class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span id="sponsor-submit-label">Adicionar Patrocinador</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Grade Mobile-First de Logos dos Patrocinadores -->
+        <div id="sponsors-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          <!-- Populated by JS -->
+        </div>
       </div>
     </section>
 
@@ -3709,6 +3803,14 @@
           }
           const gradRow = cfgRes.data.find(c => c.key === 'graduacao');
           applyGradImagePreview(gradRow && gradRow.value ? gradRow.value.imageUrl : '');
+          const sponsorsRow = cfgRes.data.find(c => c.key === 'sponsors');
+          if (sponsorsRow && sponsorsRow.value && typeof sponsorsRow.value === 'object') {
+            state.sponsorsConfig = {
+              title: sponsorsRow.value.title || 'Patrocinadores do Último Evento',
+              subtitle: sponsorsRow.value.subtitle || 'Empresas e apoiadores que fortaleceram nosso último encontro de capoeira.',
+              items: Array.isArray(sponsorsRow.value.items) ? sponsorsRow.value.items : []
+            };
+          }
         }
         if (!teachersRes.error && Array.isArray(teachersRes.data) && teachersRes.data.length > 0) {
           state.teachers = teachersRes.data.map(t => ({
@@ -3741,6 +3843,7 @@
         populateProductSelect();
         renderNucleos();
         renderEvents();
+        renderSponsors();
         renderProducts();
         renderAboutTeam();
         updateOrderSummary();
@@ -3856,6 +3959,20 @@
           updated_at: new Date().toISOString()
         });
         if (error) { showToast('Erro ao salvar contatos no banco: ' + error.message); return false; }
+        return true;
+      },
+
+      async saveSponsorsConfig(cfg) {
+        if (!USE_SUPABASE) {
+          try { localStorage.setItem('arte_raca_sponsors_v1', JSON.stringify(cfg)); } catch (e) {}
+          return true;
+        }
+        const { error } = await sb.from('site_config').upsert({
+          key: 'sponsors',
+          value: cfg,
+          updated_at: new Date().toISOString()
+        });
+        if (error) { showToast('Erro ao salvar patrocinadores no banco: ' + error.message); return false; }
         return true;
       },
 
@@ -4121,7 +4238,7 @@
 
       async insertStudent(s) {
         if (!USE_SUPABASE) return saveStorage('arte_raca_students_v1', state.students);
-        const { error } = await sb.from('students').insert({
+        const row = {
           id: s.id,
           name: s.name,
           nickname: s.nickname || '',
@@ -4146,14 +4263,21 @@
           lgpd_consent_at: s.lgpdConsentAt || null,
           image_consent: Boolean(s.imageConsent),
           status: s.status || 'pendente'
-        });
+        };
+        let { error } = await sb.from('students').insert(row);
+        if (error && /schema cache|does not exist|column/i.test(error.message || '')) {
+          delete row.image_consent;
+          delete row.lgpd_consent;
+          delete row.lgpd_consent_at;
+          ({ error } = await sb.from('students').insert(row));
+        }
         if (error) { showToast('Erro ao salvar cadastro do membro: ' + error.message); return false; }
         return true;
       },
 
       async updateStudent(s) {
         if (!USE_SUPABASE) return saveStorage('arte_raca_students_v1', state.students);
-        const { error } = await sb.from('students').update({
+        const row = {
           name: s.name,
           nickname: s.nickname || '',
           birth_date: s.birthDate || '',
@@ -4175,7 +4299,12 @@
           show_public: Boolean(s.showPublic),
           image_consent: Boolean(s.imageConsent),
           status: s.status || 'ativo'
-        }).eq('id', s.id);
+        };
+        let { error } = await sb.from('students').update(row).eq('id', s.id);
+        if (error && /schema cache|does not exist|column/i.test(error.message || '')) {
+          delete row.image_consent;
+          ({ error } = await sb.from('students').update(row).eq('id', s.id));
+        }
         if (error) { showToast('Erro ao atualizar membro: ' + error.message); return false; }
         return true;
       },
@@ -4250,6 +4379,26 @@
         } catch (e) {}
         return { email: 'maliciadabahia@live.com', whatsapp: '' };
       })(),
+      sponsorsConfig: (() => {
+        try {
+          const saved = localStorage.getItem('arte_raca_sponsors_v1');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && typeof parsed === 'object') {
+              return {
+                title: parsed.title || 'Patrocinadores do Último Evento',
+                subtitle: parsed.subtitle || 'Empresas e apoiadores que fortaleceram nosso último encontro de capoeira.',
+                items: Array.isArray(parsed.items) ? parsed.items : []
+              };
+            }
+          }
+        } catch (e) {}
+        return {
+          title: 'Patrocinadores do Último Evento',
+          subtitle: 'Empresas e apoiadores que fortaleceram nosso último encontro de capoeira.',
+          items: []
+        };
+      })(),
       admins: loadStorage('arte_raca_admins_v1', DEFAULT_ADMINS, false),
       nucleos: loadStorage('arte_raca_nucleos_v2', DEFAULT_NUCLEOS, false),
       events: loadStorage('arte_raca_events_v1', DEFAULT_EVENTS, true),
@@ -4318,7 +4467,10 @@
         el.classList.toggle('hidden', !allowed);
       });
       if (!state.isAdmin || !hasPerm('nucleos')) document.getElementById('nucleo-form-panel').classList.add('hidden');
-      if (!state.isAdmin || !hasPerm('eventos')) document.getElementById('event-form-panel').classList.add('hidden');
+      if (!state.isAdmin || !hasPerm('eventos')) {
+        document.getElementById('event-form-panel').classList.add('hidden');
+        document.getElementById('sponsors-form-panel').classList.add('hidden');
+      }
       if (!state.isAdmin || !hasPerm('vitrine')) document.getElementById('product-form-panel').classList.add('hidden');
       if (state.currentPage === 'admin-pedidos' && (!state.isAdmin || !hasPerm('pedidos'))) navigateTo('apresentacao');
       if (state.currentPage === 'admin-alunos' && (!state.isAdmin || !hasPerm('alunos'))) navigateTo('apresentacao');
@@ -4584,6 +4736,7 @@
       const checks = [
         { id: 'nucleo-form-panel', label: 'Cadastro / Edição de Espaço' },
         { id: 'event-form-panel', label: 'Cadastro / Edição de Evento' },
+        { id: 'sponsors-form-panel', label: 'Gestão de Patrocinadores' },
         { id: 'product-form-panel', label: 'Cadastro / Edição de Produto' },
         { id: 'student-modal', label: 'Cadastro / Edição de Membro' },
         { id: 'edit-admin-modal', label: 'Edição de Administrador' }
@@ -4648,6 +4801,8 @@
 
       hideAndReset('event-form-panel', 'event-form');
       state.editingEventId = null;
+      hideAndReset('sponsors-form-panel', 'sponsor-add-form');
+      state.editingSponsorId = null;
 
       hideAndReset('product-form-panel', 'product-form');
       state.editingProductId = null;
@@ -5429,6 +5584,161 @@
 
       if (window.lucide) lucide.createIcons();
       renderHomeHighlights();
+      renderSponsors();
+    }
+
+    // ==================== PATROCINADORES DOS EVENTOS ====================
+    function normalizeSponsorUrl(input) {
+      const trimmed = (input || '').trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (trimmed.startsWith('@')) return normalizeInstaUrl(trimmed);
+      if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(trimmed)) return 'https://' + trimmed;
+      return normalizeInstaUrl(trimmed);
+    }
+
+    function renderSponsors() {
+      const section = document.getElementById('eventos-sponsors-section');
+      const grid = document.getElementById('sponsors-grid');
+      if (!section || !grid) return;
+
+      const cfg = state.sponsorsConfig || { title: 'Patrocinadores do Último Evento', subtitle: '', items: [] };
+      const allItems = Array.isArray(cfg.items) ? cfg.items : [];
+      const canManage = hasPerm('eventos');
+      const visibleItems = canManage ? allItems : allItems.filter(sp => sp.active !== false);
+
+      const titleEl = document.getElementById('sponsors-section-title');
+      const subEl = document.getElementById('sponsors-section-subtitle');
+      if (titleEl) titleEl.textContent = cfg.title || 'Patrocinadores do Último Evento';
+      if (subEl) subEl.textContent = cfg.subtitle || '';
+
+      if (visibleItems.length === 0 && !canManage) {
+        section.classList.add('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+
+      section.classList.remove('hidden');
+
+      if (visibleItems.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-2 sm:col-span-3 lg:col-span-4 bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs sm:text-sm text-slate-500">
+            Nenhum patrocinador cadastrado ainda. Clique em <strong>Gerenciar Patrocinadores</strong> acima para adicionar as logos do último evento.
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      // Ordena mostrando ativos primeiro e ocultos (inativos) depois no modo ADM
+      const ordered = visibleItems.slice().sort((a, b) => Number(b.active !== false) - Number(a.active !== false));
+
+      grid.innerHTML = ordered.map(sp => {
+        const isActive = sp.active !== false;
+        const logoUrl = safeUrl(sp.logo, true);
+        const linkUrl = safeUrl(normalizeSponsorUrl(sp.url));
+        const safeId = escapeHtml(sp.id);
+        const safeName = escapeHtml(sp.name);
+        const inner = `
+          <div class="sponsor-logo-stage w-full h-24 sm:h-28 rounded-xl border border-slate-100 p-3 flex items-center justify-center overflow-hidden ${!isActive ? 'grayscale opacity-65' : ''}">
+            ${logoUrl
+              ? `<img src="${escapeHtml(logoUrl)}" alt="Logo ${safeName}" class="max-w-full max-h-full object-contain" />`
+              : `<span class="text-xs font-extrabold text-slate-500 text-center">${safeName}</span>`
+            }
+          </div>
+          <div class="text-center space-y-0.5 pt-2.5">
+            <p class="text-xs sm:text-sm font-bold text-slate-900 truncate" title="${safeName}">${safeName}</p>
+            ${!isActive
+              ? `<p class="text-[10px] font-bold text-amber-700">Oculto neste evento</p>`
+              : (linkUrl ? `<p class="text-[11px] font-semibold text-red-700 inline-flex items-center justify-center gap-1"><span>Conhecer</span><i data-lucide="external-link" class="w-3 h-3"></i></p>` : '')
+            }
+          </div>
+        `;
+        return `
+          <article class="bg-white rounded-2xl border ${isActive ? 'border-slate-200' : 'border-dashed border-amber-300 opacity-85'} shadow-sm p-3 sm:p-3.5 relative hover:shadow-md transition-shadow flex flex-col justify-between">
+            ${canManage ? `
+              <div class="absolute top-2 right-2 z-10 flex items-center gap-1 bg-white/95 backdrop-blur rounded-full px-1 py-0.5 border border-slate-200 shadow-sm">
+                <button type="button" data-toggle-sponsor="${safeId}" title="${isActive ? 'Ocultar neste evento (manter salvo)' : 'Reativar neste evento'}"
+                        class="toggle-sponsor-btn w-6 h-6 rounded-full ${isActive ? 'text-emerald-600 hover:bg-emerald-50' : 'text-amber-600 hover:bg-amber-50'} inline-flex items-center justify-center transition-colors">
+                  <i data-lucide="${isActive ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-edit-sponsor="${safeId}" title="Editar patrocinador"
+                        class="edit-sponsor-btn w-6 h-6 rounded-full text-slate-500 hover:text-blue-600 hover:bg-blue-50 inline-flex items-center justify-center transition-colors">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-del-sponsor="${safeId}" title="Excluir patrocinador"
+                        class="del-sponsor-btn w-6 h-6 rounded-full text-slate-500 hover:text-red-600 hover:bg-red-50 inline-flex items-center justify-center transition-colors">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            ` : ''}
+            ${linkUrl
+              ? `<a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer" class="block focus:outline-none">${inner}</a>`
+              : `<div>${inner}</div>`
+            }
+          </article>
+        `;
+      }).join('');
+
+      if (canManage) {
+        grid.querySelectorAll('.toggle-sponsor-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.toggleSponsor;
+            const nextItems = allItems.map(x => x.id === id ? { ...x, active: x.active === false } : x);
+            const toggled = nextItems.find(x => x.id === id);
+            const nextCfg = { ...state.sponsorsConfig, items: nextItems };
+            const ok = await db.saveSponsorsConfig(nextCfg);
+            if (!ok) return;
+            state.sponsorsConfig = nextCfg;
+            renderSponsors();
+            showToast(toggled && toggled.active !== false
+              ? `"${toggled.name}" reativado neste evento!`
+              : `"${toggled ? toggled.name : 'Patrocinador'}" ocultado (salvo para próximos eventos).`);
+          });
+        });
+
+        grid.querySelectorAll('.edit-sponsor-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.editSponsor;
+            const sp = allItems.find(x => x.id === id);
+            if (!sp) return;
+            state.editingSponsorId = id;
+            document.getElementById('sponsors-title-input').value = cfg.title || 'Patrocinadores do Último Evento';
+            document.getElementById('sponsors-subtitle-input').value = cfg.subtitle || '';
+            document.getElementById('sponsor-form-mode-title').textContent = 'Editar Patrocinador';
+            document.getElementById('sponsor-submit-label').textContent = 'Salvar Alterações';
+            document.getElementById('sponsor-logo-label').textContent = 'Trocar Logo (opcional — vazio mantém atual)';
+            document.getElementById('cancel-sponsor-edit-btn').classList.remove('hidden');
+            document.getElementById('sponsor-name').value = sp.name || '';
+            document.getElementById('sponsor-url').value = sp.url || '';
+            document.getElementById('sponsor-active').checked = sp.active !== false;
+            document.getElementById('sponsor-logo').value = '';
+            const panel = document.getElementById('sponsors-form-panel');
+            panel.classList.remove('hidden');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        });
+
+        grid.querySelectorAll('.del-sponsor-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delSponsor;
+            const target = allItems.find(x => x.id === id);
+            askDeleteConfirmation(`Tem certeza que deseja excluir definitivamente o patrocinador "${target ? target.name : ''}"?`, async () => {
+              const nextCfg = {
+                ...state.sponsorsConfig,
+                items: allItems.filter(x => x.id !== id)
+              };
+              const ok = await db.saveSponsorsConfig(nextCfg);
+              if (!ok) return;
+              state.sponsorsConfig = nextCfg;
+              renderSponsors();
+              showToast('Patrocinador excluído.');
+            });
+          });
+        });
+      }
+
+      if (window.lucide) lucide.createIcons();
     }
 
     function populateNucleoSelect(selectedName) {
@@ -5628,6 +5938,161 @@
 
       if (window.lucide) lucide.createIcons();
       renderHomeHighlights();
+      renderSponsors();
+    }
+
+    // ==================== PATROCINADORES DOS EVENTOS ====================
+    function normalizeSponsorUrl(input) {
+      const trimmed = (input || '').trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (trimmed.startsWith('@')) return normalizeInstaUrl(trimmed);
+      if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(trimmed)) return 'https://' + trimmed;
+      return normalizeInstaUrl(trimmed);
+    }
+
+    function renderSponsors() {
+      const section = document.getElementById('eventos-sponsors-section');
+      const grid = document.getElementById('sponsors-grid');
+      if (!section || !grid) return;
+
+      const cfg = state.sponsorsConfig || { title: 'Patrocinadores do Último Evento', subtitle: '', items: [] };
+      const allItems = Array.isArray(cfg.items) ? cfg.items : [];
+      const canManage = hasPerm('eventos');
+      const visibleItems = canManage ? allItems : allItems.filter(sp => sp.active !== false);
+
+      const titleEl = document.getElementById('sponsors-section-title');
+      const subEl = document.getElementById('sponsors-section-subtitle');
+      if (titleEl) titleEl.textContent = cfg.title || 'Patrocinadores do Último Evento';
+      if (subEl) subEl.textContent = cfg.subtitle || '';
+
+      if (visibleItems.length === 0 && !canManage) {
+        section.classList.add('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+
+      section.classList.remove('hidden');
+
+      if (visibleItems.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-2 sm:col-span-3 lg:col-span-4 bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs sm:text-sm text-slate-500">
+            Nenhum patrocinador cadastrado ainda. Clique em <strong>Gerenciar Patrocinadores</strong> acima para adicionar as logos do último evento.
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      // Ordena mostrando ativos primeiro e ocultos (inativos) depois no modo ADM
+      const ordered = visibleItems.slice().sort((a, b) => Number(b.active !== false) - Number(a.active !== false));
+
+      grid.innerHTML = ordered.map(sp => {
+        const isActive = sp.active !== false;
+        const logoUrl = safeUrl(sp.logo, true);
+        const linkUrl = safeUrl(normalizeSponsorUrl(sp.url));
+        const safeId = escapeHtml(sp.id);
+        const safeName = escapeHtml(sp.name);
+        const inner = `
+          <div class="sponsor-logo-stage w-full h-24 sm:h-28 rounded-xl border border-slate-100 p-3 flex items-center justify-center overflow-hidden ${!isActive ? 'grayscale opacity-65' : ''}">
+            ${logoUrl
+              ? `<img src="${escapeHtml(logoUrl)}" alt="Logo ${safeName}" class="max-w-full max-h-full object-contain" />`
+              : `<span class="text-xs font-extrabold text-slate-500 text-center">${safeName}</span>`
+            }
+          </div>
+          <div class="text-center space-y-0.5 pt-2.5">
+            <p class="text-xs sm:text-sm font-bold text-slate-900 truncate" title="${safeName}">${safeName}</p>
+            ${!isActive
+              ? `<p class="text-[10px] font-bold text-amber-700">Oculto neste evento</p>`
+              : (linkUrl ? `<p class="text-[11px] font-semibold text-red-700 inline-flex items-center justify-center gap-1"><span>Conhecer</span><i data-lucide="external-link" class="w-3 h-3"></i></p>` : '')
+            }
+          </div>
+        `;
+        return `
+          <article class="bg-white rounded-2xl border ${isActive ? 'border-slate-200' : 'border-dashed border-amber-300 opacity-85'} shadow-sm p-3 sm:p-3.5 relative hover:shadow-md transition-shadow flex flex-col justify-between">
+            ${canManage ? `
+              <div class="absolute top-2 right-2 z-10 flex items-center gap-1 bg-white/95 backdrop-blur rounded-full px-1 py-0.5 border border-slate-200 shadow-sm">
+                <button type="button" data-toggle-sponsor="${safeId}" title="${isActive ? 'Ocultar neste evento (manter salvo)' : 'Reativar neste evento'}"
+                        class="toggle-sponsor-btn w-6 h-6 rounded-full ${isActive ? 'text-emerald-600 hover:bg-emerald-50' : 'text-amber-600 hover:bg-amber-50'} inline-flex items-center justify-center transition-colors">
+                  <i data-lucide="${isActive ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-edit-sponsor="${safeId}" title="Editar patrocinador"
+                        class="edit-sponsor-btn w-6 h-6 rounded-full text-slate-500 hover:text-blue-600 hover:bg-blue-50 inline-flex items-center justify-center transition-colors">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-del-sponsor="${safeId}" title="Excluir patrocinador"
+                        class="del-sponsor-btn w-6 h-6 rounded-full text-slate-500 hover:text-red-600 hover:bg-red-50 inline-flex items-center justify-center transition-colors">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            ` : ''}
+            ${linkUrl
+              ? `<a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer" class="block focus:outline-none">${inner}</a>`
+              : `<div>${inner}</div>`
+            }
+          </article>
+        `;
+      }).join('');
+
+      if (canManage) {
+        grid.querySelectorAll('.toggle-sponsor-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.toggleSponsor;
+            const nextItems = allItems.map(x => x.id === id ? { ...x, active: x.active === false } : x);
+            const toggled = nextItems.find(x => x.id === id);
+            const nextCfg = { ...state.sponsorsConfig, items: nextItems };
+            const ok = await db.saveSponsorsConfig(nextCfg);
+            if (!ok) return;
+            state.sponsorsConfig = nextCfg;
+            renderSponsors();
+            showToast(toggled && toggled.active !== false
+              ? `"${toggled.name}" reativado neste evento!`
+              : `"${toggled ? toggled.name : 'Patrocinador'}" ocultado (salvo para próximos eventos).`);
+          });
+        });
+
+        grid.querySelectorAll('.edit-sponsor-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.editSponsor;
+            const sp = allItems.find(x => x.id === id);
+            if (!sp) return;
+            state.editingSponsorId = id;
+            document.getElementById('sponsors-title-input').value = cfg.title || 'Patrocinadores do Último Evento';
+            document.getElementById('sponsors-subtitle-input').value = cfg.subtitle || '';
+            document.getElementById('sponsor-form-mode-title').textContent = 'Editar Patrocinador';
+            document.getElementById('sponsor-submit-label').textContent = 'Salvar Alterações';
+            document.getElementById('sponsor-logo-label').textContent = 'Trocar Logo (opcional — vazio mantém atual)';
+            document.getElementById('cancel-sponsor-edit-btn').classList.remove('hidden');
+            document.getElementById('sponsor-name').value = sp.name || '';
+            document.getElementById('sponsor-url').value = sp.url || '';
+            document.getElementById('sponsor-active').checked = sp.active !== false;
+            document.getElementById('sponsor-logo').value = '';
+            const panel = document.getElementById('sponsors-form-panel');
+            panel.classList.remove('hidden');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        });
+
+        grid.querySelectorAll('.del-sponsor-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delSponsor;
+            const target = allItems.find(x => x.id === id);
+            askDeleteConfirmation(`Tem certeza que deseja excluir definitivamente o patrocinador "${target ? target.name : ''}"?`, async () => {
+              const nextCfg = {
+                ...state.sponsorsConfig,
+                items: allItems.filter(x => x.id !== id)
+              };
+              const ok = await db.saveSponsorsConfig(nextCfg);
+              if (!ok) return;
+              state.sponsorsConfig = nextCfg;
+              renderSponsors();
+              showToast('Patrocinador excluído.');
+            });
+          });
+        });
+      }
+
+      if (window.lucide) lucide.createIcons();
     }
 
     // ==================== GRADUAÇÃO (SVG CORDAS) ====================
@@ -7515,8 +7980,20 @@
         document.getElementById('st-whatsapp').value = formatWhatsAppInput(studentObj.whatsapp || '') || (studentObj.whatsapp || '');
         document.getElementById('st-email').value = studentObj.email || '';
         document.getElementById('st-instagram').value = studentObj.instagram || '';
-        document.getElementById('st-nucleo').value = studentObj.nucleo || '';
-        document.getElementById('st-professor').value = studentObj.teacher || '';
+        const ensureSelectVal = (selId, val) => {
+          const sel = document.getElementById(selId);
+          if (!sel) return;
+          const clean = (val || '').trim();
+          if (clean && !Array.from(sel.options).some(o => o.value === clean)) {
+            const opt = document.createElement('option');
+            opt.value = clean;
+            opt.textContent = clean;
+            sel.appendChild(opt);
+          }
+          sel.value = clean;
+        };
+        ensureSelectVal('st-nucleo', studentObj.nucleo || '');
+        ensureSelectVal('st-professor', studentObj.teacher || '');
         document.getElementById('st-resp-nome').value = studentObj.guardianName || '';
         document.getElementById('st-resp-tel').value = formatWhatsAppInput(studentObj.guardianPhone || '') || (studentObj.guardianPhone || '');
         document.getElementById('st-inicio').value = studentObj.startDate || '';
@@ -8604,6 +9081,99 @@
           state.eventFilter = btn.dataset.eventTab;
           renderEvents();
         });
+      });
+
+      // Patrocinadores dos Eventos (Admin)
+      function resetSponsorFormMode() {
+        state.editingSponsorId = null;
+        document.getElementById('sponsor-add-form').reset();
+        document.getElementById('sponsor-active').checked = true;
+        document.getElementById('sponsor-form-mode-title').textContent = 'Adicionar Novo Patrocinador';
+        document.getElementById('sponsor-submit-label').textContent = 'Adicionar Patrocinador';
+        document.getElementById('sponsor-logo-label').textContent = 'Logo do Patrocinador *';
+        document.getElementById('cancel-sponsor-edit-btn').classList.add('hidden');
+      }
+
+      document.getElementById('cancel-sponsor-edit-btn').addEventListener('click', resetSponsorFormMode);
+
+      document.getElementById('toggle-sponsors-form-btn').addEventListener('click', () => {
+        const panel = document.getElementById('sponsors-form-panel');
+        const opening = panel.classList.contains('hidden');
+        if (opening) {
+          resetSponsorFormMode();
+          document.getElementById('sponsors-title-input').value = (state.sponsorsConfig && state.sponsorsConfig.title) || 'Patrocinadores do Último Evento';
+          document.getElementById('sponsors-subtitle-input').value = (state.sponsorsConfig && state.sponsorsConfig.subtitle) || '';
+          panel.classList.remove('hidden');
+          panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          resetSponsorFormMode();
+          panel.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('close-sponsors-form-btn').addEventListener('click', () => {
+        resetSponsorFormMode();
+        document.getElementById('sponsors-form-panel').classList.add('hidden');
+      });
+
+      document.getElementById('save-sponsors-meta-btn').addEventListener('click', async () => {
+        const title = document.getElementById('sponsors-title-input').value.trim() || 'Patrocinadores do Último Evento';
+        const subtitle = document.getElementById('sponsors-subtitle-input').value.trim();
+        const nextCfg = {
+          ...(state.sponsorsConfig || { items: [] }),
+          title,
+          subtitle
+        };
+        const ok = await db.saveSponsorsConfig(nextCfg);
+        if (!ok) return;
+        state.sponsorsConfig = nextCfg;
+        renderSponsors();
+        showToast('Título dos patrocinadores atualizado!');
+      });
+
+      document.getElementById('sponsor-add-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('sponsor-name').value.trim();
+        const url = document.getElementById('sponsor-url').value.trim();
+        const active = document.getElementById('sponsor-active').checked;
+        const file = document.getElementById('sponsor-logo').files && document.getElementById('sponsor-logo').files[0];
+        const isEditing = Boolean(state.editingSponsorId);
+
+        if (!name || (!isEditing && !file)) {
+          showToast(isEditing ? 'Informe o nome do patrocinador.' : 'Informe o nome e selecione a logo do patrocinador.');
+          return;
+        }
+        const btn = document.getElementById('sponsor-add-submit-btn');
+        btn.disabled = true;
+        try {
+          const curItems = Array.isArray(state.sponsorsConfig && state.sponsorsConfig.items) ? state.sponsorsConfig.items : [];
+          let nextItems = curItems.slice();
+
+          if (isEditing) {
+            const existing = curItems.find(x => x.id === state.editingSponsorId);
+            const logoUrl = file ? await db.uploadMediaImage(file, 'sponsors', 600, 0.85) : (existing ? existing.logo : '');
+            nextItems = curItems.map(x => x.id === state.editingSponsorId ? { ...x, name, url, active, logo: logoUrl } : x);
+          } else {
+            const logoUrl = await db.uploadMediaImage(file, 'sponsors', 600, 0.85);
+            nextItems.push({ id: 'sp-' + Date.now(), name, url, active, logo: logoUrl });
+          }
+
+          const nextCfg = {
+            title: (state.sponsorsConfig && state.sponsorsConfig.title) || 'Patrocinadores do Último Evento',
+            subtitle: (state.sponsorsConfig && state.sponsorsConfig.subtitle) || '',
+            items: nextItems
+          };
+          const ok = await db.saveSponsorsConfig(nextCfg);
+          if (!ok) return;
+          state.sponsorsConfig = nextCfg;
+          resetSponsorFormMode();
+          renderSponsors();
+          showToast(isEditing ? `Patrocinador "${name}" atualizado!` : `Patrocinador "${name}" adicionado!`);
+        } catch (err) {
+          showToast('Erro ao enviar logo do patrocinador.');
+        } finally {
+          btn.disabled = false;
+        }
       });
 
       // Eventos form (Admin) with create + edit

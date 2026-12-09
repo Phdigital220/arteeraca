@@ -333,6 +333,7 @@ CREATE POLICY "site_config_admin_insert"
     (key = 'pix' AND public.is_admin_with_perm('pedidos'))
     OR (key = 'graduacao' AND public.is_admin_with_perm('graduacao'))
     OR (key = 'contact' AND public.is_admin_with_perm('admins'))
+    OR (key = 'sponsors' AND public.is_admin_with_perm('eventos'))
   );
 
 CREATE POLICY "site_config_admin_update"
@@ -341,11 +342,13 @@ CREATE POLICY "site_config_admin_update"
     (key = 'pix' AND public.is_admin_with_perm('pedidos'))
     OR (key = 'graduacao' AND public.is_admin_with_perm('graduacao'))
     OR (key = 'contact' AND public.is_admin_with_perm('admins'))
+    OR (key = 'sponsors' AND public.is_admin_with_perm('eventos'))
   )
   WITH CHECK (
     (key = 'pix' AND public.is_admin_with_perm('pedidos'))
     OR (key = 'graduacao' AND public.is_admin_with_perm('graduacao'))
     OR (key = 'contact' AND public.is_admin_with_perm('admins'))
+    OR (key = 'sponsors' AND public.is_admin_with_perm('eventos'))
   );
 
 -- admins: somente administradores veem a lista; somente ADM 'admins' edita (sem apagar o principal)
