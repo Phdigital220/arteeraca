@@ -2453,6 +2453,14 @@
               </span>
             </label>
           </div>
+          <div class="pt-2.5 border-t border-slate-200">
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input id="mat-image-consent" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-red-700 accent-red-700 shrink-0" />
+              <span class="leading-relaxed text-slate-600">
+                <strong class="text-slate-800">Termo de Uso de Imagem (opcional):</strong> Autorizo o uso gratuito de fotos e vídeos de treinos, rodas e eventos envolvendo o(a) aluno(a) exclusivamente para divulgação cultural e institucional no site e redes sociais oficiais da Associação de Capoeira Arte e Raça, ciente de que posso revogar esta autorização a qualquer momento pelo e-mail oficial.
+              </span>
+            </label>
+          </div>
         </div>
 
         <button id="mat-submit-btn" type="submit"
@@ -2771,6 +2779,10 @@
               <label for="st-obs" class="block text-xs font-semibold text-slate-700 mb-1">Observações internas (opcional — não informe dados médicos/sensíveis)</label>
               <textarea id="st-obs" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none"></textarea>
             </div>
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <input id="st-image-consent" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-red-700 accent-red-700 shrink-0" />
+              <span>Uso de imagem autorizado (fotos e vídeos de treinos/eventos no site e redes sociais)</span>
+            </label>
             <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <button id="cancel-student-modal-btn" type="button" class="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition-colors">
                 Cancelar
@@ -3139,7 +3151,13 @@
           </p>
         </div>
         <div>
-          <h3 class="font-bold text-slate-900 mb-1">4. Seus Direitos e Canal de Contato (Art. 18 da LGPD)</h3>
+          <h3 class="font-bold text-slate-900 mb-1">4. Termo de Autorização de Uso de Imagem (Opcional)</h3>
+          <p>
+            A autorização para divulgação de fotos e vídeos de treinos, rodas, batizados e apresentações culturais no site e redes sociais oficiais da Associação é <strong>opcional e gratuita</strong>, não sendo condição obrigatória para participação nas aulas. Caso autorizada (pelo aluno maior de 18 anos ou pelo responsável legal do menor), poderá ser revogada a qualquer momento mediante solicitação ao e-mail oficial abaixo.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">5. Seus Direitos e Canal de Contato (Art. 18 da LGPD)</h3>
           <p>
             A qualquer momento, você (ou o responsável legal) pode solicitar confirmação, acesso, correção ou exclusão dos dados cadastrados entrando em contato com a coordenação da Associação:
           </p>
@@ -3549,6 +3567,7 @@
         showPublic: Boolean(r.show_public),
         lgpdConsent: Boolean(r.lgpd_consent),
         lgpdConsentAt: r.lgpd_consent_at || '',
+        imageConsent: Boolean(r.image_consent),
         status: r.status || 'pendente',
         createdAt: r.created_at || ''
       };
@@ -4125,6 +4144,7 @@
           show_public: Boolean(s.showPublic),
           lgpd_consent: Boolean(s.lgpdConsent),
           lgpd_consent_at: s.lgpdConsentAt || null,
+          image_consent: Boolean(s.imageConsent),
           status: s.status || 'pendente'
         });
         if (error) { showToast('Erro ao salvar cadastro do membro: ' + error.message); return false; }
@@ -4153,6 +4173,7 @@
           teacher_role: s.teacherRole || '',
           bio: s.bio || '',
           show_public: Boolean(s.showPublic),
+          image_consent: Boolean(s.imageConsent),
           status: s.status || 'ativo'
         }).eq('id', s.id);
         if (error) { showToast('Erro ao atualizar membro: ' + error.message); return false; }
@@ -7505,12 +7526,14 @@
         document.getElementById('st-teacher-role').value = studentObj.teacherRole || '1º Estágio';
         document.getElementById('st-bio').value = studentObj.bio || '';
         document.getElementById('st-show-public').checked = Boolean(studentObj.showPublic);
+        document.getElementById('st-image-consent').checked = Boolean(studentObj.imageConsent);
       } else {
         document.getElementById('st-status').value = 'ativo';
         document.getElementById('st-inicio').value = new Date().toISOString().slice(0, 10);
         document.getElementById('st-is-teacher').checked = Boolean(presetTeacher);
         document.getElementById('st-teacher-role').value = '1º Estágio';
         document.getElementById('st-show-public').checked = Boolean(presetTeacher);
+        document.getElementById('st-image-consent').checked = false;
       }
 
       document.getElementById('st-teacher-fields').classList.toggle('hidden', !document.getElementById('st-is-teacher').checked);
@@ -7524,9 +7547,9 @@
     }
 
     function exportStudentsCSV() {
-      const header = ['Nome', 'Apelido', 'Professor', 'Cargo Ensino', 'Nascimento', 'WhatsApp', 'Email', 'Instagram', 'Responsavel', 'WhatsApp Responsavel', 'Nucleo', 'Prof Responsavel', 'Categoria', 'Graduacao', 'Inicio', 'Status', 'Observacoes'];
+      const header = ['Nome', 'Apelido', 'Professor', 'Cargo Ensino', 'Nascimento', 'WhatsApp', 'Email', 'Instagram', 'Responsavel', 'WhatsApp Responsavel', 'Nucleo', 'Prof Responsavel', 'Categoria', 'Graduacao', 'Inicio', 'Uso Imagem', 'Status', 'Observacoes'];
       const rows = getFilteredStudents().map(s => [
-        s.name, s.nickname || '', s.isTeacher ? 'Sim' : 'Nao', s.isTeacher ? (s.teacherRole || '1º Estágio') : '', s.birthDate || '', s.whatsapp || '', s.email || '', s.instagram || '', s.guardianName || '', s.guardianPhone || '', s.nucleo || '', s.teacher || '', s.category || '', s.graduation || '', s.startDate || '', s.status || '', s.obs || ''
+        s.name, s.nickname || '', s.isTeacher ? 'Sim' : 'Nao', s.isTeacher ? (s.teacherRole || '1º Estágio') : '', s.birthDate || '', s.whatsapp || '', s.email || '', s.instagram || '', s.guardianName || '', s.guardianPhone || '', s.nucleo || '', s.teacher || '', s.category || '', s.graduation || '', s.startDate || '', s.imageConsent ? 'Sim' : 'Nao', s.status || '', s.obs || ''
       ]);
       const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -7668,9 +7691,7 @@
         const infoEl = document.getElementById('privacy-contact-info');
         if (infoEl) {
           const email = (state.contactConfig && state.contactConfig.email) || 'contato@arteeraca.com.br';
-          const whats = (state.contactConfig && state.contactConfig.whatsapp) || '';
-          infoEl.innerHTML = `E-mail: <strong>${escapeHtml(email)}</strong>` +
-            (whats ? ` &nbsp;•&nbsp; WhatsApp: <strong>${escapeHtml(formatWhatsAppInput(whats) || whats)}</strong>` : '');
+          infoEl.innerHTML = `E-mail para solicitações (LGPD): <strong>${escapeHtml(email)}</strong>`;
         }
         document.getElementById('privacy-policy-modal').classList.remove('hidden');
         if (window.lucide) lucide.createIcons();
@@ -7741,6 +7762,7 @@
             obs,
             lgpdConsent: true,
             lgpdConsentAt: new Date().toISOString(),
+            imageConsent: document.getElementById('mat-image-consent').checked,
             status: 'pendente'
           };
           const ok = await db.insertStudent(newStudent);
@@ -7920,6 +7942,7 @@
             teacherRole: isTeacher ? document.getElementById('st-teacher-role').value : '',
             bio: isTeacher ? document.getElementById('st-bio').value.trim() : '',
             showPublic: isTeacher ? document.getElementById('st-show-public').checked : false,
+            imageConsent: document.getElementById('st-image-consent').checked,
             status: document.getElementById('st-status').value
           };
           if (state.editingStudentId) {

@@ -144,6 +144,7 @@ CREATE TABLE IF NOT EXISTS public.students (
   show_public BOOLEAN NOT NULL DEFAULT false,
   lgpd_consent BOOLEAN NOT NULL DEFAULT false,
   lgpd_consent_at TIMESTAMPTZ,
+  image_consent BOOLEAN NOT NULL DEFAULT false,
   status TEXT NOT NULL DEFAULT 'pendente',
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -157,6 +158,7 @@ ALTER TABLE public.students ADD COLUMN IF NOT EXISTS bio TEXT DEFAULT '';
 ALTER TABLE public.students ADD COLUMN IF NOT EXISTS show_public BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE public.students ADD COLUMN IF NOT EXISTS lgpd_consent BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE public.students ADD COLUMN IF NOT EXISTS lgpd_consent_at TIMESTAMPTZ;
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS image_consent BOOLEAN NOT NULL DEFAULT false;
 
 CREATE INDEX IF NOT EXISTS idx_orders_created_at ON public.orders (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_events_date ON public.events (date ASC);
