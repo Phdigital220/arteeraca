@@ -11,3 +11,6 @@ desktop.ini
 .env.*
 *.local
 supabase/.temp/
+
+# Dependências de build
+node_modules/

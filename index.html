@@ -4,6 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Associação de Capoeira Arte e Raça — Curitiba | Mestre Emílio</title>
+  <meta name="description" content="Associação de Capoeira Arte e Raça em Curitiba: aulas de capoeira, núcleos e horários, eventos, sistema de graduação e loja oficial. Mestre Emílio." />
+  <meta name="theme-color" content="#b91c1c" />
+  <link rel="canonical" href="https://phdigital220.github.io/arteeraca/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="Associação de Capoeira Arte e Raça" />
+  <meta property="og:title" content="Associação de Capoeira Arte e Raça — Curitiba | Mestre Emílio" />
+  <meta property="og:description" content="Aulas de capoeira em Curitiba, núcleos e horários, eventos, graduação e loja oficial da Associação Arte e Raça." />
+  <meta property="og:url" content="https://phdigital220.github.io/arteeraca/" />
+  <meta property="og:image" content="https://phdigital220.github.io/arteeraca/images/roda-hero.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Associação de Capoeira Arte e Raça — Curitiba" />
+  <meta name="twitter:description" content="Aulas de capoeira em Curitiba, núcleos e horários, eventos, graduação e loja oficial." />
+  <meta name="twitter:image" content="https://phdigital220.github.io/arteeraca/images/roda-hero.jpg" />
   <link rel="icon" type="image/jpeg" href="images/logo.jpg" />
   <script>
     // Aplica o tema salvo (ou preferência do sistema) antes de renderizar, evitando piscar
@@ -15,11 +29,15 @@
       } catch (e) {}
     })();
   </script>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     html {
       -webkit-tap-highlight-color: transparent;
       overflow-x: clip;
@@ -172,6 +190,7 @@
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <a href="#conteudo" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-slate-900 focus:shadow-lg focus:outline focus:outline-2 focus:outline-red-700">Pular para o conteúdo</a>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:bottom-5 sm:right-5 z-50 hidden sm:max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 fade-in">
@@ -180,14 +199,14 @@
   </div>
 
   <!-- Admin Email & Password Sign-In Modal -->
-  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="admin-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2 text-slate-900 font-bold text-lg">
           <i data-lucide="shield-check" class="w-5 h-5 text-red-700"></i>
           Área do Responsável
         </div>
-        <button id="close-admin-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+        <button id="close-admin-modal-btn" type="button" aria-label="Fechar" class="text-slate-400 hover:text-slate-600 p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -230,14 +249,14 @@
   </div>
 
   <!-- Change Own Password Modal (para qualquer responsável logado trocar sua senha) -->
-  <div id="change-password-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="change-password-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2 text-slate-900 font-bold text-lg">
           <i data-lucide="key-round" class="w-5 h-5 text-red-700"></i>
           Alterar Minha Senha
         </div>
-        <button id="close-change-pass-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+        <button id="close-change-pass-modal-btn" type="button" aria-label="Fechar" class="text-slate-400 hover:text-slate-600 p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -272,14 +291,14 @@
   </div>
 
   <!-- Edit Admin User Modal (Editar Nome, Permissões de Acesso e Redefinir Senha) -->
-  <div id="edit-admin-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="edit-admin-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2 text-slate-900 font-bold text-lg">
           <i data-lucide="user-cog" class="w-5 h-5 text-red-700"></i>
           Editar Acesso e Senha
         </div>
-        <button id="close-edit-admin-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+        <button id="close-edit-admin-modal-btn" type="button" aria-label="Fechar" class="text-slate-400 hover:text-slate-600 p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -353,7 +372,7 @@
   </div>
 
   <!-- Unsaved Changes / Open Form Navigation Guard Modal -->
-  <div id="unsaved-nav-modal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="unsaved-nav-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in space-y-4">
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
@@ -378,14 +397,14 @@
   </div>
 
   <!-- Order Confirmation Modal (Revisar e Confirmar antes de Registrar) -->
-  <div id="confirm-order-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="confirm-order-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2 text-slate-900 font-bold text-lg">
           <i data-lucide="clipboard-check" class="w-5 h-5 text-red-700"></i>
           Confirmar Pedido
         </div>
-        <button id="close-confirm-order-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+        <button id="close-confirm-order-modal-btn" type="button" aria-label="Fechar" class="text-slate-400 hover:text-slate-600 p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -425,14 +444,14 @@
   </div>
 
   <!-- Order Receipt Modal (Comprovante para o Aluno Salvar) -->
-  <div id="receipt-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="receipt-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 fade-in max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2 text-emerald-700 font-bold text-lg">
           <i data-lucide="check-circle-2" class="w-5 h-5"></i>
           Pedido Registrado!
         </div>
-        <button id="close-receipt-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+        <button id="close-receipt-modal-btn" type="button" aria-label="Fechar" class="text-slate-400 hover:text-slate-600 p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -486,7 +505,7 @@
 
 
   <!-- Delete Confirmation Modal -->
-  <div id="confirm-delete-modal" class="fixed inset-0 z-[60] hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="confirm-delete-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-[60] hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 fade-in">
       <div class="flex items-center gap-3 mb-3">
         <div class="w-10 h-10 rounded-full bg-red-50 text-red-700 flex items-center justify-center shrink-0">
@@ -510,14 +529,14 @@
 
 
   <!-- Supplier Request Modal (Solicitação Consolidada para Fornecedor) -->
-  <div id="supplier-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="supplier-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2 text-slate-900 font-bold text-lg">
           <i data-lucide="package-check" class="w-5 h-5 text-red-700"></i>
           Solicitação para Fornecedor
         </div>
-        <button id="close-supplier-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+        <button id="close-supplier-modal-btn" type="button" aria-label="Fechar" class="text-slate-400 hover:text-slate-600 p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -583,7 +602,7 @@
   </div>
 
   <!-- Order Detail & Quick Review Modal (Detalhes, Comprovante Ampliado, Etapas e WhatsApp) -->
-  <div id="order-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="order-detail-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
         <div>
@@ -775,13 +794,13 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1">
+  <main id="conteudo" class="flex-1">
 
     <!-- ==================== PÁGINA 1: APRESENTAÇÃO ==================== -->
     <section id="view-apresentacao" class="fade-in">
       <!-- Hero -->
       <div class="relative bg-slate-900 text-white overflow-hidden">
-        <img src="images/roda-hero.jpg"
+        <img fetchpriority="high" src="images/roda-hero.jpg"
              alt="Roda de capoeira da Associação Arte e Raça"
              class="absolute inset-0 w-full h-full object-cover opacity-40" />
         <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/80 to-red-950/65"></div>
@@ -877,7 +896,7 @@
         <!-- Nossa História & Mestre Emílio -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden grid lg:grid-cols-12 items-stretch">
           <div class="lg:col-span-5 relative h-56 sm:h-64 lg:h-[260px] bg-slate-900 overflow-hidden">
-            <img src="images/mestre-emilio.jpg"
+            <img loading="lazy" decoding="async" src="images/mestre-emilio.jpg"
                  alt="Mestre Emílio tocando berimbau — Associação Arte e Raça"
                  class="absolute inset-0 w-full h-full object-cover object-[50%_52%]" />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
@@ -1043,7 +1062,7 @@
     <section id="view-sobre" class="hidden fade-in">
       <!-- Cabeçalho -->
       <div class="relative bg-slate-900 text-white overflow-hidden">
-        <img src="images/roda-hero.jpg" alt="Roda de capoeira da Associação Arte e Raça"
+        <img loading="lazy" decoding="async" src="images/roda-hero.jpg" alt="Roda de capoeira da Associação Arte e Raça"
              class="absolute inset-0 w-full h-full object-cover opacity-30" />
         <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-red-950/70"></div>
         <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
@@ -1051,9 +1070,9 @@
             <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
             Sobre Nós
           </span>
-          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight max-w-3xl">
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight max-w-3xl">
             Capoeira como cultura, disciplina e <span class="text-yellow-400">transformação social</span>
-          </h1>
+          </h2>
           <p class="text-sm sm:text-base text-slate-200 leading-relaxed mt-3 max-w-2xl">
             Conheça a história da Associação de Capoeira Arte e Raça e a trajetória do seu fundador, o Mestre Emílio.
           </p>
@@ -1065,7 +1084,7 @@
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden grid lg:grid-cols-12">
           <div class="lg:col-span-4 bg-slate-900 text-white p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-3">
             <div class="w-32 h-32 sm:w-40 sm:h-40 rounded-2xl overflow-hidden bg-slate-800 border-4 border-yellow-400/90 shadow-xl">
-              <img src="images/mestre-emilio.jpg" alt="Mestre Emílio — Fundador da Associação Arte e Raça" class="w-full h-full object-cover object-center" />
+              <img loading="lazy" decoding="async" src="images/mestre-emilio.jpg" alt="Mestre Emílio — Fundador da Associação Arte e Raça" class="w-full h-full object-cover object-center" />
             </div>
             <div>
               <span class="inline-block px-2.5 py-0.5 rounded-full bg-yellow-400 text-slate-900 text-[11px] font-extrabold uppercase tracking-wide mb-1.5">Fundador</span>
@@ -1244,7 +1263,7 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-red-700">Onde Treinar • Professores & Espaços</span>
-          <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Núcleos, Horários e Localização</h1>
+          <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Núcleos, Horários e Localização</h2>
           <p class="text-xs sm:text-sm text-slate-600 mt-1">
             Confira os espaços de aula, fotos, localização no Google Maps, horários e contato do professor responsável.
           </p>
@@ -1360,7 +1379,7 @@
       </div>
 
       <!-- Modal de Recorte / Enquadramento 4:3 para Fotos de Núcleos -->
-      <div id="nucleo-crop-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+      <div id="nucleo-crop-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in space-y-4">
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
@@ -1414,7 +1433,7 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-red-700">Agenda Oficial • Rodas, Batizados & Campeonatos</span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Próximos Eventos</h1>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Próximos Eventos</h2>
           <p class="text-sm text-slate-600 mt-1">
             Acompanhe as datas, locais e programações dos próximos encontros da Associação Arte e Raça.
           </p>
@@ -1523,7 +1542,7 @@
         <div id="sponsors-form-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5 fade-in">
           <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 class="text-sm sm:text-base font-bold text-slate-900">Gerenciar Patrocinadores & Apoiadores</h3>
-            <button id="close-sponsors-form-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+            <button id="close-sponsors-form-btn" type="button" aria-label="Fechar" class="text-slate-400 hover:text-slate-600 p-1">
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
@@ -1597,7 +1616,7 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-red-700">Hierarquia & Formação</span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Sistema de Graduação de Cordas</h1>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Sistema de Graduação de Cordas</h2>
           <p class="text-sm text-slate-600 mt-1">
             Desenho e cores das cordas nos sistemas <strong>Infantil</strong> e <strong>Adulto</strong>.
           </p>
@@ -1642,7 +1661,7 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-red-700">Lojinha do Grupo</span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Loja de Uniformes e Produtos</h1>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Loja de Uniformes e Produtos</h2>
           <p class="text-sm text-slate-600 mt-1">
             Escolha seus itens, clique em <strong>Adicionar ao Carrinho</strong> para pedir mais de um produto ou em <strong>Comprar Agora</strong> para finalizar via Pix.
           </p>
@@ -1768,7 +1787,7 @@
             Painel ADM de Pedidos
           </button>
         </div>
-        <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Carrinho e Finalização do Pedido</h1>
+        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Carrinho e Finalização do Pedido</h2>
         <p class="text-xs sm:text-sm text-slate-600 mt-1">
           Confira os itens do seu carrinho, informe os dados de retirada no núcleo e finalize com o Pix.
         </p>
@@ -2153,7 +2172,7 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 sm:mb-6">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-red-700">Área do Responsável • Gestão de Pedidos</span>
-          <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Acompanhamento de Pedidos</h1>
+          <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Acompanhamento de Pedidos</h2>
           <p class="text-xs sm:text-sm text-slate-600 mt-1">
             Confira comprovantes Pix, gere solicitações somente dos novos pagos para a fábrica e controle as entregas aos alunos.
           </p>
@@ -2411,7 +2430,7 @@
           <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
           Cadastro Oficial • Sem Login
         </span>
-        <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Ficha de Cadastro de Aluno</h1>
+        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Ficha de Cadastro de Aluno</h2>
         <p class="text-xs sm:text-sm text-slate-600 mt-1">
           Preencha os dados abaixo para registrar o aluno na Associação de Capoeira Arte e Raça. Após o envio, o professor responsável fará a aprovação.
         </p>
@@ -2570,7 +2589,7 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 sm:mb-6">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-red-700">Área do Responsável • Gestão Unificada</span>
-          <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Cadastro de Membros</h1>
+          <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Cadastro de Membros</h2>
           <p class="text-xs sm:text-sm text-slate-600 mt-1">
             Gerencie alunos e professores em um só lugar. Quem for marcado como <strong>Professor / Estagiário</strong> aparece automaticamente nos núcleos e formulários.
           </p>
@@ -2730,11 +2749,11 @@
       </div>
 
       <!-- Modal Cadastrar / Editar Membro (ADM) -->
-      <div id="student-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+      <div id="student-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
         <div class="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[94vh] overflow-y-auto">
           <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <h2 id="student-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900">Cadastrar Novo Membro</h2>
-            <button id="close-student-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+            <button id="close-student-modal-btn" type="button" aria-label="Fechar" class="text-slate-400 hover:text-slate-600 p-1">
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
@@ -2894,7 +2913,7 @@
     <section id="view-configuracoes" class="hidden fade-in max-w-6xl mx-auto px-3 sm:px-6 py-6 sm:py-12">
       <div class="mb-5 sm:mb-7">
         <span class="text-xs font-bold uppercase tracking-wider text-red-700">Painel Administrativo</span>
-        <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Configurações do Site</h1>
+        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Configurações do Site</h2>
         <p class="text-xs sm:text-sm text-slate-600 mt-1">
           Selecione uma categoria abaixo para gerenciar pagamentos Pix, professores, administradores ou sua própria senha.
         </p>
@@ -3208,14 +3227,14 @@
   </footer>
 
   <!-- Modal Política de Privacidade (LGPD) -->
-  <div id="privacy-policy-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+  <div id="privacy-policy-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2">
           <i data-lucide="shield-check" class="w-5 h-5 text-red-700 shrink-0"></i>
           <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Política de Privacidade (LGPD)</h2>
         </div>
-        <button id="close-privacy-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+        <button id="close-privacy-modal-btn" type="button" aria-label="Fechar" class="text-slate-400 hover:text-slate-600 p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -5225,7 +5244,7 @@
           <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-3">
             <div class="flex items-center gap-3.5">
               ${photoUrl
-                ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(t.name)}" class="w-16 h-16 rounded-full object-cover border-2 border-red-100 shrink-0" />`
+                ? `<img loading="lazy" decoding="async" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(t.name)}" class="w-16 h-16 rounded-full object-cover border-2 border-red-100 shrink-0" />`
                 : `<div class="w-16 h-16 rounded-full bg-red-50 border-2 border-red-100 text-red-700 font-extrabold text-lg flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>`
               }
               <div class="min-w-0">
@@ -5264,7 +5283,7 @@
           <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-sm">
             <div class="flex items-center gap-3 min-w-0">
               ${photoUrl
-                ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(t.name)}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />`
+                ? `<img loading="lazy" decoding="async" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(t.name)}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />`
                 : `<div class="w-10 h-10 rounded-full bg-purple-100 text-purple-800 font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(String(t.name || 'P').slice(0, 2).toUpperCase())}</div>`
               }
               <div class="min-w-0">
@@ -5369,8 +5388,8 @@
         <div class="bg-white rounded-2xl border ${isUpcomingHighlight ? 'border-red-200/80' : 'border-slate-200'} shadow-sm overflow-hidden grid md:grid-cols-12 items-stretch">
           ${imgUrl ? `
             <div class="md:col-span-4 h-56 sm:h-64 md:h-[260px] bg-slate-900 overflow-hidden relative flex items-center justify-center">
-              <img src="${escapeHtml(imgUrl)}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-45" />
-              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(nextEv.title)}" class="relative z-[1] max-w-full max-h-full object-contain" />
+              <img loading="lazy" decoding="async" src="${escapeHtml(imgUrl)}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-45" />
+              <img loading="lazy" decoding="async" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(nextEv.title)}" class="relative z-[1] max-w-full max-h-full object-contain" />
               <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full ${isUpcomingHighlight ? 'bg-red-700 text-white' : 'bg-slate-800 text-slate-100'} text-[11px] font-extrabold uppercase tracking-wide shadow">
                 ${isUpcomingHighlight ? 'Próximo Evento' : 'Evento Realizado'}
               </span>
@@ -5458,8 +5477,8 @@
             ` : ''}
             ${coverPhoto ? `
               <div class="relative aspect-[4/3] bg-slate-900 overflow-hidden flex items-center justify-center">
-                <img src="${escapeHtml(coverPhoto)}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-45 pointer-events-none" />
-                <img src="${escapeHtml(coverPhoto)}" alt="Capa - ${safeName}" class="relative z-[1] w-full h-full object-contain transition-transform duration-300 hover:scale-[1.02]" />
+                <img loading="lazy" decoding="async" src="${escapeHtml(coverPhoto)}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-45 pointer-events-none" />
+                <img loading="lazy" decoding="async" src="${escapeHtml(coverPhoto)}" alt="Capa - ${safeName}" class="relative z-[1] w-full h-full object-contain transition-transform duration-300 hover:scale-[1.02]" />
               </div>
             ` : ''}
             <div class="p-6 flex-1 flex flex-col justify-between">
@@ -5469,7 +5488,7 @@
                   <div class="grid grid-cols-3 gap-1.5 mb-4">
                     ${extraPhotos.map((src, idx) => `
                       <div class="aspect-[4/3] rounded-lg border border-slate-200 bg-slate-900 overflow-hidden">
-                        <img src="${escapeHtml(src)}" alt="Foto ${idx + 2} - ${safeName}" class="w-full h-full object-contain" />
+                        <img loading="lazy" decoding="async" src="${escapeHtml(src)}" alt="Foto ${idx + 2} - ${safeName}" class="w-full h-full object-contain" />
                       </div>
                     `).join('')}
                   </div>
@@ -5642,7 +5661,7 @@
         const inner = `
           <div class="sponsor-logo-stage w-full h-24 sm:h-28 rounded-xl border border-slate-100 p-3 flex items-center justify-center overflow-hidden ${!isActive ? 'grayscale opacity-65' : ''}">
             ${logoUrl
-              ? `<img src="${escapeHtml(logoUrl)}" alt="Logo ${safeName}" class="max-w-full max-h-full object-contain" />`
+              ? `<img loading="lazy" decoding="async" src="${escapeHtml(logoUrl)}" alt="Logo ${safeName}" class="max-w-full max-h-full object-contain" />`
               : `<span class="text-xs font-extrabold text-slate-500 text-center">${safeName}</span>`
             }
           </div>
@@ -5786,8 +5805,8 @@
           ` : ''}
           ${imgUrl ? `
             <div class="aspect-[4/3] bg-slate-900 overflow-hidden relative flex items-center justify-center">
-              <img src="${escapeHtml(imgUrl)}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-45" />
-              <img src="${escapeHtml(imgUrl)}" alt="${safeTitle}" class="relative z-[1] max-w-full max-h-full object-contain hover:scale-105 transition-transform duration-300" />
+              <img loading="lazy" decoding="async" src="${escapeHtml(imgUrl)}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-45" />
+              <img loading="lazy" decoding="async" src="${escapeHtml(imgUrl)}" alt="${safeTitle}" class="relative z-[1] max-w-full max-h-full object-contain hover:scale-105 transition-transform duration-300" />
               ${isPast ? `
                 <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-slate-900/85 text-slate-100 text-[10px] font-extrabold uppercase tracking-wide shadow">
                   Realizado
@@ -5996,7 +6015,7 @@
         const inner = `
           <div class="sponsor-logo-stage w-full h-24 sm:h-28 rounded-xl border border-slate-100 p-3 flex items-center justify-center overflow-hidden ${!isActive ? 'grayscale opacity-65' : ''}">
             ${logoUrl
-              ? `<img src="${escapeHtml(logoUrl)}" alt="Logo ${safeName}" class="max-w-full max-h-full object-contain" />`
+              ? `<img loading="lazy" decoding="async" src="${escapeHtml(logoUrl)}" alt="Logo ${safeName}" class="max-w-full max-h-full object-contain" />`
               : `<span class="text-xs font-extrabold text-slate-500 text-center">${safeName}</span>`
             }
           </div>
@@ -6215,7 +6234,7 @@
             </div>
           ` : ''}
           <div class="aspect-[4/3] bg-slate-100 overflow-hidden relative">
-            ${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${safeName}" class="w-full h-full object-cover ${available ? 'hover:scale-105' : 'grayscale'} transition-transform duration-300" />` : ''}
+            ${safeImg ? `<img loading="lazy" decoding="async" src="${escapeHtml(safeImg)}" alt="${safeName}" class="w-full h-full object-cover ${available ? 'hover:scale-105' : 'grayscale'} transition-transform duration-300" />` : ''}
             ${!available ? `
               <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/85 text-white text-xs font-bold">
                 Indisponível no momento
@@ -6944,7 +6963,7 @@
         if (state.detailOrderId !== orderId) return; // modal mudou enquanto carregava
 
         if (previewUrl && !isPdf) {
-          previewArea.innerHTML = `<img src="${escapeHtml(previewUrl)}" alt="Comprovante Pix" class="max-h-52 w-full object-contain rounded-lg border border-slate-200 bg-white" />`;
+          previewArea.innerHTML = `<img loading="lazy" decoding="async" src="${escapeHtml(previewUrl)}" alt="Comprovante Pix" class="max-h-52 w-full object-contain rounded-lg border border-slate-200 bg-white" />`;
         } else if (isPdf) {
           previewArea.innerHTML = `
             <div class="p-4 rounded-xl bg-white border border-slate-200 text-slate-600 flex flex-col items-center gap-1.5">
@@ -7782,7 +7801,7 @@
             <td class="py-2.5 px-3" title="${escapeHtml(fullName)}${s.obs ? ' — Obs.: ' + escapeHtml(s.obs) : ''}">
               <div class="flex items-center gap-2.5 min-w-0">
                 ${photoUrl
-                  ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(s.name)}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0" />`
+                  ? `<img loading="lazy" decoding="async" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(s.name)}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0" />`
                   : `<div class="w-8 h-8 rounded-full ${s.isTeacher ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-600'} font-bold text-[11px] flex items-center justify-center shrink-0">${escapeHtml(String(s.name || 'M').slice(0, 2).toUpperCase())}</div>`
                 }
                 <div class="min-w-0">
@@ -7847,7 +7866,7 @@
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                   ${photoUrl
-                    ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(s.name)}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />`
+                    ? `<img loading="lazy" decoding="async" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(s.name)}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />`
                     : `<div class="w-10 h-10 rounded-full ${s.isTeacher ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-600'} font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(String(s.name || 'M').slice(0, 2).toUpperCase())}</div>`
                   }
                   <div class="min-w-0">
@@ -8742,7 +8761,7 @@
         prev.classList.remove('hidden');
         prev.innerHTML = pendingNucleoPreviewUrls.map((url, idx) => `
           <div class="relative w-16 aspect-[4/3] rounded-lg overflow-hidden border border-slate-300 bg-slate-900">
-            <img src="${url}" alt="Prévia ${idx + 1}" class="w-full h-full object-cover" />
+            <img loading="lazy" decoding="async" src="${url}" alt="Prévia ${idx + 1}" class="w-full h-full object-cover" />
           </div>
         `).join('') + `
           <button type="button" id="clear-nuc-cropped-btn" class="text-[11px] font-semibold text-red-600 hover:text-red-700 ml-1">
@@ -10779,6 +10798,51 @@
 
       if (window.lucide) lucide.createIcons();
     });
+  </script>
+  <script>
+    // Acessibilidade: mantém o foco dentro do modal aberto (role="dialog")
+    (function () {
+      let lastFocused = null;
+      const visibleDialogs = () =>
+        Array.from(document.querySelectorAll('[role="dialog"]')).filter(
+          (d) => !d.classList.contains('hidden') && getComputedStyle(d).display !== 'none'
+        );
+      const focusables = (dialog) =>
+        Array.from(
+          dialog.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+        const dialogs = visibleDialogs();
+        if (!dialogs.length) return;
+        const dialog = dialogs[dialogs.length - 1];
+        const list = focusables(dialog);
+        if (!list.length) return;
+        const first = list[0];
+        const last = list[list.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+
+      new MutationObserver(() => {
+        if (visibleDialogs().length) {
+          if (!lastFocused && document.activeElement && document.activeElement !== document.body) {
+            lastFocused = document.activeElement;
+          }
+        } else if (lastFocused) {
+          try { lastFocused.focus(); } catch (err) {}
+          lastFocused = null;
+        }
+      }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    })();
   </script>
 </body>
 </html>

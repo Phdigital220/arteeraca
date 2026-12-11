@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://phdigital220.github.io/arteeraca/sitemap.xml
