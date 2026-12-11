@@ -5,3 +5,9 @@ desktop.ini
 *.tmp
 .vscode/
 .idea/
+
+# Credenciais locais (NUNCA commitar)
+.env
+.env.*
+*.local
+supabase/.temp/
