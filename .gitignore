@@ -14,3 +14,6 @@ supabase/.temp/
 
 # Dependências de build
 node_modules/
+
+# Imagens de teste para validação de upload
+teste/

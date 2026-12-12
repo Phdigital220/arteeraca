@@ -204,7 +204,7 @@
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2 text-slate-900 font-bold text-lg">
           <i data-lucide="shield-check" class="w-5 h-5 text-red-700"></i>
-          Área do Responsável
+          Área do Professor
         </div>
         <button id="close-admin-modal-btn" type="button" aria-label="Fechar" class="text-slate-400 hover:text-slate-600 p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -339,6 +339,23 @@
         <p id="edit-adm-primary-note" class="hidden text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
           Administrador Principal mantém acesso total a todas as áreas.
         </p>
+
+        <div>
+          <label for="edit-adm-teacher" class="block text-xs font-semibold text-slate-700 mb-1">Professor vinculado (recomendado)</label>
+          <select id="edit-adm-teacher"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none">
+            <option value="">Nenhum — definir por núcleo</option>
+          </select>
+          <p class="text-[11px] text-slate-500 mt-1">Vinculando a um professor, este acesso vê <strong>apenas os alunos desse professor</strong>.</p>
+        </div>
+
+        <div id="edit-adm-nucleos-section">
+          <p class="text-xs font-semibold text-slate-700 mb-2">Núcleos que gerencia:</p>
+          <p class="text-[11px] text-slate-500 mb-2">Usado apenas quando não há professor vinculado. Sem nenhum marcado, ele acessa todos os núcleos.</p>
+          <div id="edit-adm-nucleos" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-700 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-slate-400">Carregando núcleos...</span>
+          </div>
+        </div>
 
         <div class="pt-3 border-t border-slate-100 space-y-2">
           <label for="edit-adm-new-pass" class="block text-xs font-semibold text-slate-700">
@@ -547,9 +564,8 @@
       <!-- Filtro por Tipo de Produto (Categoria) -->
       <div class="flex flex-wrap gap-1.5 mb-2.5" role="group" aria-label="Filtrar fornecedor por tipo de produto">
         <button type="button" data-supplier-cat="todos" class="supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Todos os Pagos</button>
-        <button type="button" data-supplier-cat="uniformes" class="supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Uniformes</button>
-        <button type="button" data-supplier-cat="camisetas" class="supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Camisetas</button>
-        <button type="button" data-supplier-cat="acessorios" class="supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Cordas e Acessórios</button>
+        <button type="button" data-supplier-cat="uniformes" class="supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Vestimentas</button>
+        <button type="button" data-supplier-cat="acessorios" class="supplier-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Acessórios</button>
       </div>
 
       <label class="inline-flex items-center gap-2 text-xs text-slate-600 mb-3 cursor-pointer select-none">
@@ -732,9 +748,13 @@
           <button type="button" data-nav="vitrine" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap">
             Loja
           </button>
-          <button type="button" data-nav="pedido" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap flex items-center gap-2">
-            <span>Fazer Pedido</span>
+          <button id="nav-order-btn" type="button" data-nav="pedido" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap flex items-center gap-2">
+            <span>Carrinho</span>
             <span id="nav-order-badge" class="hidden bg-yellow-400 text-slate-900 text-xs font-bold px-2 py-0.5 rounded-full">1</span>
+          </button>
+          <button type="button" class="area-professor-trigger px-3 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap inline-flex items-center gap-1.5 text-slate-600 hover:bg-slate-100" aria-label="Área do Professor" title="Área do Professor">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+            <span class="area-professor-label">Área do Professor</span>
           </button>
         </nav>
 
@@ -752,39 +772,43 @@
 
       <!-- Mobile Nav Dropdown -->
       <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-100 space-y-1">
-        <button type="button" data-nav="apresentacao" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold">
-          Apresentação do Grupo
+        <button type="button" data-nav="apresentacao" class="nav-btn-mobile w-full text-left px-3 py-1.5 rounded-lg text-[13px] font-semibold">
+          Apresentação
         </button>
-        <button type="button" data-nav="sobre" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold">
-          Sobre Nós • Mestre Emílio
+        <button type="button" data-nav="sobre" class="nav-btn-mobile w-full text-left px-3 py-1.5 rounded-lg text-[13px] font-semibold">
+          Sobre Nós
         </button>
-        <button type="button" data-nav="nucleos" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold">
-          Núcleos e Horários
+        <button type="button" data-nav="nucleos" class="nav-btn-mobile w-full text-left px-3 py-1.5 rounded-lg text-[13px] font-semibold">
+          Núcleos
         </button>
-        <button type="button" data-nav="eventos" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold">
-          Próximos Eventos
+        <button type="button" data-nav="eventos" class="nav-btn-mobile w-full text-left px-3 py-1.5 rounded-lg text-[13px] font-semibold">
+          Eventos
         </button>
-        <button type="button" data-nav="graduacao" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold">
-          Sistema de Graduação (Cordas)
+        <button type="button" data-nav="graduacao" class="nav-btn-mobile w-full text-left px-3 py-1.5 rounded-lg text-[13px] font-semibold">
+          Graduação
         </button>
-        <button type="button" data-nav="vitrine" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold">
+        <button type="button" data-nav="vitrine" class="nav-btn-mobile w-full text-left px-3 py-1.5 rounded-lg text-[13px] font-semibold">
           Loja
         </button>
-        <button type="button" data-nav="pedido" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center justify-between">
-          <span>Fazer Pedido (Pix)</span>
+        <button id="mobile-order-btn" type="button" data-nav="pedido" class="nav-btn-mobile w-full text-left px-3 py-1.5 rounded-lg text-[13px] font-semibold flex items-center justify-between">
+          <span>Carrinho</span>
           <span id="mobile-order-badge" class="hidden bg-yellow-400 text-slate-900 text-xs font-bold px-2 py-0.5 rounded-full">1</span>
+        </button>
+        <button type="button" class="area-professor-trigger nav-btn-mobile w-full text-left px-3 py-1.5 rounded-lg text-[13px] font-semibold flex items-center gap-2">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          <span class="area-professor-label">Área do Professor</span>
         </button>
         <div class="admin-only hidden pt-2 mt-2 border-t border-slate-200 space-y-1">
           <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Área Administrativa</p>
-          <button type="button" data-nav="admin-pedidos" data-admin-perm="pedidos" class="nav-btn-mobile admin-perm-el hidden w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2">
+          <button type="button" data-nav="admin-pedidos" data-admin-perm="pedidos" class="nav-btn-mobile admin-perm-el hidden w-full text-left px-3 py-1.5 rounded-lg text-[13px] font-semibold flex items-center gap-2">
             <i data-lucide="clipboard-check" class="w-4 h-4"></i>
             <span>Pedidos (ADM)</span>
           </button>
-          <button type="button" data-nav="admin-alunos" data-admin-perm="alunos" class="nav-btn-mobile admin-perm-el hidden w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center justify-between gap-2">
+          <button type="button" data-nav="admin-alunos" data-admin-perm="alunos" class="nav-btn-mobile admin-perm-el hidden w-full text-left px-3 py-1.5 rounded-lg text-[13px] font-semibold flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i><span>Membros</span></span>
             <span id="mobile-students-pending-badge" class="hidden bg-amber-400 text-slate-900 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
           </button>
-          <button type="button" data-nav="configuracoes" class="nav-btn-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2">
+          <button type="button" data-nav="configuracoes" class="nav-btn-mobile w-full text-left px-3 py-1.5 rounded-lg text-[13px] font-semibold flex items-center gap-2">
             <i data-lucide="settings" class="w-4 h-4"></i>
             <span>Configurações</span>
           </button>
@@ -817,20 +841,6 @@
             <p class="text-sm sm:text-lg text-slate-200 leading-relaxed mb-6">
               Fundada em 2007 pelo <strong class="text-white">Mestre Emílio</strong>, promovemos a preservação cultural, a disciplina e a inclusão social por meio da capoeira em Curitiba e região. <em class="text-yellow-300 font-medium">"Juntos Somos Mais"</em>.
             </p>
-
-            <!-- Botões de Ação Rápida (CTAs) -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center md:justify-start gap-2.5 sm:gap-3">
-              <button type="button" data-goto="nucleos"
-                      class="px-5 py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-extrabold text-sm shadow-lg shadow-yellow-400/20 inline-flex items-center justify-center gap-2 transition-colors">
-                <i data-lucide="map-pin" class="w-4 h-4"></i>
-                Onde Treinar (Núcleos)
-              </button>
-              <button type="button" data-goto="vitrine"
-                      class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 backdrop-blur-sm font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors">
-                <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-                Loja
-              </button>
-            </div>
           </div>
 
           <div class="shrink-0 flex flex-col items-center">
@@ -840,48 +850,6 @@
                    class="w-full h-full object-contain" />
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- Faixa de Números em Destaque -->
-      <div class="max-w-6xl mx-auto px-3 sm:px-6 -mt-8 sm:-mt-10 relative z-10">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-lg p-4 sm:p-5 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <button type="button" data-goto="sobre" class="flex items-center gap-3 p-2 rounded-xl bg-slate-50/70 hover:bg-slate-100 text-left transition-colors">
-            <div class="w-10 h-10 rounded-xl bg-red-50 text-red-700 flex items-center justify-center shrink-0">
-              <i data-lucide="flame" class="w-5 h-5"></i>
-            </div>
-            <div class="min-w-0">
-              <span class="block text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Nossa História</span>
-              <span class="block text-[11px] sm:text-xs text-slate-500 truncate">Mestre Emílio</span>
-            </div>
-          </button>
-          <button type="button" data-goto="nucleos" class="flex items-center gap-3 p-2 rounded-xl bg-slate-50/70 hover:bg-slate-100 text-left transition-colors">
-            <div class="w-10 h-10 rounded-xl bg-yellow-50 text-yellow-700 flex items-center justify-center shrink-0">
-              <i data-lucide="map-pin" class="w-5 h-5"></i>
-            </div>
-            <div class="min-w-0">
-              <span class="block text-base sm:text-lg font-extrabold text-slate-900 leading-tight"><span id="home-stat-nucleos">3</span> Núcleos</span>
-              <span class="block text-[11px] sm:text-xs text-slate-500 truncate">Curitiba e Litoral PR</span>
-            </div>
-          </button>
-          <button type="button" data-goto="eventos" class="flex items-center gap-3 p-2 rounded-xl bg-slate-50/70 hover:bg-slate-100 text-left transition-colors">
-            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
-              <i data-lucide="calendar" class="w-5 h-5"></i>
-            </div>
-            <div class="min-w-0">
-              <span class="block text-base sm:text-lg font-extrabold text-slate-900 leading-tight"><span id="home-stat-eventos">2</span> Eventos</span>
-              <span class="block text-[11px] sm:text-xs text-slate-500 truncate">Agenda oficial ativa</span>
-            </div>
-          </button>
-          <button type="button" data-goto="graduacao" class="flex items-center gap-3 p-2 rounded-xl bg-slate-50/70 hover:bg-slate-100 text-left transition-colors">
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-              <i data-lucide="users" class="w-5 h-5"></i>
-            </div>
-            <div class="min-w-0">
-              <span class="block text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Infantil & Adulto</span>
-              <span class="block text-[11px] sm:text-xs text-slate-500 truncate">Todas as idades</span>
-            </div>
-          </button>
         </div>
       </div>
 
@@ -989,16 +957,16 @@
               <h2 class="text-lg sm:text-xl font-bold text-slate-900">Redes Sociais e Contato Oficial</h2>
               <p class="text-xs sm:text-sm text-slate-500">Acompanhe nossas rodas, eventos e batizados ou fale diretamente com a associação.</p>
             </div>
-            <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
               <a href="https://www.instagram.com/arte_e_raca_oficial/" target="_blank" rel="noopener noreferrer"
-                 class="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:opacity-90 text-sm font-semibold transition-opacity shadow-sm">
-                <i data-lucide="instagram" class="w-4 h-4"></i>
-                Instagram Oficial
+                 class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 sm:py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-pink-200 hover:bg-pink-50/60 text-xs sm:text-sm font-semibold transition-colors">
+                <i data-lucide="instagram" class="w-4 h-4 text-pink-600 shrink-0"></i>
+                Instagram
               </a>
               <a href="https://www.youtube.com/@arteeracaoficial" target="_blank" rel="noopener noreferrer"
-                 class="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-xl bg-red-50 text-red-700 hover:bg-red-100 text-sm font-semibold transition-colors">
-                <i data-lucide="youtube" class="w-4 h-4"></i>
-                YouTube (@arteeracaoficial)
+                 class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 sm:py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-red-200 hover:bg-red-50/60 text-xs sm:text-sm font-semibold transition-colors">
+                <i data-lucide="youtube" class="w-4 h-4 text-red-600 shrink-0"></i>
+                YouTube
               </a>
             </div>
           </div>
@@ -1286,13 +1254,16 @@
       </div>
 
       <!-- Admin-only: Formulário de Cadastro de Núcleo -->
-      <div id="nucleo-form-panel" class="hidden mb-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-8 fade-in">
-        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+      <div id="nucleo-form-panel" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="nucleo-form-panel-card bg-white w-full sm:max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 fade-in flex flex-col max-h-[92vh] sm:max-h-[90vh]">
+          <div class="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 border-b border-slate-100 shrink-0">
           <h2 id="nucleo-form-title" class="text-lg font-bold text-slate-900">Cadastrar Novo Espaço / Núcleo</h2>
           <button id="close-nucleo-form-btn" type="button" class="text-slate-400 hover:text-slate-600">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
+          <div class="modal-scroll overflow-y-auto flex-1 px-4 sm:px-6 py-4">
+        
         <form id="nucleo-form" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
             <label for="nuc-nome" class="block text-xs font-semibold text-slate-700 mb-1">Nome do Núcleo / Espaço *</label>
@@ -1360,17 +1331,25 @@
                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
           </div>
           <div>
+            <label for="nuc-badge" class="block text-xs font-semibold text-slate-700 mb-1">Selo em destaque (opcional)</label>
+            <input id="nuc-badge" type="text" maxlength="24" placeholder="Ex.: Sede, Vagas abertas, Novo"
+                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
+            <p class="text-[11px] text-slate-500 mt-1">Aparece como etiqueta sobre a foto. Use junto do botão ★ do card para destacar.</p>
+          </div>
+          <div>
             <label for="nuc-fotos" class="block text-xs font-semibold text-slate-700 mb-1">Fotos do Núcleo (padrão 4:3 — até 3 fotos)</label>
             <input id="nuc-fotos" type="file" accept="image/*" multiple
                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 cursor-pointer" />
             <div id="nuc-fotos-preview" class="hidden mt-2 flex flex-wrap items-center gap-2"></div>
           </div>
-          <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-3 pt-2">
+          <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-3 sticky bottom-0 z-10 bg-white border-t border-slate-100 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3">
             <button id="nucleo-form-submit-btn" type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold transition-colors">
               Salvar Núcleo na Lista
             </button>
           </div>
         </form>
+      </div>
+        </div>
       </div>
 
       <!-- Lista de Núcleos -->
@@ -1379,7 +1358,7 @@
       </div>
 
       <!-- Modal de Recorte / Enquadramento 4:3 para Fotos de Núcleos -->
-      <div id="nucleo-crop-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+      <div id="nucleo-crop-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-[70] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 fade-in space-y-4">
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
@@ -1447,13 +1426,16 @@
       </div>
 
       <!-- Admin-only: Formulário de Cadastro de Evento -->
-      <div id="event-form-panel" class="hidden mb-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 fade-in">
-        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+      <div id="event-form-panel" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="event-form-panel-card bg-white w-full sm:max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 fade-in flex flex-col max-h-[92vh] sm:max-h-[90vh]">
+          <div class="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 border-b border-slate-100 shrink-0">
           <h2 id="event-form-title" class="text-lg font-bold text-slate-900">Cadastrar Novo Evento</h2>
           <button id="close-event-form-btn" type="button" class="text-slate-400 hover:text-slate-600">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
+          <div class="modal-scroll overflow-y-auto flex-1 px-4 sm:px-6 py-4">
+        
         <form id="event-form" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
             <label for="ev-titulo" class="block text-xs font-semibold text-slate-700 mb-1">Nome do Evento *</label>
@@ -1490,12 +1472,14 @@
             <input id="ev-desc" type="text" required placeholder="Roda aberta, oficinas, convidados especiais..."
                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 outline-none" />
           </div>
-          <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end pt-2">
+          <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-3 sticky bottom-0 z-10 bg-white border-t border-slate-100 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3">
             <button id="event-form-submit-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold transition-colors">
               Publicar Evento na Agenda
             </button>
           </div>
         </form>
+      </div>
+        </div>
       </div>
 
       <!-- Abas: Próximos Eventos vs Eventos Realizados -->
@@ -1539,13 +1523,16 @@
         </div>
 
         <!-- Admin-only: Painel de Gestão de Patrocinadores -->
-        <div id="sponsors-form-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5 fade-in">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div id="sponsors-form-panel" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="sponsors-form-panel-card bg-white w-full sm:max-w-4xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 fade-in flex flex-col max-h-[92vh] sm:max-h-[90vh]">
+          <div class="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 border-b border-slate-100 shrink-0">
             <h3 class="text-sm sm:text-base font-bold text-slate-900">Gerenciar Patrocinadores & Apoiadores</h3>
             <button id="close-sponsors-form-btn" type="button" aria-label="Fechar" class="text-slate-400 hover:text-slate-600 p-1">
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
+          <div class="modal-scroll overflow-y-auto flex-1 px-4 sm:px-6 py-4 space-y-5">
+          
 
           <!-- Editar Título / Evento de Referência -->
           <div class="grid sm:grid-cols-12 gap-3 pb-4 border-b border-slate-100 items-end">
@@ -1590,7 +1577,7 @@
               <input id="sponsor-logo" type="file" accept="image/*"
                      class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 cursor-pointer" />
             </div>
-            <div class="sm:col-span-2 lg:col-span-3 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2 pt-1">
+            <div class="sm:col-span-2 lg:col-span-3 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2 sticky bottom-0 z-10 bg-white border-t border-slate-100 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3">
               <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
                 <input id="sponsor-active" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-red-700 accent-red-700" />
                 <span>Visível neste evento (desmarque para guardar como inativo)</span>
@@ -1603,6 +1590,8 @@
             </div>
           </form>
         </div>
+        </div>
+      </div>
 
         <!-- Grade Mobile-First de Logos dos Patrocinadores -->
         <div id="sponsors-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -1616,7 +1605,7 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-red-700">Hierarquia & Formação</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Sistema de Graduação de Cordas</h2>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Sistema de Graduação</h2>
           <p class="text-sm text-slate-600 mt-1">
             Desenho e cores das cordas nos sistemas <strong>Infantil</strong> e <strong>Adulto</strong>.
           </p>
@@ -1670,9 +1659,8 @@
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar produtos">
             <button type="button" data-filter="todos" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors">Todos</button>
-            <button type="button" data-filter="uniformes" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors">Uniformes</button>
-            <button type="button" data-filter="camisetas" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors">Camisetas</button>
-            <button type="button" data-filter="acessorios" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors">Cordas e Acessórios</button>
+            <button type="button" data-filter="uniformes" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors">Vestimentas</button>
+            <button type="button" data-filter="acessorios" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors">Acessórios</button>
           </div>
           <button id="toggle-product-form-btn" type="button" data-admin-perm="vitrine"
                   class="admin-only hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-semibold transition-colors">
@@ -1683,13 +1671,16 @@
       </div>
 
       <!-- Admin-only: Formulário de Cadastro / Edição de Produto -->
-      <div id="product-form-panel" class="hidden mb-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 fade-in">
-        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+      <div id="product-form-panel" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="product-form-panel-card bg-white w-full sm:max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 fade-in flex flex-col max-h-[92vh] sm:max-h-[90vh]">
+          <div class="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 border-b border-slate-100 shrink-0">
           <h2 id="product-form-title" class="text-lg font-bold text-slate-900">Cadastrar Novo Produto / Uniforme</h2>
           <button id="close-product-form-btn" type="button" class="text-slate-400 hover:text-slate-600">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
+          <div class="modal-scroll overflow-y-auto flex-1 px-4 sm:px-6 py-4">
+        
         <form id="product-form" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
             <label for="prod-nome" class="block text-xs font-semibold text-slate-700 mb-1">Nome do Produto *</label>
@@ -1699,9 +1690,8 @@
           <div>
             <label for="prod-cat" class="block text-xs font-semibold text-slate-700 mb-1">Categoria *</label>
             <select id="prod-cat" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none">
-              <option value="uniformes">Uniformes</option>
-              <option value="camisetas">Camisetas</option>
-              <option value="acessorios">Cordas e Acessórios</option>
+              <option value="uniformes">Vestimentas</option>
+              <option value="acessorios">Acessórios</option>
             </select>
           </div>
           <div>
@@ -1735,7 +1725,7 @@
               </div>
             </div>
           </div>
-          <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-2.5 pt-2">
+          <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-2.5 sticky bottom-0 z-10 bg-white border-t border-slate-100 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3">
             <button id="cancel-product-edit-btn" type="button" class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition-colors">
               Cancelar
             </button>
@@ -1744,6 +1734,8 @@
             </button>
           </div>
         </form>
+      </div>
+        </div>
       </div>
 
       <!-- Product Grid -->
@@ -1859,7 +1851,7 @@
               <div>
                 <p class="text-sm sm:text-base font-extrabold text-slate-900">Seu carrinho está vazio</p>
                 <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                  Escolha os uniformes, camisetas, instrumentos ou acessórios na <strong>Loja</strong> para montar seu pedido.
+                  Escolha as vestimentas e acessórios na <strong>Loja</strong> para montar seu pedido.
                 </p>
               </div>
               <button id="cart-empty-go-store-btn" type="button"
@@ -2171,7 +2163,7 @@
       <!-- Cabeçalho + Ações Principais -->
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 sm:mb-6">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-red-700">Área do Responsável • Gestão de Pedidos</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-red-700">Área do Professor • Gestão de Pedidos</span>
           <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Acompanhamento de Pedidos</h2>
           <p class="text-xs sm:text-sm text-slate-600 mt-1">
             Confira comprovantes Pix, gere solicitações somente dos novos pagos para a fábrica e controle as entregas aos alunos.
@@ -2276,7 +2268,19 @@
               </button>
             </div>
 
-            <div id="order-extra-filters" class="hidden sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <div id="order-extra-filters" class="hidden sm:grid sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+              <div>
+                <label for="filter-order-periodo" class="block text-[11px] font-semibold text-slate-500 mb-1">Período</label>
+                <select id="filter-order-periodo" class="w-full px-2.5 py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none">
+                  <option value="mes_atual" selected>Mês atual</option>
+                  <option value="mes_passado">Mês passado</option>
+                  <option value="ultimos_7">Últimos 7 dias</option>
+                  <option value="ultimos_30">Últimos 30 dias</option>
+                  <option value="ultimos_90">Últimos 90 dias</option>
+                  <option value="todo">Todo o período</option>
+                  <option value="personalizado">Personalizado</option>
+                </select>
+              </div>
               <div>
                 <label for="filter-order-nucleo" class="block text-[11px] font-semibold text-slate-500 mb-1">Núcleo</label>
                 <select id="filter-order-nucleo" class="w-full px-2.5 py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none">
@@ -2311,6 +2315,19 @@
                 <button id="clear-order-filters-btn" type="button" class="w-full py-2 px-3 rounded-xl sm:rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
                   Limpar Filtros
                 </button>
+              </div>
+
+              <div id="order-custom-period" class="col-span-full grid sm:grid-cols-2 gap-2.5 pt-0.5">
+                <div>
+                  <label for="filter-order-de" class="block text-[11px] font-semibold text-slate-500 mb-1">Data inicial</label>
+                  <input id="filter-order-de" type="date"
+                         class="w-full px-2.5 py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none" />
+                </div>
+                <div>
+                  <label for="filter-order-ate" class="block text-[11px] font-semibold text-slate-500 mb-1">Data final</label>
+                  <input id="filter-order-ate" type="date"
+                         class="w-full px-2.5 py-2 rounded-xl sm:rounded-lg border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-red-600 outline-none" />
+                </div>
               </div>
             </div>
           </div>
@@ -2520,6 +2537,38 @@
           </div>
         </div>
 
+        <div class="pt-2 border-t border-slate-100 space-y-3.5">
+          <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-slate-600"></i>
+            Histórico na Capoeira
+          </h2>
+          <div class="grid sm:grid-cols-2 gap-3.5 sm:gap-4">
+            <div>
+              <label for="mat-inicio" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Início no grupo Arte e Raça *</label>
+              <input id="mat-inicio" type="date" required
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label for="mat-inicio-capoeira" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Início na capoeira *</label>
+              <input id="mat-inicio-capoeira" type="date" required
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+              <p class="text-[11px] text-slate-500 mt-1">Se este é o primeiro contato com capoeira, use a mesma data.</p>
+            </div>
+            <div>
+              <label for="mat-outro-grupo" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Já treinou em outro grupo de capoeira?</label>
+              <select id="mat-outro-grupo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                <option value="nao">Não, este é o primeiro grupo</option>
+                <option value="sim">Sim, já treinei em outro grupo</option>
+              </select>
+            </div>
+            <div id="mat-outro-grupo-wrap" class="hidden">
+              <label for="mat-outro-grupo-nome" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Qual grupo / mestre?</label>
+              <input id="mat-outro-grupo-nome" type="text" placeholder="Ex.: Grupo Senzala — Mestre Fulano"
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+        </div>
+
         <div id="mat-guardian-box" class="space-y-3 pt-2 border-t border-slate-100">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
@@ -2568,9 +2617,9 @@
           </div>
           <div class="pt-2.5 border-t border-slate-200">
             <label class="flex items-start gap-2.5 cursor-pointer">
-              <input id="mat-image-consent" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-red-700 accent-red-700 shrink-0" />
+              <input id="mat-image-consent" type="checkbox" required class="mt-0.5 w-4 h-4 rounded border-slate-300 text-red-700 accent-red-700 shrink-0" />
               <span class="leading-relaxed text-slate-600">
-                <strong class="text-slate-800">Termo de Uso de Imagem (opcional):</strong> Autorizo o uso gratuito de fotos e vídeos de treinos, rodas e eventos envolvendo o(a) aluno(a) exclusivamente para divulgação cultural e institucional no site e redes sociais oficiais da Associação de Capoeira Arte e Raça, ciente de que posso revogar esta autorização a qualquer momento pelo e-mail oficial.
+                <strong class="text-slate-800">Termo de Uso de Imagem (obrigatório):</strong> Autorizo o uso gratuito de fotos e vídeos de treinos, rodas e eventos envolvendo o(a) aluno(a) exclusivamente para divulgação cultural e institucional no site e redes sociais oficiais da Associação de Capoeira Arte e Raça, ciente de que posso revogar esta autorização a qualquer momento pelo e-mail oficial.
               </span>
             </label>
           </div>
@@ -2586,9 +2635,12 @@
 
     <!-- ==================== PÁGINA (ADM): GESTÃO DE MEMBROS (ALUNOS & PROFESSORES) ==================== -->
     <section id="view-admin-alunos" class="hidden fade-in max-w-6xl mx-auto px-3 sm:px-6 py-6 sm:py-10">
+      <div id="student-scope-banner" class="hidden mb-5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs px-4 py-3 leading-relaxed">
+        Você está vendo apenas os alunos de: <strong id="student-scope-names"></strong>. Fale com o administrador principal para ampliar seu acesso.
+      </div>
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 sm:mb-6">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-red-700">Área do Responsável • Gestão Unificada</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-red-700">Área do Professor • Gestão Unificada</span>
           <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Cadastro de Membros</h2>
           <p class="text-xs sm:text-sm text-slate-600 mt-1">
             Gerencie alunos e professores em um só lugar. Quem for marcado como <strong>Professor / Estagiário</strong> aparece automaticamente nos núcleos e formulários.
@@ -2829,8 +2881,24 @@
                 <input id="st-resp-tel" type="tel" inputmode="tel" maxlength="15" placeholder="(41) 99999-9999" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
               </div>
               <div>
-                <label for="st-inicio" class="block text-xs font-semibold text-slate-700 mb-1">Data de Início</label>
+                <label for="st-inicio" class="block text-xs font-semibold text-slate-700 mb-1">Início no Grupo Arte e Raça</label>
                 <input id="st-inicio" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="st-inicio-capoeira" class="block text-xs font-semibold text-slate-700 mb-1">Início na Capoeira</label>
+                <input id="st-inicio-capoeira" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="st-outro-grupo" class="block text-xs font-semibold text-slate-700 mb-1">Já treinou em outro grupo?</label>
+                <select id="st-outro-grupo" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                  <option value="nao">Não, este é o primeiro grupo</option>
+                  <option value="sim">Sim, já treinou em outro grupo</option>
+                </select>
+              </div>
+              <div id="st-outro-grupo-wrap" class="hidden">
+                <label for="st-outro-grupo-nome" class="block text-xs font-semibold text-slate-700 mb-1">Qual grupo / mestre?</label>
+                <input id="st-outro-grupo-nome" type="text" placeholder="Ex.: Grupo Senzala — Mestre Fulano"
+                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
               </div>
               <div>
                 <label for="st-status" class="block text-xs font-semibold text-slate-700 mb-1">Status *</label>
@@ -2892,10 +2960,24 @@
               <label for="st-obs" class="block text-xs font-semibold text-slate-700 mb-1">Observações internas (opcional — não informe dados médicos/sensíveis)</label>
               <textarea id="st-obs" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none"></textarea>
             </div>
-            <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700 p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <input id="st-image-consent" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-red-700 accent-red-700 shrink-0" />
-              <span>Uso de imagem autorizado (fotos e vídeos de treinos/eventos no site e redes sociais)</span>
-            </label>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-xs font-semibold text-slate-700 mb-1">Uso de imagem (LGPD)</p>
+              <div id="st-image-consent-status" class="flex items-start gap-2 text-xs text-slate-600 leading-relaxed">
+                <span class="inline-flex items-center gap-1.5 font-bold text-slate-500">
+                  <i data-lucide="circle-slash" class="w-4 h-4 shrink-0"></i>
+                  Não autorizado
+                </span>
+              </div>
+              <label id="st-image-consent-accept-wrap" class="hidden mt-2 flex items-start gap-2 cursor-pointer">
+                <input id="st-image-consent-accept" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-red-700 accent-red-700 shrink-0" />
+                <span class="text-[11px] text-slate-600 leading-relaxed">
+                  O aluno / responsável <strong>autorizou o uso de imagem</strong> (registrar o aceite agora, com a data de hoje).
+                </span>
+              </label>
+              <p class="text-[11px] text-slate-500 mt-1">
+                Use a opção acima apenas quando o aceite foi dado fora do site (presencial ou por escrito).
+              </p>
+            </div>
             <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <button id="cancel-student-modal-btn" type="button" class="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition-colors">
                 Cancelar
@@ -2915,7 +2997,7 @@
         <span class="text-xs font-bold uppercase tracking-wider text-red-700">Painel Administrativo</span>
         <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1">Configurações do Site</h2>
         <p class="text-xs sm:text-sm text-slate-600 mt-1">
-          Selecione uma categoria abaixo para gerenciar pagamentos Pix, professores, administradores ou sua própria senha.
+          Gerencie pedidos, membros e as configurações da associação.
         </p>
       </div>
 
@@ -3063,8 +3145,18 @@
                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none" />
               </div>
               <div>
+                <label for="new-admin-teacher" class="block text-xs font-semibold text-slate-700 mb-1">Professor *</label>
+                <select id="new-admin-teacher" required
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none">
+                  <option value="">Carregando professores...</option>
+                </select>
+                <p class="text-[11px] text-slate-500 mt-1">
+                  O nome do acesso e os alunos visíveis vêm do professor selecionado.
+                </p>
+              </div>
+              <div id="new-admin-name-wrap" class="hidden">
                 <label for="new-admin-name" class="block text-xs font-semibold text-slate-700 mb-1">Nome / Cargo</label>
-                <input id="new-admin-name" type="text" placeholder="Ex.: Mestre Emílio / Prof. Chorão"
+                <input id="new-admin-name" type="text" placeholder="Ex.: Coordenação / Diretoria"
                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-red-600 outline-none" />
               </div>
               <div>
@@ -3090,6 +3182,15 @@
                   <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="perm" value="admins" class="accent-red-700"> ADM e Contatos</label>
                 </div>
               </div>
+
+              <div>
+                <p class="text-xs font-semibold text-slate-700 mb-2">Núcleos que gerencia:</p>
+                <p class="text-[11px] text-slate-500 mb-2">Usado apenas para quem não é professor. Sem nenhum marcado, acessa todos.</p>
+                <div id="new-admin-nucleos" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-700 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <span class="text-slate-400">Carregando núcleos...</span>
+                </div>
+              </div>
+
               <button id="add-admin-submit-btn" type="submit" class="w-full py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-xs sm:text-sm font-bold transition-colors">
                 Criar Administrador com Senha
               </button>
@@ -3211,7 +3312,7 @@
             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Política de Privacidade (LGPD)
           </button>
           <button id="open-admin-modal-btn" type="button" class="inline-flex items-center gap-1 text-slate-500 hover:text-yellow-400 transition-colors">
-            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Área do Responsável
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Área do Professor
           </button>
         </div>
       </div>
@@ -3502,6 +3603,240 @@
         .replace(/'/g, '&#39;');
     }
 
+    function resetModalScroll(panel) {
+      if (!panel) return;
+      const sc = panel.querySelector('.modal-scroll');
+      if (sc) sc.scrollTop = 0;
+    }
+
+    // ==================== COLAR IMAGEM (Ctrl+V) ====================
+    const CAMPOS_COLA = [
+      { id: 'st-foto', rotulo: 'foto do membro', grupo: 'student-modal', semPreview: true },
+      { id: 'nuc-fotos', rotulo: 'fotos do núcleo', grupo: 'nucleo-form-panel', multiple: true, max: 3, semPreview: true },
+      { id: 'ev-foto', rotulo: 'foto do evento', grupo: 'event-form-panel' },
+      { id: 'prod-foto', rotulo: 'foto do produto', grupo: 'product-form-panel' },
+      { id: 'sponsor-logo', rotulo: 'logo do patrocinador', grupo: 'sponsors-form-panel' },
+      { id: 'grad-custom-img-input', rotulo: 'imagem da graduação', grupo: 'view-graduacao', semDica: true, semPreview: true },
+      { id: 'pedido-comprovante', rotulo: 'comprovante', grupo: 'view-pedido', semDica: true, semPreview: true, aceitaPdf: true }
+    ];
+
+    function elementoVisivel(el) {
+      if (!el || el.classList.contains('hidden')) return false;
+      return getComputedStyle(el).display !== 'none';
+    }
+
+    function arquivosColados(evento, aceitaPdf) {
+      const itens = evento.clipboardData && evento.clipboardData.items;
+      if (!itens) return [];
+      const arquivos = [];
+      for (let i = 0; i < itens.length; i++) {
+        const item = itens[i];
+        if (item.kind !== 'file') continue;
+        const tipo = String(item.type || '').toLowerCase();
+        const ehImagem = tipo.indexOf('image/') === 0;
+        const ehPdf = aceitaPdf && tipo === 'application/pdf';
+        if (!ehImagem && !ehPdf) continue;
+        const arquivo = item.getAsFile();
+        if (arquivo) arquivos.push(arquivo);
+      }
+      return arquivos;
+    }
+
+    function garantirPreviewCola(input) {
+      const id = input.id + '-cola-preview';
+      let caixa = document.getElementById(id);
+      if (caixa) return caixa;
+      caixa = document.createElement('div');
+      caixa.id = id;
+      caixa.className = 'hidden mt-2';
+      const img = document.createElement('img');
+      img.alt = 'Imagem colada';
+      img.className = 'max-h-32 rounded-xl border border-slate-200 object-contain';
+      caixa.appendChild(img);
+      input.insertAdjacentElement('afterend', caixa);
+      return caixa;
+    }
+
+    function aplicarColagemNoCampo(campo, arquivos) {
+      const input = document.getElementById(campo.id);
+      if (!input || !arquivos.length) return false;
+
+      const novos = campo.multiple
+        ? Array.from(input.files || []).concat(arquivos).slice(0, campo.max || 3)
+        : arquivos.slice(0, 1);
+
+      const dt = new DataTransfer();
+      novos.forEach((f) => dt.items.add(f));
+
+      try {
+        input.files = dt.files;
+      } catch (err) {
+        showToast('Seu navegador não permite colar imagens. Use o botão de escolher arquivo.');
+        return false;
+      }
+
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+
+      const primeiro = novos[0];
+      if (primeiro && !campo.semPreview && /^image\//i.test(primeiro.type || '')) {
+        const caixa = garantirPreviewCola(input);
+        const img = caixa.querySelector('img');
+        if (img && img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+        const url = URL.createObjectURL(primeiro);
+        if (img) {
+          img.src = url;
+          img.dataset.url = url;
+        }
+        caixa.classList.remove('hidden');
+      }
+
+      const qtd = novos.length;
+      showToast(
+        qtd > 1
+          ? `${qtd} imagens coladas!`
+          : `Imagem colada (${campo.rotulo})!`
+      );
+      return true;
+    }
+
+    function inicializarColagemImagens() {
+      CAMPOS_COLA.forEach((campo) => {
+        const input = document.getElementById(campo.id);
+        if (!input) return;
+
+        input.addEventListener('paste', (e) => {
+          const arquivos = arquivosColados(e, campo.aceitaPdf);
+          if (!arquivos.length) return;
+          e.preventDefault();
+          e.stopPropagation();
+          aplicarColagemNoCampo(campo, arquivos);
+        });
+      });
+
+      // Cola no documento inteiro: usa o formulário que estiver aberto
+      document.addEventListener('paste', (e) => {
+        const ativo = CAMPOS_COLA.find((campo) => elementoVisivel(document.getElementById(campo.grupo)));
+        if (!ativo) return;
+        const arquivos = arquivosColados(e, ativo.aceitaPdf);
+        if (!arquivos.length) return;
+        e.preventDefault();
+        aplicarColagemNoCampo(ativo, arquivos);
+      });
+    }
+
+    // ==================== CAMPO DE ARQUIVO ESTILIZADO ====================
+    const CAMPOS_ARQUIVO = [
+      { id: 'st-foto', titulo: 'Escolher foto' },
+      { id: 'nuc-fotos', titulo: 'Escolher fotos (até 3)' },
+      { id: 'ev-foto', titulo: 'Escolher foto' },
+      { id: 'prod-foto', titulo: 'Escolher foto' },
+      { id: 'sponsor-logo', titulo: 'Escolher logo' }
+    ];
+
+    function descreverArquivos(input) {
+      const arquivos = input.files ? Array.from(input.files) : [];
+      if (!arquivos.length) return 'Nenhum arquivo selecionado';
+      if (arquivos.length === 1) return arquivos[0].name;
+      return `${arquivos.length} imagens selecionadas`;
+    }
+
+    function melhorarCampoArquivo(input, titulo) {
+      if (!input || input.dataset.campoEstilizado) return;
+      input.dataset.campoEstilizado = '1';
+      input.classList.add('sr-only');
+
+      const caixa = document.createElement('label');
+      caixa.setAttribute('for', input.id);
+      caixa.className =
+        'arquivo-drop flex w-full items-center gap-3 px-3.5 py-3 rounded-xl border-2 border-dashed ' +
+        'border-slate-300 bg-slate-50 hover:border-red-400 hover:bg-slate-100 transition-colors ' +
+        'cursor-pointer text-left';
+
+      caixa.innerHTML = `
+        <span class="shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white border border-slate-200 text-red-700">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-xs font-bold text-slate-800">${escapeHtml(titulo)}</span>
+          <span class="arquivo-nome block text-[11px] text-slate-500 truncate">${escapeHtml(descreverArquivos(input))}</span>
+          <span class="block text-[11px] text-slate-400 mt-0.5">Arraste aqui, ou cole com Ctrl+V</span>
+        </span>
+      `;
+
+      const nomeEl = caixa.querySelector('.arquivo-nome');
+      const atualizar = () => {
+        if (nomeEl) nomeEl.textContent = descreverArquivos(input);
+      };
+
+      const destacar = (ativo) => {
+        caixa.classList.toggle('border-red-500', ativo);
+        caixa.classList.toggle('bg-slate-100', ativo);
+      };
+
+      ['dragenter', 'dragover'].forEach((tipo) =>
+        caixa.addEventListener(tipo, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          destacar(true);
+        })
+      );
+      ['dragleave', 'dragend'].forEach((tipo) =>
+        caixa.addEventListener(tipo, (e) => {
+          e.preventDefault();
+          destacar(false);
+        })
+      );
+      caixa.addEventListener('drop', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        destacar(false);
+        const soltos = Array.from(e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : []);
+        const imagens = soltos.filter((f) => /^image\//i.test(f.type || ''));
+        if (!imagens.length) {
+          showToast('Solte um arquivo de imagem.');
+          return;
+        }
+        const limite = input.multiple ? 3 : 1;
+        const existentes = input.multiple ? Array.from(input.files || []) : [];
+        const lista = existentes.concat(imagens).slice(0, limite);
+        const dt = new DataTransfer();
+        lista.forEach((f) => dt.items.add(f));
+        try {
+          input.files = dt.files;
+        } catch (err) {
+          showToast('Seu navegador não permite arrastar arquivos. Use o botão de escolher.');
+          return;
+        }
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        atualizar();
+      });
+
+      input.addEventListener('change', atualizar);
+      input.insertAdjacentElement('beforebegin', caixa);
+    }
+
+    function inicializarCamposDeArquivo() {
+      CAMPOS_ARQUIVO.forEach((campo) => {
+        melhorarCampoArquivo(document.getElementById(campo.id), campo.titulo);
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDialogByBackdrop(dialog) {
+      if (!dialog) return;
+      // Prefere o botão de fechar/cancelar do próprio modal, para que a lógica
+      // de limpeza de cada tela seja executada
+      const btn =
+        dialog.querySelector('[id^="close-"]') ||
+        dialog.querySelector('[id$="-cancel-btn"]') ||
+        dialog.querySelector('[data-dialog-close]');
+      if (btn) {
+        btn.click();
+        return;
+      }
+      dialog.classList.add('hidden');
+    }
+
     function safeUrl(url, allowDataImage = false) {
       if (!url) return '';
       const trimmed = String(url).trim();
@@ -3512,13 +3847,58 @@
     }
 
     const IMAGE_PRESETS = {
-      produtos:    { maxWidth: 960,  maxHeight: 720,  quality: 0.82, maxBytes: 400 * 1024 },
-      nucleos:     { maxWidth: 1000, maxHeight: 750,  quality: 0.80, maxBytes: 420 * 1024 },
-      eventos:     { maxWidth: 1000, maxHeight: 1000, quality: 0.82, maxBytes: 450 * 1024 },
-      graduacao:   { maxWidth: 1400, maxHeight: 1400, quality: 0.84, maxBytes: 900 * 1024 },
-      comprovante: { maxWidth: 1400, maxHeight: 1800, quality: 0.82, maxBytes: 1200 * 1024 },
-      geral:       { maxWidth: 1000, maxHeight: 1000, quality: 0.80, maxBytes: 450 * 1024 }
+      produtos:    { maxWidth: 900,  maxHeight: 900,  quality: 0.80, maxBytes: 200 * 1024 },
+      nucleos:     { maxWidth: 1000, maxHeight: 1000, quality: 0.78, maxBytes: 260 * 1024 },
+      eventos:     { maxWidth: 1000, maxHeight: 1000, quality: 0.80, maxBytes: 300 * 1024 },
+      graduacao:   { maxWidth: 1400, maxHeight: 1400, quality: 0.82, maxBytes: 600 * 1024 },
+      comprovante: { maxWidth: 1400, maxHeight: 1800, quality: 0.82, maxBytes: 900 * 1024 },
+      teachers:    { maxWidth: 600,  maxHeight: 600,  quality: 0.82, maxBytes: 150 * 1024 },
+      sponsors:    { maxWidth: 600,  maxHeight: 600,  quality: 0.85, maxBytes: 150 * 1024 },
+      geral:       { maxWidth: 900,  maxHeight: 900,  quality: 0.80, maxBytes: 250 * 1024 }
     };
+
+    // Teto do arquivo de entrada aceito pelo site (evita travar o navegador)
+    const MAX_UPLOAD_INPUT_BYTES = 25 * 1024 * 1024;
+
+    function formatBytes(bytes) {
+      const n = Number(bytes) || 0;
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return Math.round(n / 1024) + ' KB';
+      return (n / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+    }
+
+    // WebP gera arquivos ~30% menores que JPEG na mesma qualidade
+    const WEBP_SUPPORT = (function () {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 1;
+        c.height = 1;
+        return c.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+      } catch (e) {
+        return false;
+      }
+    })();
+
+    // Contabiliza a economia das imagens de um mesmo envio e mostra um único aviso
+    let uploadSavings = { count: 0, originalBytes: 0, finalBytes: 0, timer: null };
+    function reportUploadSavings(originalBytes, finalBytes) {
+      uploadSavings.count += 1;
+      uploadSavings.originalBytes += originalBytes || 0;
+      uploadSavings.finalBytes += finalBytes || 0;
+      if (uploadSavings.timer) clearTimeout(uploadSavings.timer);
+      uploadSavings.timer = setTimeout(function () {
+        const s = uploadSavings;
+        uploadSavings = { count: 0, originalBytes: 0, finalBytes: 0, timer: null };
+        if (!s.count || !s.originalBytes) return;
+        const reducao = Math.round(100 * (1 - s.finalBytes / s.originalBytes));
+        if (reducao < 5) return;
+        const texto = s.count === 1
+          ? 'Imagem otimizada: ' + formatBytes(s.originalBytes) + ' → ' + formatBytes(s.finalBytes) + ' (' + reducao + '% menor)'
+          : s.count + ' imagens otimizadas: ' + formatBytes(s.originalBytes) + ' → ' + formatBytes(s.finalBytes) + ' (' + reducao + '% menor)';
+        if (typeof showToast === 'function') showToast(texto);
+      }, 600);
+    }
+
 
     function isPdfFile(file) {
       if (!file) return false;
@@ -3541,9 +3921,23 @@
       });
     }
 
-    function canvasToJpegBlob(canvas, quality) {
+    // Tenta WebP e cai para JPEG quando o navegador não suporta (ou quando forçado)
+    function canvasToOptimizedBlob(canvas, quality, forceJpeg) {
       return new Promise((resolve) => {
-        canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality);
+        const usarJpeg = () => {
+          canvas.toBlob((b) => resolve({ blob: b, type: 'image/jpeg', ext: 'jpg' }), 'image/jpeg', quality);
+        };
+        if (!WEBP_SUPPORT || forceJpeg) {
+          usarJpeg();
+          return;
+        }
+        canvas.toBlob((blob) => {
+          if (blob && blob.type === 'image/webp') {
+            resolve({ blob: blob, type: 'image/webp', ext: 'webp' });
+          } else {
+            usarJpeg();
+          }
+        }, 'image/webp', quality);
       });
     }
 
@@ -3552,13 +3946,14 @@
       const maxHeight = opts.maxHeight || maxWidth;
       const initialQuality = opts.quality || 0.82;
       const maxBytes = opts.maxBytes || (500 * 1024);
+      const forceJpeg = Boolean(opts.forceJpeg);
 
       const img = await loadImageFromFile(file);
       const natW = img.naturalWidth || img.width;
       const natH = img.naturalHeight || img.height;
       let scale = Math.min(1, maxWidth / natW, maxHeight / natH);
       let quality = initialQuality;
-      let blob = null;
+      let result = null;
 
       for (let pass = 0; pass < 4; pass++) {
         const w = Math.max(1, Math.round(natW * scale));
@@ -3574,22 +3969,31 @@
         ctx.drawImage(img, 0, 0, w, h);
 
         let q = quality;
-        blob = await canvasToJpegBlob(canvas, q);
-        while (blob && blob.size > maxBytes && q > 0.52) {
+        result = await canvasToOptimizedBlob(canvas, q, forceJpeg);
+        while (result.blob && result.blob.size > maxBytes && q > 0.52) {
           q = Math.max(0.50, Number((q - 0.1).toFixed(2)));
-          blob = await canvasToJpegBlob(canvas, q);
+          result = await canvasToOptimizedBlob(canvas, q, forceJpeg);
         }
-        if (!blob || blob.size <= maxBytes) break;
+        if (!result.blob || result.blob.size <= maxBytes) break;
         scale *= 0.82;
         quality = 0.74;
       }
 
-      return blob || file;
+      return {
+        blob: (result && result.blob) || file,
+        type: (result && result.type) || (file.type || 'image/jpeg'),
+        ext: (result && result.ext) || 'jpg',
+        width: Math.round(natW * scale),
+        height: Math.round(natH * scale),
+        originalSize: file.size || 0,
+        finalSize: (result && result.blob ? result.blob.size : file.size) || 0
+      };
     }
 
     async function compressImageToBlob(file, maxWidth = 1000, quality = 0.8, maxHeight = maxWidth, maxBytes = 500 * 1024) {
       try {
-        return await optimizeImageBlob(file, { maxWidth, maxHeight, quality, maxBytes });
+        const r = await optimizeImageBlob(file, { maxWidth, maxHeight, quality, maxBytes });
+        return r.blob;
       } catch (err) {
         return file;
       }
@@ -3612,7 +4016,9 @@
         name: r.name || 'Responsável Autorizado',
         isPrimary: Boolean(r.is_primary),
         active: r.active !== false,
-        permissions: Array.isArray(r.permissions) ? r.permissions : ALL_PERMS.slice()
+        permissions: Array.isArray(r.permissions) ? r.permissions : ALL_PERMS.slice(),
+        nucleos: Array.isArray(r.nucleos) ? r.nucleos : [],
+        teacherId: r.teacher_id || ''
       };
     }
 
@@ -3626,7 +4032,10 @@
         mapsUrl: r.maps_url || '',
         schedule: r.schedule,
         instagram: r.instagram || '',
-        photos: Array.isArray(r.photos) ? r.photos : []
+        photos: Array.isArray(r.photos) ? r.photos : [],
+        sortOrder: Number.isFinite(Number(r.sort_order)) ? Number(r.sort_order) : 0,
+        highlight: Boolean(r.highlight),
+        badge: r.badge || ''
       };
     }
 
@@ -3647,7 +4056,7 @@
       return {
         id: r.id,
         name: r.name,
-        category: r.category,
+        category: r.category === 'camisetas' ? 'uniformes' : r.category,
         price: Number(r.price) || 0,
         description: r.description,
         image: r.image || '',
@@ -3673,6 +4082,9 @@
         category: r.category || 'Adulto',
         graduation: r.graduation || 'Sem corda (Iniciante)',
         startDate: r.start_date || '',
+        capoeiraStartDate: r.capoeira_start_date || '',
+        hadPreviousGroup: Boolean(r.had_previous_group),
+        previousGroup: r.previous_group || '',
         obs: r.obs || '',
         isTeacher: Boolean(r.is_teacher),
         teacherRole: r.teacher_role || '',
@@ -3681,6 +4093,7 @@
         lgpdConsent: Boolean(r.lgpd_consent),
         lgpdConsentAt: r.lgpd_consent_at || '',
         imageConsent: Boolean(r.image_consent),
+        imageConsentAt: r.image_consent_at || '',
         status: r.status || 'pendente',
         createdAt: r.created_at || ''
       };
@@ -3797,13 +4210,18 @@
     const db = {
       async loadPublicData() {
         if (!USE_SUPABASE) return;
-        const [cfgRes, teachersRes, nucleosRes, eventsRes, productsRes] = await Promise.all([
+        const [cfgRes, teachersRes, nucleosResInicial, eventsRes, productsRes] = await Promise.all([
           sb.from('site_config').select('*'),
           sb.from('teachers').select('*').order('created_at', { ascending: true }),
-          sb.from('nucleos').select('*').order('created_at', { ascending: true }),
+          sb.from('nucleos').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
           sb.from('events').select('*').order('date', { ascending: true }),
           sb.from('products').select('*').order('created_at', { ascending: true })
         ]);
+        // Se a migração de ordenação ainda não foi aplicada, carrega na ordem antiga
+        let nucleosRes = nucleosResInicial;
+        if (nucleosRes.error) {
+          nucleosRes = await sb.from('nucleos').select('*').order('created_at', { ascending: true });
+        }
 
         if (!cfgRes.error && Array.isArray(cfgRes.data)) {
           const pixRow = cfgRes.data.find(c => c.key === 'pix');
@@ -3897,35 +4315,93 @@
       async uploadMediaImage(file, folder = 'geral', maxWidth, quality) {
         const preset = IMAGE_PRESETS[folder] || IMAGE_PRESETS.geral;
         const w = maxWidth || preset.maxWidth;
-        const h = preset.maxHeight;
+        const h = maxWidth ? maxWidth : preset.maxHeight;
         const q = quality || preset.quality;
         const maxB = preset.maxBytes;
 
-        if (!USE_SUPABASE) {
-          return compressImageFile(file, w, q, h, maxB);
+        if (!file) throw new Error('Nenhum arquivo selecionado.');
+        if (file.size > MAX_UPLOAD_INPUT_BYTES) {
+          throw new Error(
+            'Arquivo muito grande (' + formatBytes(file.size) + '). O limite é ' + formatBytes(MAX_UPLOAD_INPUT_BYTES) + '.'
+          );
         }
-        const blob = await compressImageToBlob(file, w, q, h, maxB);
-        const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
-        const { error } = await sb.storage.from('site-media').upload(path, blob, {
-          contentType: 'image/jpeg',
+
+        if (!USE_SUPABASE) {
+          const local = await compressImageFile(file, w, q, h, maxB);
+          reportUploadSavings(file.size, Math.round(local.length * 0.75));
+          return local;
+        }
+
+        let otimizada;
+        try {
+          otimizada = await optimizeImageBlob(file, { maxWidth: w, maxHeight: h, quality: q, maxBytes: maxB });
+        } catch (err) {
+          throw new Error('Não foi possível processar esta imagem. Use JPG, PNG ou WebP.');
+        }
+
+        const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${otimizada.ext}`;
+        let { error } = await sb.storage.from('site-media').upload(path, otimizada.blob, {
+          contentType: otimizada.type,
           upsert: false
         });
+
+        // Se o bucket não aceitar WebP, refaz em JPEG e tenta novamente
+        if (error && otimizada.type === 'image/webp') {
+          const jpeg = await optimizeImageBlob(file, {
+            maxWidth: w,
+            maxHeight: h,
+            quality: q,
+            maxBytes: maxB,
+            forceJpeg: true
+          });
+          const jpegPath = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
+          const retry = await sb.storage.from('site-media').upload(jpegPath, jpeg.blob, {
+            contentType: 'image/jpeg',
+            upsert: false
+          });
+          if (retry.error) throw retry.error;
+          reportUploadSavings(jpeg.originalSize, jpeg.finalSize);
+          const { data } = sb.storage.from('site-media').getPublicUrl(jpegPath);
+          return data.publicUrl;
+        }
+
         if (error) throw error;
+
+        reportUploadSavings(otimizada.originalSize, otimizada.finalSize);
+
         const { data } = sb.storage.from('site-media').getPublicUrl(path);
         return data.publicUrl;
       },
 
       async uploadReceipt(file, orderCode) {
         if (!USE_SUPABASE || !file) return '';
+        if (file.size > MAX_UPLOAD_INPUT_BYTES) {
+          throw new Error(
+            'Arquivo muito grande (' + formatBytes(file.size) + '). O limite é ' + formatBytes(MAX_UPLOAD_INPUT_BYTES) + '.'
+          );
+        }
         let payload = file;
         let contentType = file.type || 'application/octet-stream';
         let cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
 
         if (!isPdfFile(file)) {
           const p = IMAGE_PRESETS.comprovante;
-          payload = await compressImageToBlob(file, p.maxWidth, p.quality, p.maxHeight, p.maxBytes);
-          contentType = 'image/jpeg';
-          cleanName = cleanName.replace(/\.[^.]+$/, '') + '.jpg';
+          let otimizada;
+          try {
+            otimizada = await optimizeImageBlob(file, {
+              maxWidth: p.maxWidth,
+              maxHeight: p.maxHeight,
+              quality: p.quality,
+              maxBytes: p.maxBytes,
+              forceJpeg: true
+            });
+          } catch (err) {
+            throw new Error('Não foi possível processar este comprovante. Use JPG, PNG, WebP ou PDF.');
+          }
+          payload = otimizada.blob;
+          contentType = otimizada.type;
+          cleanName = cleanName.replace(/\.[^.]+$/, '') + '.' + otimizada.ext;
+          reportUploadSavings(otimizada.originalSize, otimizada.finalSize);
         }
 
         const path = `orders/${orderCode}_${Date.now()}_${cleanName}`;
@@ -4017,13 +4493,27 @@
 
       async addAdmin(adm) {
         if (!USE_SUPABASE) return saveStorage('arte_raca_admins_v1', state.admins);
-        const { error } = await sb.from('admins').insert({
+        const payload = {
           email: adm.email,
           name: adm.name,
           is_primary: false,
           active: adm.active !== false,
-          permissions: adm.permissions
-        });
+          permissions: adm.permissions,
+          nucleos: adm.nucleos || [],
+          teacher_id: adm.teacherId || ''
+        };
+        let { error } = await sb.from('admins').insert(payload);
+        // Migração 003 ainda não aplicada: salva sem os campos de escopo
+        if (error && /\b(nucleos|teacher_id)\b/i.test(error.message || '')) {
+          const { nucleos, teacher_id, ...essencial } = payload;
+          const retry = await sb.from('admins').insert(essencial);
+          if (retry.error) {
+            showToast('Erro ao adicionar administrador: ' + retry.error.message);
+            return false;
+          }
+          showToast('Salvo. Rode a migração 003 para ativar o vínculo de professor.');
+          return true;
+        }
         if (error) { showToast('Erro ao adicionar administrador: ' + error.message); return false; }
         return true;
       },
@@ -4087,7 +4577,17 @@
           bio: t.bio || '',
           show_public: Boolean(t.showPublic)
         });
-        if (error) { showToast('Erro ao sincronizar professor: ' + error.message); return false; }
+        if (error) {
+          const msg = error.message || '';
+          if (/row-level security|permission denied/i.test(msg)) {
+            showToast(
+              'Seu acesso não permite cadastrar professores. Peça ao administrador a permissão "Espaços / Núcleos" ou rode a migração 004.'
+            );
+          } else {
+            showToast('Erro ao sincronizar professor: ' + msg);
+          }
+          return false;
+        }
         return true;
       },
 
@@ -4100,7 +4600,7 @@
 
       async upsertNucleo(n) {
         if (!USE_SUPABASE) return saveStorage('arte_raca_nucleos_v2', state.nucleos);
-        const { error } = await sb.from('nucleos').upsert({
+        const payload = {
           id: n.id,
           name: n.name,
           professor: n.professor,
@@ -4109,8 +4609,25 @@
           maps_url: n.mapsUrl || '',
           schedule: n.schedule,
           instagram: n.instagram || '',
-          photos: n.photos || []
-        });
+          photos: n.photos || [],
+          sort_order: Number(n.sortOrder) || 0,
+          highlight: Boolean(n.highlight),
+          badge: n.badge || ''
+        };
+        let { error } = await sb.from('nucleos').upsert(payload);
+
+        // Migração 002 ainda não aplicada: salva o essencial em vez de falhar tudo
+        if (error && /\b(sort_order|highlight|badge)\b/i.test(error.message || '')) {
+          const { sort_order, highlight, badge, ...essencial } = payload;
+          const retry = await sb.from('nucleos').upsert(essencial);
+          if (retry.error) {
+            showToast('Erro ao salvar núcleo: ' + retry.error.message);
+            return false;
+          }
+          showToast('Salvo. Rode a migração 002 no Supabase para ativar ordem e destaque.');
+          return true;
+        }
+
         if (error) { showToast('Erro ao salvar núcleo: ' + error.message); return false; }
         return true;
       },
@@ -4273,6 +4790,9 @@
           category: s.category || 'Adulto',
           graduation: s.graduation || 'Sem corda (Iniciante)',
           start_date: s.startDate || '',
+          capoeira_start_date: s.capoeiraStartDate || '',
+          had_previous_group: Boolean(s.hadPreviousGroup),
+          previous_group: s.previousGroup || '',
           obs: s.obs || '',
           is_teacher: Boolean(s.isTeacher),
           teacher_role: s.teacherRole || '',
@@ -4281,11 +4801,16 @@
           lgpd_consent: Boolean(s.lgpdConsent),
           lgpd_consent_at: s.lgpdConsentAt || null,
           image_consent: Boolean(s.imageConsent),
+          image_consent_at: s.imageConsentAt || (s.imageConsent ? new Date().toISOString() : null),
           status: s.status || 'pendente'
         };
         let { error } = await sb.from('students').insert(row);
         if (error && /schema cache|does not exist|column/i.test(error.message || '')) {
+          delete row.image_consent_at;
           delete row.image_consent;
+          delete row.capoeira_start_date;
+          delete row.had_previous_group;
+          delete row.previous_group;
           delete row.lgpd_consent;
           delete row.lgpd_consent_at;
           ({ error } = await sb.from('students').insert(row));
@@ -4311,17 +4836,25 @@
           category: s.category || 'Adulto',
           graduation: s.graduation || 'Sem corda (Iniciante)',
           start_date: s.startDate || '',
+          capoeira_start_date: s.capoeiraStartDate || '',
+          had_previous_group: Boolean(s.hadPreviousGroup),
+          previous_group: s.previousGroup || '',
           obs: s.obs || '',
           is_teacher: Boolean(s.isTeacher),
           teacher_role: s.teacherRole || '',
           bio: s.bio || '',
           show_public: Boolean(s.showPublic),
           image_consent: Boolean(s.imageConsent),
+          image_consent_at: s.imageConsentAt || (s.imageConsent ? new Date().toISOString() : null),
           status: s.status || 'ativo'
         };
         let { error } = await sb.from('students').update(row).eq('id', s.id);
         if (error && /schema cache|does not exist|column/i.test(error.message || '')) {
+          delete row.image_consent_at;
           delete row.image_consent;
+          delete row.capoeira_start_date;
+          delete row.had_previous_group;
+          delete row.previous_group;
           ({ error } = await sb.from('students').update(row).eq('id', s.id));
         }
         if (error) { showToast('Erro ao atualizar membro: ' + error.message); return false; }
@@ -4496,6 +5029,16 @@
       if (!state.isAdmin && state.currentPage === 'configuracoes') {
         navigateTo('apresentacao');
       }
+
+      document.querySelectorAll('.area-professor-trigger').forEach((btn) => {
+        // Quando logado, o acesso fica na barra superior (Configurações)
+        btn.style.display = state.isAdmin ? 'none' : '';
+        const rotulo = 'Área do Professor';
+        const rotuloEl = btn.querySelector('.area-professor-label');
+        if (rotuloEl) rotuloEl.textContent = rotulo;
+        btn.setAttribute('aria-label', rotulo);
+        btn.setAttribute('title', rotulo);
+      });
       renderNucleos();
       renderEvents();
       renderProducts();
@@ -4568,6 +5111,13 @@
       const editNameEl = document.getElementById('edit-adm-name');
       editNameEl.value = target.name || '';
       editNameEl.disabled = Boolean(target.isPrimary);
+      preencherNucleosDoAdmin('edit-adm-nucleos', target.nucleos || []);
+      preencherProfessoresDoAdmin('edit-adm-teacher', target.teacherId || '');
+      const secaoProf = document.getElementById('edit-adm-teacher');
+      const secaoProfWrap = secaoProf ? secaoProf.parentElement : null;
+      if (secaoProfWrap) secaoProfWrap.classList.toggle('hidden', Boolean(target.isPrimary));
+      const secaoNucleos = document.getElementById('edit-adm-nucleos-section');
+      if (secaoNucleos) secaoNucleos.classList.toggle('hidden', Boolean(target.isPrimary));
       document.getElementById('edit-adm-new-pass').value = '';
       document.getElementById('edit-adm-error').classList.add('hidden');
 
@@ -4588,7 +5138,73 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function preencherNucleosDoAdmin(containerId, selecionados) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const lista = ordenarNucleos(state.nucleos);
+      if (!lista.length) {
+        box.innerHTML = '<span class="text-slate-400">Nenhum núcleo cadastrado.</span>';
+        return;
+      }
+      const marcados = new Set(selecionados || []);
+      box.innerHTML = lista
+        .map(
+          (n) => `
+          <label class="flex items-center gap-1.5 cursor-pointer min-w-0">
+            <input type="checkbox" value="${escapeHtml(n.name)}" ${marcados.has(n.name) ? 'checked' : ''} class="accent-red-700 shrink-0" />
+            <span class="truncate">${escapeHtml(n.name)}</span>
+          </label>`
+        )
+        .join('');
+    }
+
+    function lerNucleosDoAdmin(containerId) {
+      const box = document.getElementById(containerId);
+      if (!box) return [];
+      return Array.from(box.querySelectorAll('input[type="checkbox"]:checked')).map((cb) => cb.value);
+    }
+
+    function preencherProfessoresDoAdmin(selectId, teacherId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const ehCadastro = selectId === 'new-admin-teacher';
+      const lista = state.teachers
+        .slice()
+        .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR'));
+      const opcoesFixas = ehCadastro
+        ? '<option value="">— Selecione o professor —</option>' +
+          '<option value="__outro__">Não é professor (coordenação)</option>'
+        : '<option value="">Nenhum — definir por núcleo</option>';
+      sel.innerHTML =
+        opcoesFixas +
+        lista
+          .map((t) => {
+            const rotulo = t.graduation ? `${t.name} — ${t.graduation}` : t.name;
+            return `<option value="${escapeHtml(t.id)}">${escapeHtml(rotulo)}</option>`;
+          })
+          .join('');
+      sel.value = teacherId || '';
+    }
+
+    function lerProfessorDoAdmin(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return '';
+      return sel.value === '__outro__' ? '' : sel.value;
+    }
+
+    function professorSelecionadoId(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return '';
+      const valor = sel.value;
+      if (!valor || valor === '__outro__') return '';
+      return valor;
+    }
+
     function renderAdminsList() {
+      const atuais = lerNucleosDoAdmin('new-admin-nucleos');
+      preencherNucleosDoAdmin('new-admin-nucleos', atuais);
+      const seletorProf = document.getElementById('new-admin-teacher');
+      preencherProfessoresDoAdmin('new-admin-teacher', seletorProf ? seletorProf.value : '');
       const container = document.getElementById('admins-list');
       container.innerHTML = state.admins.map(adm => {
         const perms = adm.isPrimary ? ALL_PERMS : (Array.isArray(adm.permissions) ? adm.permissions : ALL_PERMS);
@@ -4908,10 +5524,15 @@
 
     // ==================== PROFESSORES DOS NÚCLEOS ====================
     function populateTeacherSelect() {
-      const optionsHtml = state.teachers.map(t => {
+      const escopo = escopoDoAdminLogado();
+      // Professor logado só enxerga a si mesmo nos formulários
+      const disponiveis = (state.isAdmin && escopo.tipo === 'professor')
+        ? state.teachers.filter((t) => t.id === escopo.teacherId)
+        : state.teachers;
+
+      const optionsHtml = disponiveis.map(t => {
         const label = `${t.name} (${t.graduation})`;
-        const safeLabel = escapeHtml(label);
-        return `<option value="${safeLabel}">${safeLabel}</option>`;
+        return `<option value="${escapeHtml(t.name)}">${escapeHtml(label)}</option>`;
       }).join('') + '<option value="Outro / Não informado">Outro / Não informado</option>';
 
       ['aluno-professor', 'mat-professor', 'st-professor'].forEach(id => {
@@ -4928,7 +5549,7 @@
       if (nucProfSel) {
         const current = nucProfSel.value;
         nucProfSel.innerHTML = '<option value="">Selecione o professor...</option>' +
-          state.teachers.map(t => {
+          disponiveis.map(t => {
             const label = t.graduation ? `${t.name} • ${t.graduation}` : t.name;
             return `<option value="${escapeHtml(t.name)}">${escapeHtml(label)}</option>`;
           }).join('');
@@ -5446,12 +6067,60 @@
       sel.value = state.nucleoProfFilter;
     }
 
+    function ordenarNucleos(lista) {
+      return lista.slice().sort((a, b) => {
+        const oa = Number(a.sortOrder) || 0;
+        const ob = Number(b.sortOrder) || 0;
+        if (oa !== ob) return oa - ob;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR');
+      });
+    }
+
+    async function moveNucleo(id, direcao) {
+      const lista = ordenarNucleos(state.nucleos);
+      const idx = lista.findIndex(n => n.id === id);
+      const alvo = direcao === 'up' ? idx - 1 : idx + 1;
+      if (idx < 0 || alvo < 0 || alvo >= lista.length) return;
+
+      const antes = new Map(lista.map(n => [n.id, Number(n.sortOrder) || 0]));
+      // Renumera em passos de 10 para nunca haver empate de posição
+      lista.forEach((n, i) => { n.sortOrder = (i + 1) * 10; });
+      const tmp = lista[idx].sortOrder;
+      lista[idx].sortOrder = lista[alvo].sortOrder;
+      lista[alvo].sortOrder = tmp;
+
+      const mudados = lista.filter(n => antes.get(n.id) !== n.sortOrder);
+      if (!mudados.length) return;
+
+      const resultados = await Promise.all(mudados.map(n => db.upsertNucleo(n)));
+      if (resultados.some(r => r === false)) {
+        showToast('Não foi possível salvar a nova ordem.');
+        return;
+      }
+      renderNucleos();
+    }
+
+    async function toggleNucleoHighlight(id) {
+      const nuc = state.nucleos.find(n => n.id === id);
+      if (!nuc) return;
+      const anterior = Boolean(nuc.highlight);
+      nuc.highlight = !anterior;
+      const ok = await db.upsertNucleo(nuc);
+      if (!ok) {
+        nuc.highlight = anterior;
+        return;
+      }
+      renderNucleos();
+      showToast(nuc.highlight ? 'Núcleo destacado!' : 'Destaque removido.');
+    }
+
     function renderNucleos() {
       populateProfFilter();
       const grid = document.getElementById('nucleos-grid');
-      const filteredNucleos = state.nucleoProfFilter === 'todos'
+      const base = state.nucleoProfFilter === 'todos'
         ? state.nucleos
         : state.nucleos.filter(n => (n.professor || '').trim() === state.nucleoProfFilter);
+      const filteredNucleos = ordenarNucleos(base);
 
       grid.innerHTML = filteredNucleos.map(nuc => {
         const instaUrl = safeUrl(normalizeInstaUrl(nuc.instagram));
@@ -5461,10 +6130,29 @@
         const extraPhotos = photos.slice(1, 4);
         const safeName = escapeHtml(nuc.name);
         const safeId = escapeHtml(nuc.id);
+        const whatsMsg = `Olá! Vim pelo site da Associação de Capoeira Arte e Raça e gostaria de saber mais sobre as aulas e horários no núcleo ${nuc.name}.`;
+        const whatsUrl = safeUrl(buildWhatsAppUrl(nuc.whatsapp, whatsMsg));
+        const badgeText = String(nuc.badge || '').trim();
+        const isHighlight = Boolean(nuc.highlight);
+        const badgeHtml = badgeText
+          ? `<span class="badge-nucleo inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-700 text-white text-[11px] font-extrabold uppercase tracking-wide shadow">${escapeHtml(badgeText)}</span>`
+          : '';
         return `
-          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow relative">
+          <article class="bg-white rounded-2xl ${isHighlight ? 'border-2 border-red-300 shadow-md ring-1 ring-red-100' : 'border border-slate-200 shadow-sm'} overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow relative">
             ${hasPerm('nucleos') ? `
-              <div class="absolute top-3 right-3 z-10 flex items-center gap-1 bg-white/90 backdrop-blur rounded-full px-1.5 py-1 shadow">
+              <div class="absolute top-3 right-3 z-20 flex items-center gap-1 bg-white/90 backdrop-blur rounded-full px-1.5 py-1 shadow">
+                <button type="button" data-move-nucleo="up" data-nucleo-move="${safeId}" title="Mover para cima"
+                        class="nucleo-move-up-btn text-slate-500 hover:text-slate-900 p-1 rounded-full transition-colors">
+                  <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-move-nucleo="down" data-nucleo-move="${safeId}" title="Mover para baixo"
+                        class="nucleo-move-down-btn text-slate-500 hover:text-slate-900 p-1 rounded-full transition-colors">
+                  <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-toggle-highlight="${safeId}" title="${isHighlight ? 'Remover destaque' : 'Destacar núcleo'}"
+                        class="nucleo-highlight-btn ${isHighlight ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'} p-1 rounded-full transition-colors">
+                  <i data-lucide="star" class="w-4 h-4"></i>
+                </button>
                 <button type="button" data-edit-nucleo="${safeId}" title="Editar núcleo"
                         class="edit-nucleo-btn text-slate-500 hover:text-blue-600 p-1 rounded-full transition-colors">
                   <i data-lucide="pencil" class="w-4 h-4"></i>
@@ -5479,11 +6167,13 @@
               <div class="relative aspect-[4/3] bg-slate-900 overflow-hidden flex items-center justify-center">
                 <img loading="lazy" decoding="async" src="${escapeHtml(coverPhoto)}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-45 pointer-events-none" />
                 <img loading="lazy" decoding="async" src="${escapeHtml(coverPhoto)}" alt="Capa - ${safeName}" class="relative z-[1] w-full h-full object-contain transition-transform duration-300 hover:scale-[1.02]" />
+                ${badgeHtml ? `<div class="absolute top-3 left-3 z-10">${badgeHtml}</div>` : ''}
               </div>
             ` : ''}
             <div class="p-6 flex-1 flex flex-col justify-between">
               <div>
-                <h2 class="text-lg font-bold text-slate-900 leading-snug mb-3 pr-14">${safeName}</h2>
+                ${badgeHtml && !coverPhoto ? `<div class="mb-3">${badgeHtml}</div>` : ''}
+                <h2 class="text-lg font-bold text-slate-900 leading-snug mb-3 ${hasPerm('nucleos') ? 'pr-32' : 'pr-14'}">${safeName}</h2>
                 ${extraPhotos.length > 0 ? `
                   <div class="grid grid-cols-3 gap-1.5 mb-4">
                     ${extraPhotos.map((src, idx) => `
@@ -5518,27 +6208,28 @@
                 </p>
               </div>
             </div>
-            <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-3">
-                ${mapsUrl ? `
-                  <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer"
-                     class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800">
-                    <i data-lucide="map" class="w-3.5 h-3.5"></i>
-                    Google Maps
-                  </a>
-                ` : ''}
-                ${instaUrl ? `
-                  <a href="${escapeHtml(instaUrl)}" target="_blank" rel="noopener noreferrer"
-                     class="inline-flex items-center gap-1 text-xs font-semibold text-pink-600 hover:text-pink-700">
-                    <i data-lucide="instagram" class="w-3.5 h-3.5"></i>
-                    Instagram
-                  </a>
-                ` : ''}
-              </div>
-              <button type="button" data-order-nucleo="${safeName}"
-                      class="order-nucleo-btn text-xs font-bold text-red-700 hover:text-red-800">
-                Pedir Uniforme →
-              </button>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+              ${mapsUrl ? `
+                <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-800">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                  Google Maps
+                </a>
+              ` : ''}
+              ${instaUrl ? `
+                <a href="${escapeHtml(instaUrl)}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-pink-600 hover:text-pink-700">
+                  <i data-lucide="instagram" class="w-3.5 h-3.5"></i>
+                  Instagram
+                </a>
+              ` : ''}
+              ${whatsUrl ? `
+                <a href="${escapeHtml(whatsUrl)}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  Chamar no WhatsApp
+                </a>
+              ` : ''}
             </div>
             </div>
           </article>
@@ -5565,10 +6256,23 @@
             document.getElementById('nuc-maps').value = nuc.mapsUrl || '';
             parseNucleoScheduleToRows(nuc.schedule || '');
             document.getElementById('nuc-insta').value = nuc.instagram || '';
+            document.getElementById('nuc-badge').value = nuc.badge || '';
             document.getElementById('nuc-fotos').value = '';
             const panel = document.getElementById('nucleo-form-panel');
             panel.classList.remove('hidden');
-            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            resetModalScroll(panel);
+          });
+        });
+
+        grid.querySelectorAll('[data-nucleo-move]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            moveNucleo(btn.dataset.nucleoMove, btn.dataset.moveNucleo);
+          });
+        });
+
+        grid.querySelectorAll('[data-toggle-highlight]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            toggleNucleoHighlight(btn.dataset.toggleHighlight);
           });
         });
 
@@ -5592,14 +6296,6 @@
           });
         });
       }
-
-      grid.querySelectorAll('.order-nucleo-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const name = btn.dataset.orderNucleo;
-          populateNucleoSelect(name);
-          navigateTo('pedido');
-        });
-      });
 
       if (window.lucide) lucide.createIcons();
       renderHomeHighlights();
@@ -5734,7 +6430,7 @@
             document.getElementById('sponsor-logo').value = '';
             const panel = document.getElementById('sponsors-form-panel');
             panel.classList.remove('hidden');
-            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            resetModalScroll(panel);
           });
         });
 
@@ -5761,7 +6457,7 @@
     }
 
     function populateNucleoSelect(selectedName) {
-      const optionsHtml = state.nucleos.map(n => `<option value="${escapeHtml(n.name)}">${escapeHtml(n.name)}</option>`).join('') +
+      const optionsHtml = ordenarNucleos(state.nucleos).map(n => `<option value="${escapeHtml(n.name)}">${escapeHtml(n.name)}</option>`).join('') +
         '<option value="Outro / Combinar com o Mestre">Outro / Combinar com o Mestre</option>';
 
       ['aluno-nucleo', 'mat-nucleo', 'st-nucleo'].forEach(id => {
@@ -5935,7 +6631,7 @@
             document.getElementById('ev-foto').value = '';
             const panel = document.getElementById('event-form-panel');
             panel.classList.remove('hidden');
-            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            resetModalScroll(panel);
           });
         });
 
@@ -6088,7 +6784,7 @@
             document.getElementById('sponsor-logo').value = '';
             const panel = document.getElementById('sponsors-form-panel');
             panel.classList.remove('hidden');
-            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            resetModalScroll(panel);
           });
         });
 
@@ -6336,7 +7032,7 @@
             }
             const panel = document.getElementById('product-form-panel');
             panel.classList.remove('hidden');
-            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            resetModalScroll(panel);
           });
         });
 
@@ -6603,6 +7299,12 @@
           el.classList.add('hidden');
         }
       });
+      // O item "Carrinho" só aparece depois que a compra começa
+      ['nav-order-btn', 'mobile-order-btn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.display = totalUnits === 0 ? 'none' : '';
+      });
     }
 
     function formatOrderItemLine(item) {
@@ -6830,6 +7532,75 @@
       if (Array.from(prodSel.options).some(o => o.value === prevProd)) prodSel.value = prevProd;
     }
 
+    function parseOrderTimestamp(valor) {
+      const s = String(valor || '').trim();
+      if (!s) return null;
+      const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+      if (br) {
+        return new Date(
+          Number(br[3]),
+          Number(br[2]) - 1,
+          Number(br[1]),
+          Number(br[4] || 0),
+          Number(br[5] || 0)
+        );
+      }
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function periodoPedidoRange() {
+      const sel = document.getElementById('filter-order-periodo');
+      const valor = sel && sel.value ? sel.value : 'mes_atual';
+      const hoje = new Date();
+      const inicio = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+      const fim = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+      let de = null;
+      let ate = null;
+
+      if (valor === 'mes_atual') {
+        de = new Date(hoje.getFullYear(), hoje.getMonth(), 1, 0, 0, 0, 0);
+        ate = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0, 23, 59, 59, 999);
+      } else if (valor === 'mes_passado') {
+        de = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1, 0, 0, 0, 0);
+        ate = new Date(hoje.getFullYear(), hoje.getMonth(), 0, 23, 59, 59, 999);
+      } else if (valor === 'ultimos_7' || valor === 'ultimos_30' || valor === 'ultimos_90') {
+        const dias = valor === 'ultimos_7' ? 7 : valor === 'ultimos_30' ? 30 : 90;
+        de = inicio(new Date(hoje.getTime() - (dias - 1) * 86400000));
+        ate = fim(hoje);
+      } else if (valor === 'personalizado') {
+        const deEl = document.getElementById('filter-order-de');
+        const ateEl = document.getElementById('filter-order-ate');
+        if (deEl && deEl.value) {
+          const d = new Date(deEl.value + 'T00:00:00');
+          if (!isNaN(d.getTime())) de = d;
+        }
+        if (ateEl && ateEl.value) {
+          const d = new Date(ateEl.value + 'T23:59:59');
+          if (!isNaN(d.getTime())) ate = d;
+        }
+      }
+
+      return { valor, todo: valor === 'todo', de, ate };
+    }
+
+    function syncOrderPeriodFields() {
+      const sel = document.getElementById('filter-order-periodo');
+      const bloco = document.getElementById('order-custom-period');
+      if (!sel || !bloco) return;
+      const personalizado = sel.value === 'personalizado';
+      bloco.style.display = personalizado ? '' : 'none';
+      if (personalizado) {
+        const deEl = document.getElementById('filter-order-de');
+        const ateEl = document.getElementById('filter-order-ate');
+        if (deEl && !deEl.value && ateEl && !ateEl.value) {
+          const h = new Date();
+          deEl.value = new Date(h.getFullYear(), h.getMonth(), 1).toISOString().slice(0, 10);
+          ateEl.value = h.toISOString().slice(0, 10);
+        }
+      }
+    }
+
     function matchesSecondaryOrderFilters(o) {
       const nucleo = document.getElementById('filter-order-nucleo').value;
       const profEl = document.getElementById('filter-order-professor');
@@ -6837,6 +7608,17 @@
       const prod = document.getElementById('filter-order-produto').value;
       const size = document.getElementById('filter-order-tamanho').value;
       const search = document.getElementById('filter-order-search').value.trim().toLowerCase();
+
+      // Filtro por período (padrão: mês atual)
+      const periodo = periodoPedidoRange();
+      if (!periodo.todo) {
+        const quando = parseOrderTimestamp(o.timestamp);
+        if (quando) {
+          const ms = quando.getTime();
+          if (periodo.de && ms < periodo.de.getTime()) return false;
+          if (periodo.ate && ms > periodo.ate.getTime()) return false;
+        }
+      }
 
       if (nucleo !== 'todos' && o.nucleo !== nucleo) return false;
       if (prof !== 'todos' && (o.teacher || '') !== prof) return false;
@@ -7153,11 +7935,13 @@
       const badge = document.getElementById('active-order-filters-badge');
       if (!badge) return;
       const profEl = document.getElementById('filter-order-professor');
+      const periodoEl = document.getElementById('filter-order-periodo');
       const activeCount = [
         document.getElementById('filter-order-nucleo').value !== 'todos',
         profEl ? profEl.value !== 'todos' : false,
         document.getElementById('filter-order-produto').value !== 'todos',
-        document.getElementById('filter-order-tamanho').value !== 'todos'
+        document.getElementById('filter-order-tamanho').value !== 'todos',
+        periodoEl ? periodoEl.value !== 'mes_atual' : false
       ].filter(Boolean).length;
       badge.textContent = String(activeCount);
       badge.classList.toggle('hidden', activeCount === 0);
@@ -7630,24 +8414,32 @@
     }
 
     function populateStudentFilterOptions() {
+      const escopo = escopoDoAdminLogado();
       const nucSel = document.getElementById('filter-student-nucleo');
       const profSel = document.getElementById('filter-student-professor');
       if (nucSel) {
         const prev = nucSel.value;
-        const names = Array.from(new Set([
+        let names = Array.from(new Set([
           ...state.nucleos.map(n => n.name),
           ...state.students.map(s => s.nucleo).filter(Boolean)
         ]));
+        if (escopo.tipo === 'nucleos') {
+          names = names.filter((n) => escopo.nucleos.includes(n));
+        }
         nucSel.innerHTML = '<option value="todos">Todos os núcleos</option>' +
           names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
         if (Array.from(nucSel.options).some(o => o.value === prev)) nucSel.value = prev;
       }
       if (profSel) {
         const prev = profSel.value;
-        const names = Array.from(new Set([
+        let names = Array.from(new Set([
           ...state.teachers.map(t => `${t.name} (${t.graduation})`),
           ...state.students.map(s => s.teacher).filter(Boolean)
         ]));
+        if (escopo.tipo === 'professor') {
+          const proprio = state.teachers.find((t) => t.id === escopo.teacherId);
+          names = proprio ? [`${proprio.name} (${proprio.graduation})`] : [];
+        }
         profSel.innerHTML = '<option value="todos">Todos os professores</option>' +
           names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
         if (Array.from(profSel.options).some(o => o.value === prev)) profSel.value = prev;
@@ -7684,9 +8476,51 @@
       });
     }
 
+    function escopoDoAdminLogado() {
+      const adm = typeof getCurrentAdminObj === 'function' ? getCurrentAdminObj() : null;
+      if (!adm || adm.isPrimary) return { tipo: 'tudo', professor: '', teacherId: '', nucleos: [] };
+
+      if (adm.teacherId) {
+        const prof = state.teachers.find((t) => t.id === adm.teacherId);
+        return {
+          tipo: 'professor',
+          professor: prof ? prof.name : '',
+          teacherId: adm.teacherId,
+          nucleos: []
+        };
+      }
+
+      const nucleos = Array.isArray(adm.nucleos) ? adm.nucleos.filter(Boolean) : [];
+      return { tipo: nucleos.length ? 'nucleos' : 'tudo', professor: '', teacherId: '', nucleos };
+    }
+
+    function nucleosDoAdminLogado() {
+      return escopoDoAdminLogado().nucleos;
+    }
+
+    function normalizarNomeProfessor(valor) {
+      // Remove o sufixo " (Graduação)" que versões antigas do formulário gravavam
+      return String(valor || '').replace(/\s*\(.*\)\s*$/, '').trim();
+    }
+
+    function alunoNoEscopoDoAdmin(aluno) {
+      const escopo = escopoDoAdminLogado();
+      if (escopo.tipo === 'tudo') return true;
+
+      if (escopo.tipo === 'professor') {
+        // Professor nunca vê o cadastro de outro professor
+        if (aluno.isTeacher) return aluno.id === escopo.teacherId;
+        if (!escopo.professor) return false;
+        return normalizarNomeProfessor(aluno.teacher) === normalizarNomeProfessor(escopo.professor);
+      }
+
+      return escopo.nucleos.includes(aluno.nucleo || '');
+    }
+
     function getFilteredStudents() {
       const tab = state.studentFilter || 'ativo';
       return state.students.filter(s => {
+        if (!alunoNoEscopoDoAdmin(s)) return false;
         if (!matchesStudentSecondaryFilters(s)) return false;
         if (tab === 'todos') return true;
         if (tab === 'alunos') return (s.status || 'pendente') === 'ativo' && !s.isTeacher;
@@ -7705,11 +8539,31 @@
     function renderStudentsPanel() {
       populateStudentFilterOptions();
 
+      const escopoAlunos = escopoDoAdminLogado();
+      const bannerEscopo = document.getElementById('student-scope-banner');
+      const nomesEscopo = document.getElementById('student-scope-names');
+      if (bannerEscopo) {
+        if (state.isAdmin && escopoAlunos.tipo !== 'tudo') {
+          if (nomesEscopo) {
+            nomesEscopo.textContent =
+              escopoAlunos.tipo === 'professor'
+                ? `professor ${escopoAlunos.professor || '(não encontrado)'}`
+                : escopoAlunos.nucleos.join(', ');
+          }
+          bannerEscopo.classList.remove('hidden');
+        } else {
+          bannerEscopo.classList.add('hidden');
+        }
+      }
+
       const legacyTeachers = getLegacyUnlinkedTeachers();
       const syncBanner = document.getElementById('legacy-teachers-sync-banner');
       const syncText = document.getElementById('legacy-teachers-sync-text');
+      // Importação de professores legados é uma ação global: um professor
+      // vinculado nunca deve vê-la (só importaria professores de outros)
+      const podeImportarLegados = state.isAdmin && escopoAlunos.tipo !== 'professor';
       if (syncBanner) {
-        syncBanner.classList.toggle('hidden', legacyTeachers.length === 0);
+        syncBanner.classList.toggle('hidden', legacyTeachers.length === 0 || !podeImportarLegados);
         if (syncText && legacyTeachers.length > 0) {
           syncText.textContent = `Encontramos ${legacyTeachers.length} ${legacyTeachers.length === 1 ? 'professor cadastrado' : 'professores cadastrados'} anteriormente (${legacyTeachers.map(t => t.name).join(', ')}). Clique para importar para Membros.`;
         }
@@ -7978,6 +8832,51 @@
       }
     }
 
+    function syncOutroGrupo(prefixo) {
+      const sel = document.getElementById(prefixo + '-outro-grupo');
+      const wrap = document.getElementById(prefixo + '-outro-grupo-wrap');
+      if (!sel || !wrap) return;
+      const sim = sel.value === 'sim';
+      wrap.classList.toggle('hidden', !sim);
+      const campo = document.getElementById(prefixo + '-outro-grupo-nome');
+      if (campo) {
+        campo.required = sim;
+        if (!sim) campo.value = '';
+      }
+    }
+
+    function renderImageConsentStatus(studentObj) {
+      const box = document.getElementById('st-image-consent-status');
+      const acceptWrap = document.getElementById('st-image-consent-accept-wrap');
+      const acceptCheck = document.getElementById('st-image-consent-accept');
+      if (acceptCheck) acceptCheck.checked = false;
+      if (!box) return;
+
+      const autorizado = Boolean(studentObj && studentObj.imageConsent);
+      let data = '';
+      if (autorizado && studentObj && studentObj.imageConsentAt) {
+        const d = new Date(studentObj.imageConsentAt);
+        if (!isNaN(d.getTime())) {
+          data = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+      }
+
+      box.innerHTML = autorizado
+        ? `<span class="inline-flex items-center gap-1.5 font-bold text-emerald-700">
+             <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+             Autorizado${data ? ' em ' + escapeHtml(data) : ''}
+           </span>`
+        : `<span class="inline-flex items-center gap-1.5 font-bold text-slate-500">
+             <i data-lucide="circle-slash" class="w-4 h-4 shrink-0"></i>
+             Não autorizado
+           </span>`;
+
+      // Só oferece registrar o aceite quando ainda não há consentimento
+      if (acceptWrap) acceptWrap.classList.toggle('hidden', autorizado);
+
+      if (window.lucide) lucide.createIcons();
+    }
+
     function openStudentModal(studentObj, presetTeacher) {
       state.editingStudentId = studentObj ? studentObj.id : null;
       document.getElementById('student-modal-title').textContent = studentObj ? 'Editar Cadastro do Membro' : 'Cadastrar Novo Membro';
@@ -8016,20 +8915,28 @@
         document.getElementById('st-resp-nome').value = studentObj.guardianName || '';
         document.getElementById('st-resp-tel').value = formatWhatsAppInput(studentObj.guardianPhone || '') || (studentObj.guardianPhone || '');
         document.getElementById('st-inicio').value = studentObj.startDate || '';
+        document.getElementById('st-inicio-capoeira').value = studentObj.capoeiraStartDate || '';
+        document.getElementById('st-outro-grupo').value = studentObj.hadPreviousGroup ? 'sim' : 'nao';
+        document.getElementById('st-outro-grupo-nome').value = studentObj.previousGroup || '';
+        syncOutroGrupo('st');
         document.getElementById('st-status').value = studentObj.status || 'ativo';
         document.getElementById('st-obs').value = studentObj.obs || '';
         document.getElementById('st-is-teacher').checked = Boolean(studentObj.isTeacher);
         document.getElementById('st-teacher-role').value = studentObj.teacherRole || '1º Estágio';
         document.getElementById('st-bio').value = studentObj.bio || '';
         document.getElementById('st-show-public').checked = Boolean(studentObj.showPublic);
-        document.getElementById('st-image-consent').checked = Boolean(studentObj.imageConsent);
+        renderImageConsentStatus(studentObj);
       } else {
         document.getElementById('st-status').value = 'ativo';
         document.getElementById('st-inicio').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('st-inicio-capoeira').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('st-outro-grupo').value = 'nao';
+        document.getElementById('st-outro-grupo-nome').value = '';
+        syncOutroGrupo('st');
         document.getElementById('st-is-teacher').checked = Boolean(presetTeacher);
         document.getElementById('st-teacher-role').value = '1º Estágio';
         document.getElementById('st-show-public').checked = Boolean(presetTeacher);
-        document.getElementById('st-image-consent').checked = false;
+        renderImageConsentStatus(null);
       }
 
       document.getElementById('st-teacher-fields').classList.toggle('hidden', !document.getElementById('st-is-teacher').checked);
@@ -8131,6 +9038,23 @@
 
     // ==================== INICIALIZAÇÃO ====================
     document.addEventListener('DOMContentLoaded', () => {
+      inicializarColagemImagens();
+      inicializarCamposDeArquivo();
+
+      // Datas padrão do histórico (ficha pública)
+      const hojeIso = new Date().toISOString().slice(0, 10);
+      ['mat-inicio', 'mat-inicio-capoeira'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = hojeIso;
+      });
+      ['mat', 'st'].forEach((prefixo) => {
+        const sel = document.getElementById(prefixo + '-outro-grupo');
+        if (sel) {
+          sel.addEventListener('change', () => syncOutroGrupo(prefixo));
+          syncOutroGrupo(prefixo);
+        }
+      });
+
       const footerYearEl = document.getElementById('footer-year');
       if (footerYearEl) footerYearEl.textContent = String(new Date().getFullYear());
       renderPixConfig();
@@ -8227,6 +9151,10 @@
           showToast('É necessário aceitar a Política de Privacidade (LGPD) para enviar a ficha.');
           return;
         }
+        if (!document.getElementById('mat-image-consent').checked) {
+          showToast('É necessário aceitar o Termo de Uso de Imagem para enviar a ficha.');
+          return;
+        }
         const age = calcAgeFromBirth(birthDate);
         const isMinor = category === 'Infantil' || (age !== null && age < 18);
         if (isMinor && !guardianName) {
@@ -8254,11 +9182,18 @@
             teacher,
             category,
             graduation,
-            startDate: new Date().toISOString().slice(0, 10),
+            startDate: document.getElementById('mat-inicio').value || new Date().toISOString().slice(0, 10),
+            capoeiraStartDate: document.getElementById('mat-inicio-capoeira').value || '',
+            hadPreviousGroup: document.getElementById('mat-outro-grupo').value === 'sim',
+            previousGroup:
+              document.getElementById('mat-outro-grupo').value === 'sim'
+                ? document.getElementById('mat-outro-grupo-nome').value.trim()
+                : '',
             obs,
             lgpdConsent: true,
             lgpdConsentAt: new Date().toISOString(),
-            imageConsent: document.getElementById('mat-image-consent').checked,
+            imageConsent: true,
+            imageConsentAt: new Date().toISOString(),
             status: 'pendente'
           };
           const ok = await db.insertStudent(newStudent);
@@ -8413,10 +9348,17 @@
           let photoUrl = pendingMemberPhotoState.removed ? '' : (pendingMemberPhotoState.currentUrl || '');
           const photoFile = document.getElementById('st-foto').files && document.getElementById('st-foto').files[0];
           if (photoFile) {
-            photoUrl = await db.uploadMediaImage(photoFile, 'teachers', 600, 0.82);
+            photoUrl = await db.uploadMediaImage(photoFile, 'teachers');
           }
 
           const isTeacher = document.getElementById('st-is-teacher').checked;
+          const alunoExistente = state.editingStudentId
+            ? state.students.find((s) => s.id === state.editingStudentId)
+            : null;
+          const aceiteImagemAgora = Boolean(
+            document.getElementById('st-image-consent-accept') &&
+            document.getElementById('st-image-consent-accept').checked
+          );
           const payload = {
             id: state.editingStudentId || ('stu-' + Date.now()),
             name,
@@ -8433,12 +9375,22 @@
             category: document.getElementById('st-categoria').value,
             graduation: document.getElementById('st-graduacao').value,
             startDate: document.getElementById('st-inicio').value,
+            capoeiraStartDate: document.getElementById('st-inicio-capoeira').value,
+            hadPreviousGroup: document.getElementById('st-outro-grupo').value === 'sim',
+            previousGroup:
+              document.getElementById('st-outro-grupo').value === 'sim'
+                ? document.getElementById('st-outro-grupo-nome').value.trim()
+                : '',
             obs: document.getElementById('st-obs').value.trim(),
             isTeacher,
             teacherRole: isTeacher ? document.getElementById('st-teacher-role').value : '',
             bio: isTeacher ? document.getElementById('st-bio').value.trim() : '',
             showPublic: isTeacher ? document.getElementById('st-show-public').checked : false,
-            imageConsent: document.getElementById('st-image-consent').checked,
+            imageConsent: (alunoExistente && alunoExistente.imageConsent) || aceiteImagemAgora,
+            imageConsentAt:
+              alunoExistente && alunoExistente.imageConsent
+                ? (alunoExistente.imageConsentAt || '')
+                : (aceiteImagemAgora ? new Date().toISOString() : ''),
             status: document.getElementById('st-status').value
           };
           if (state.editingStudentId) {
@@ -8576,14 +9528,45 @@
       }
 
       // Admin Modal Controls
-      document.getElementById('open-admin-modal-btn').addEventListener('click', () => {
+      function abrirAreaDoProfessor() {
+        document.getElementById('mobile-menu').classList.add('hidden');
         if (state.isAdmin) {
-          showToast('Você já está conectado como responsável.');
-          return;
+          return navigateTo('configuracoes');
         }
         clearAuthMessages();
         document.getElementById('admin-modal').classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.area-professor-trigger').forEach((btn) => {
+        btn.addEventListener('click', abrirAreaDoProfessor);
       });
+      const legadoAdminBtn = document.getElementById('open-admin-modal-btn');
+      if (legadoAdminBtn) legadoAdminBtn.addEventListener('click', abrirAreaDoProfessor);
+
+      // Cadastro de acesso: o nome vem do professor selecionado
+      const novoAdmProfessor = document.getElementById('new-admin-teacher');
+      if (novoAdmProfessor) {
+        novoAdmProfessor.addEventListener('change', () => {
+          const wrap = document.getElementById('new-admin-name-wrap');
+          if (!wrap) return;
+          const isOutro = novoAdmProfessor.value === '__outro__';
+          wrap.classList.toggle('hidden', !isOutro);
+          if (isOutro) {
+            const campo = document.getElementById('new-admin-name');
+            if (campo) campo.focus();
+          }
+        });
+      }
+
+      // Edição de acesso: ao trocar o professor, atualiza o nome exibido
+      const editarAdmProfessor = document.getElementById('edit-adm-teacher');
+      if (editarAdmProfessor) {
+        editarAdmProfessor.addEventListener('change', () => {
+          const prof = state.teachers.find((t) => t.id === editarAdmProfessor.value);
+          const nomeEl = document.getElementById('edit-adm-name');
+          if (prof && nomeEl && !nomeEl.disabled) nomeEl.value = prof.name;
+        });
+      }
 
       document.getElementById('close-admin-modal-btn').addEventListener('click', () => {
         document.getElementById('admin-modal').classList.add('hidden');
@@ -9022,6 +10005,7 @@
         const mapsUrl = document.getElementById('nuc-maps').value.trim();
         const schedule = buildNucleoScheduleString();
         const instagram = document.getElementById('nuc-insta').value.trim();
+        const badge = (document.getElementById('nuc-badge').value || '').trim().slice(0, 24);
         const files = pendingNucleoCroppedFiles.length > 0
           ? pendingNucleoCroppedFiles.slice(0, 3)
           : Array.from(document.getElementById('nuc-fotos').files || []).slice(0, 3);
@@ -9055,6 +10039,7 @@
                 mapsUrl,
                 schedule,
                 instagram,
+                badge,
                 photos: photos !== null ? photos : (existing.photos || [])
               };
               const ok = await db.upsertNucleo(record);
@@ -9062,6 +10047,7 @@
               state.nucleos[idx] = record;
             }
           } else {
+            const maiorOrdem = state.nucleos.reduce((max, n) => Math.max(max, Number(n.sortOrder) || 0), 0);
             record = {
               id: 'nuc-' + Date.now(),
               name,
@@ -9071,6 +10057,9 @@
               mapsUrl,
               schedule,
               instagram,
+              badge,
+              sortOrder: maiorOrdem + 10,
+              highlight: false,
               photos: photos || []
             };
             const ok = await db.upsertNucleo(record);
@@ -9088,9 +10077,9 @@
         if (files.length === 0) {
           saveNucleoWithPhotos(state.editingNucleoId ? null : []);
         } else {
-          Promise.all(files.map(f => db.uploadMediaImage(f, 'nucleos', 1000, 0.8)))
+          Promise.all(files.map(f => db.uploadMediaImage(f, 'nucleos')))
             .then(saveNucleoWithPhotos)
-            .catch(() => showToast('Erro ao enviar as fotos selecionadas.'));
+            .catch((err) => showToast(err && err.message ? err.message : 'Erro ao enviar as fotos selecionadas.'));
         }
       });
 
@@ -9123,7 +10112,7 @@
           document.getElementById('sponsors-title-input').value = (state.sponsorsConfig && state.sponsorsConfig.title) || 'Patrocinadores do Último Evento';
           document.getElementById('sponsors-subtitle-input').value = (state.sponsorsConfig && state.sponsorsConfig.subtitle) || '';
           panel.classList.remove('hidden');
-          panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          resetModalScroll(panel);
         } else {
           resetSponsorFormMode();
           panel.classList.add('hidden');
@@ -9170,10 +10159,10 @@
 
           if (isEditing) {
             const existing = curItems.find(x => x.id === state.editingSponsorId);
-            const logoUrl = file ? await db.uploadMediaImage(file, 'sponsors', 600, 0.85) : (existing ? existing.logo : '');
+            const logoUrl = file ? await db.uploadMediaImage(file, 'sponsors') : (existing ? existing.logo : '');
             nextItems = curItems.map(x => x.id === state.editingSponsorId ? { ...x, name, url, active, logo: logoUrl } : x);
           } else {
-            const logoUrl = await db.uploadMediaImage(file, 'sponsors', 600, 0.85);
+            const logoUrl = await db.uploadMediaImage(file, 'sponsors');
             nextItems.push({ id: 'sp-' + Date.now(), name, url, active, logo: logoUrl });
           }
 
@@ -9279,9 +10268,9 @@
         };
 
         if (fileInput.files && fileInput.files[0]) {
-          db.uploadMediaImage(fileInput.files[0], 'eventos', 1000, 0.8)
+          db.uploadMediaImage(fileInput.files[0], 'eventos')
             .then(saveEventWithImage)
-            .catch(() => showToast('Erro ao enviar a foto do evento.'));
+            .catch((err) => showToast(err && err.message ? err.message : 'Erro ao enviar a foto do evento.'));
         } else {
           saveEventWithImage(state.editingEventId ? null : '');
         }
@@ -9307,7 +10296,7 @@
         }
         resetProductForm();
         panel.classList.remove('hidden');
-        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        resetModalScroll(panel);
       });
       document.getElementById('close-product-form-btn').addEventListener('click', () => {
         resetProductForm();
@@ -9341,7 +10330,7 @@
         try {
           let imgSrc = existing ? (existing.image || '') : (state.products[0] ? state.products[0].image : '');
           if (fileInput.files && fileInput.files[0]) {
-            imgSrc = await db.uploadMediaImage(fileInput.files[0], 'produtos', 1000, 0.8);
+            imgSrc = await db.uploadMediaImage(fileInput.files[0], 'produtos');
           }
 
           if (existing) {
@@ -9414,14 +10403,14 @@
         const file = e.target.files[0];
         if (!file) return;
         try {
-          const imgUrl = await db.uploadMediaImage(file, 'graduacao', 1400, 0.82);
+          const imgUrl = await db.uploadMediaImage(file, 'graduacao');
           const ok = await db.saveGradImage(imgUrl);
           if (ok) {
             applyGradImagePreview(imgUrl);
             showToast('Imagem do quadro de graduação carregada e salva!');
           }
         } catch (err) {
-          showToast('Erro ao carregar a imagem.');
+          showToast(err && err.message ? err.message : 'Erro ao carregar a imagem.');
         }
       });
 
@@ -9443,14 +10432,18 @@
         });
       });
 
-      // Admin Banner -> Configurações
-      document.getElementById('admin-goto-config-btn').addEventListener('click', () => {
-        syncConfigTabs();
-        navigateTo('configuracoes');
+      // Atalhos administrativos (barra do topo e cards de Configurações)
+      document.querySelectorAll('[data-admin-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const destino = btn.dataset.adminNav;
+          if (destino === 'configuracoes' && typeof syncConfigTabs === 'function') syncConfigTabs();
+          navigateTo(destino);
+        });
       });
 
       // Categorias (Abas) da tela de Configurações
       document.querySelectorAll('.cfg-tab-btn').forEach(btn => {
+        if (!btn.dataset.cfgTab) return; // atalhos para outras telas
         btn.addEventListener('click', () => setConfigTab(btn.dataset.cfgTab));
       });
 
@@ -9520,6 +10513,8 @@
         const nextPerms = target.isPrimary
           ? ALL_PERMS.slice()
           : Array.from(document.querySelectorAll('#edit-admin-form input[name="edit-perm"]:checked')).map(cb => cb.value);
+        const nextNucleos = target.isPrimary ? [] : lerNucleosDoAdmin('edit-adm-nucleos');
+        const nextTeacherId = target.isPrimary ? '' : lerProfessorDoAdmin('edit-adm-teacher');
 
         if (nextPass && nextPass.length < 6) {
           errEl.textContent = 'A nova senha deve ter pelo menos 6 caracteres.';
@@ -9532,11 +10527,25 @@
         btn.textContent = 'Salvando...';
         try {
           if (!target.isPrimary) {
-            const ok = await db.updateAdmin(target.email, { name: nextName, active: nextActive, permissions: nextPerms });
+            const patch = {
+              name: nextName,
+              active: nextActive,
+              permissions: nextPerms,
+              nucleos: nextNucleos,
+              teacher_id: nextTeacherId
+            };
+            let ok = await db.updateAdmin(target.email, patch);
+            // Migração 003 não aplicada: salva sem os campos de escopo
+            if (!ok) {
+              const { nucleos, teacher_id, ...semEscopo } = patch;
+              ok = await db.updateAdmin(target.email, semEscopo);
+            }
             if (!ok) return;
             target.name = nextName;
             target.active = nextActive;
             target.permissions = nextPerms;
+            target.nucleos = nextNucleos;
+            target.teacherId = nextTeacherId;
             if (!USE_SUPABASE) saveStorage('arte_raca_admins_v1', state.admins);
           }
 
@@ -9611,7 +10620,7 @@
         const text = [
           '*ACESSO AO PAINEL — ARTE E RAÇA CAPOEIRA*',
           `Site: ${siteUrl}`,
-          '(Clique em "Área do Responsável" no rodapé)',
+          '(Clique em "Área do Professor" no topo)',
           '',
           `E-mail: ${lastCreatedAdminCreds.email}`,
           `Senha inicial: ${lastCreatedAdminCreds.password}`,
@@ -9624,8 +10633,24 @@
       document.getElementById('add-admin-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = document.getElementById('new-admin-email').value.trim().toLowerCase();
-        const name = document.getElementById('new-admin-name').value.trim();
+        const teacherSelEl = document.getElementById('new-admin-teacher');
+        const teacherSelValue = teacherSelEl ? teacherSelEl.value : '';
+        const isOutro = teacherSelValue === '__outro__';
+        const teacherId = isOutro ? '' : teacherSelValue;
+        const professor = teacherId ? state.teachers.find((t) => t.id === teacherId) : null;
+        const name = isOutro
+          ? document.getElementById('new-admin-name').value.trim()
+          : (professor ? professor.name : '');
         const password = document.getElementById('new-admin-password').value.trim();
+
+        if (!isOutro && !professor) {
+          showToast('Selecione o professor responsável por este acesso.');
+          return;
+        }
+        if (isOutro && !name) {
+          showToast('Informe o nome / cargo do acesso de coordenação.');
+          return;
+        }
         if (!email) return;
         if (!password || password.length < 6) {
           showToast('Defina uma senha inicial com pelo menos 6 caracteres.');
@@ -9642,7 +10667,9 @@
           name: name || 'Responsável Autorizado',
           isPrimary: false,
           active: true,
-          permissions: selectedPerms
+          permissions: selectedPerms,
+          nucleos: lerNucleosDoAdmin('new-admin-nucleos'),
+          teacherId: teacherId
         };
 
         const submitBtn = document.getElementById('add-admin-submit-btn');
@@ -9717,14 +10744,6 @@
         if (targetPage) navigateTo(targetPage, { force: true });
       });
 
-      // Admin shortcut to Orders & Members Tabs
-      document.getElementById('admin-goto-orders-btn').addEventListener('click', () => {
-        navigateTo('admin-pedidos');
-      });
-      document.getElementById('admin-goto-members-btn').addEventListener('click', () => {
-        navigateTo('admin-alunos');
-      });
-
       // Order Detail Modal Close
       document.getElementById('close-order-detail-modal-btn').addEventListener('click', () => {
         state.detailOrderId = null;
@@ -9746,14 +10765,36 @@
         toggleOrderFiltersBtn.addEventListener('click', () => {
           orderExtraFilters.classList.toggle('hidden');
           orderExtraFilters.classList.toggle('grid');
+          syncOrderPeriodFields();
         });
       }
+      syncOrderPeriodFields();
       ['filter-order-nucleo', 'filter-order-professor', 'filter-order-produto', 'filter-order-tamanho'].forEach(id => {
         document.getElementById(id).addEventListener('change', () => {
           state.orderPage = 1;
           renderSheetsPreview();
         });
       });
+
+      // Período: padrão é o mês atual
+      const periodoSelect = document.getElementById('filter-order-periodo');
+      if (periodoSelect) {
+        periodoSelect.addEventListener('change', () => {
+          state.orderPage = 1;
+          syncOrderPeriodFields();
+          renderSheetsPreview();
+        });
+      }
+      ['filter-order-de', 'filter-order-ate'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('change', () => {
+            state.orderPage = 1;
+            renderSheetsPreview();
+          });
+        }
+      });
+
       document.getElementById('filter-order-search').addEventListener('input', () => {
         state.orderPage = 1;
         renderSheetsPreview();
@@ -9766,6 +10807,12 @@
         document.getElementById('filter-order-produto').value = 'todos';
         document.getElementById('filter-order-tamanho').value = 'todos';
         document.getElementById('filter-order-search').value = '';
+        if (periodoSelect) periodoSelect.value = 'mes_atual';
+        ['filter-order-de', 'filter-order-ate'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        syncOrderPeriodFields();
         renderSheetsPreview();
       });
 
@@ -9892,21 +10939,21 @@
 
       // Supplier Export Modal Logic (somente pedidos PAGOS ainda não solicitados + separado por tipo + checkboxes + marcar lote solicitado)
       const SUPPLIER_CAT_LABELS = {
-        uniformes: 'Uniformes',
-        camisetas: 'Camisetas',
-        acessorios: 'Cordas e Acessórios',
+        uniformes: 'Vestimentas',
+        acessorios: 'Acessórios',
         outros: 'Outros'
       };
-      const SUPPLIER_CAT_ORDER = ['uniformes', 'camisetas', 'acessorios', 'outros'];
+      const SUPPLIER_CAT_ORDER = ['uniformes', 'acessorios', 'outros'];
       let supplierActiveCat = 'todos';
       let supplierSelectedKeys = new Set();
 
       function resolveOrderCategory(order) {
+        if (order.category === 'camisetas') return 'uniformes';
         if (order.category && SUPPLIER_CAT_LABELS[order.category]) return order.category;
         const prod = state.products.find(p => p.name.toLowerCase() === String(order.productName || '').toLowerCase());
         if (prod && SUPPLIER_CAT_LABELS[prod.category]) return prod.category;
         const pName = String(order.productName || '').toLowerCase();
-        if (pName.includes('camiseta')) return 'camisetas';
+        if (pName.includes('camiseta')) return 'uniformes';
         if (pName.includes('corda')) return 'acessorios';
         if (pName.includes('abadá') || pName.includes('abada') || pName.includes('calça') || pName.includes('uniforme')) return 'uniformes';
         return 'outros';
@@ -10815,6 +11862,14 @@
         ).filter((el) => el.offsetParent !== null);
 
       document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const dialogsEscape = visibleDialogs();
+          if (dialogsEscape.length) {
+            e.preventDefault();
+            closeDialogByBackdrop(dialogsEscape[dialogsEscape.length - 1]);
+          }
+          return;
+        }
         if (e.key !== 'Tab') return;
         const dialogs = visibleDialogs();
         if (!dialogs.length) return;
@@ -10830,6 +11885,12 @@
           e.preventDefault();
           first.focus();
         }
+      });
+
+      // Fecha o modal ao clicar no fundo escuro
+      document.addEventListener('click', (e) => {
+        const dialog = e.target.closest('[role="dialog"]');
+        if (dialog && e.target === dialog) closeDialogByBackdrop(dialog);
       });
 
       new MutationObserver(() => {

@@ -6,7 +6,9 @@
   "scripts": {
     "build:css": "tailwindcss -i ./src/tailwind.css -o ./styles.css --minify",
     "watch:css": "tailwindcss -i ./src/tailwind.css -o ./styles.css --watch",
-    "serve": "python -m http.server 5500"
+    "serve": "python -m http.server 5500",
+    "verificar": "python tools/verificar-site.py",
+    "test": "node tools/verificar-sintaxe.js && node tools/verificar-estrutura.js && node tools/testar-compressao.js && node tools/testar-whatsapp.js && node tools/testar-ordenacao.js && node tools/testar-colagem.js && node tools/testar-escopo.js && node tools/testar-periodo.js"
   },
   "devDependencies": {
     "tailwindcss": "3.4.17"
